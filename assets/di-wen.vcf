@@ -6,11 +6,12 @@ FN:Di Wen
 TITLE:Ph.D. Student
 ORG:Karlsruhe Institute of Technology;CV:HCI Lab
 EMAIL;TYPE=work:di.wen@kit.edu
-ADR;TYPE=work:;;;;Karlsruhe;;Germany
+ADR;TYPE=work:;;;Karlsruhe;;;Germany
 URL;TYPE=work:https://diwen.ai/
 URL:https://scholar.google.com/citations?user=aqGMqEcAAAAJ
 URL:https://orcid.org/0009-0000-1693-7912
 URL:https://github.com/Kratos-Wen
 URL:https://www.linkedin.com/in/diwen96/
-NOTE:Computer vision; visual intelligence; multimodal perception; open-world visual understanding; embodied AI; reliable learning and evaluation.
+NOTE:Computer vision\; visual grounding\; structured world models\;
+  active perception.
 END:VCARD

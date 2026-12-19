@@ -6,13 +6,13 @@
     <title>Di Wen</title>
     <meta
       name="description"
-      content="Personal academic website of Di Wen, Ph.D. student researching computer vision, multimodal perception, open-world visual understanding, and reliable learning for real-world AI."
+      content="Di Wen is a Ph.D. student in computer vision at KIT, researching visual grounding, structured world models, and active perception."
     />
     <meta name="author" content="Di Wen" />
     <meta property="og:title" content="Di Wen" />
     <meta
       property="og:description"
-      content="Research on visual intelligence for people, actions, objects, and environments across video, multimodal AI, and embodied perception."
+      content="Computer vision research on grounding predictions in visual evidence, modeling a changing physical world, and learning where to look next."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://diwen.ai/" />
@@ -49,24 +49,26 @@
     <main id="main">
       <section class="hero section">
         <div class="hero-copy">
-          <p class="eyebrow">Ph.D. Student · Computer Vision · Multimodal Learning</p>
+          <p class="eyebrow">Ph.D. Student · Computer Vision</p>
           <h1>Di Wen</h1>
           <p class="lead">
-            I study how visual AI can understand people, actions, objects, and environments in open,
-            changing worlds. My research connects computer vision, multimodal perception, and embodied
-            intelligence, with a long-term interest in models that reason, generalize, and learn beyond
-            closed datasets.
+            My research asks how visual models can infer the state of a changing physical world from
+            incomplete observations. I develop methods that ground predictions in visual evidence,
+            represent how actions change objects and their relationships, and select observations
+            that resolve uncertainty.
           </p>
           <p class="bio">
             I am a Ph.D. student in the <a href="https://cvhci.iar.kit.edu/">CV:HCI Lab</a> at
             <a href="https://www.kit.edu/english/">Karlsruhe Institute of Technology</a>, supervised by
-            <a href="https://scholar.google.com/citations?user=SFCOJxMAAAAJ">Prof. Rainer Stiefelhagen</a>. Since
-            April 2024, my work has spanned fine-grained action and scene understanding, human-object
-            interaction, open-set and domain-generalized learning, noisy-label learning, and benchmarks
-            for industrial, wearable, and microgravity settings. My publications include work at ECCV,
-            NeurIPS, IROS, ICLR, ICRA, and IJCV, together with public datasets, benchmarks, and code. I am
-            broadly open to research collaborations, student projects, and thesis supervision across
-            computer vision and AI, including directions beyond my current publication topics.
+            <a href="https://scholar.google.com/citations?user=SFCOJxMAAAAJ">Prof. Rainer Stiefelhagen</a>,
+            since April 2024. My doctoral research connects visual grounding, structured world modeling,
+            and active perception. Procedural activities provide a concrete setting for distinguishing
+            what was expected, what was observed, and what actually changed. My broader work spans
+            human-object interaction, vision-language learning, robust perception, and embodied AI.
+          </p>
+          <p class="bio">
+            I welcome <a href="collaborate.html">research collaborations, student projects, and thesis
+            supervision</a>, including interdisciplinary ideas beyond my current work.
           </p>
           <div class="profile-links" aria-label="Profile links">
             <a href="https://scholar.google.com/citations?user=aqGMqEcAAAAJ&hl=zh-CN">
@@ -160,39 +162,43 @@
           <h2 id="news-title">News</h2>
         </div>
         <ol class="news-list">
-          <li><time datetime="2026-04">Apr 2026</time><span>IMPACT is online with its project page, codebase, and dataset release links.</span></li>
+          <li><time datetime="2026-12">Dec 2026</time><span>HOI-DA, our work on unified video HOI detection and anticipation, has been accepted to AAAI 2027. <a href="publications.html#videohoi2027">Paper</a></span></li>
+          <li><time datetime="2026-12">Dec 2026</time><span>New preprints: <a href="publications.html#egoproof2026">EgoProof</a> on visual evidence and hallucinations, <a href="publications.html#ocwm2026">OCWM</a> on object-state modeling, and <a href="publications.html#livecpr2026">LiveCPR</a> on timely mistake correction.</span></li>
+          <li><time datetime="2026-11">Nov 2026</time><span><a href="https://doi.org/10.1145/3767308.3838649">IMPACT</a> is published at ACM Multimedia 2026.</span></li>
+          <li><time datetime="2026-09">Sep 2026</time><span><a href="publications.html#provia2026">PROVIA</a>, <a href="publications.html#inspect2026">INSPECT</a>, and <a href="publications.html#heir2026">HEIR</a> are available with code.</span></li>
           <li><time datetime="2026-04">Apr 2026</time><span>Go Beyond Earth is accepted to ICLR 2026, and MICA is accepted to ICRA 2026.</span></li>
-          <li><time datetime="2026-04">Apr 2026</time><span>New work on unified video human-object interaction detection and anticipation is available on arXiv.</span></li>
-          <li><time datetime="2025-07">Jul 2025</time><span>RoHOI and Snap, Segment, Deploy are available as robustness and industrial assistant resources.</span></li>
         </ol>
       </section>
 
       <section class="section" id="research" aria-labelledby="research-title">
         <div class="section-heading">
-          <p class="eyebrow">Research Agenda</p>
-          <h2 id="research-title">Visual Intelligence Beyond Closed Benchmarks</h2>
+          <p class="eyebrow">Research</p>
+          <h2 id="research-title">Grounded Visual Intelligence</h2>
         </div>
         <div class="interest-grid">
           <article class="interest">
-            <h3>Open-World Visual Understanding</h3>
+            <h3>Visual Grounding</h3>
             <p>
-              Understanding actions, objects, scenes, and interactions when categories, contexts, temporal
-              structure, and goals are not fixed in advance.
+              Establishing which observations support a prediction, and distinguishing visual evidence
+              from language priors and procedural expectations.
             </p>
+            <p><a href="publications.html#egoproof2026">EgoProof</a> · <a href="publications.html#heir2026">HEIR</a></p>
           </article>
           <article class="interest">
-            <h3>Multimodal and Embodied Perception</h3>
+            <h3>Structured World Models</h3>
             <p>
-              Connecting video, language, spatial cues, and human context so visual models can reason about
-              activity, affordance, and future actions in the physical world.
+              Representing persistent object states and their changes over time, linking observed actions
+              to physical outcomes and procedural progress.
             </p>
+            <p><a href="publications.html#ocwm2026">OCWM</a> · <a href="publications.html#provia2026">PROVIA</a></p>
           </article>
           <article class="interest">
-            <h3>Reliable Learning and Evaluation</h3>
+            <h3>Active Perception</h3>
             <p>
-              Training and evaluating models under noisy labels, scarce annotations, domain shifts,
-              uncertain evidence, and deployment pressure.
+              Learning which view would reveal missing evidence, and transferring observation strategies
+              from human activity to robotic inspection.
             </p>
+            <p><a href="publications.html#inspect2026">INSPECT</a> · <a href="https://arxiv.org/abs/2503.12609">VISO-Grasp</a></p>
           </article>
         </div>
       </section>
@@ -215,18 +221,19 @@
               <img src="assets/papers/impact.jpg" alt="IMPACT dataset and benchmark overview" />
             </a>
             <div class="paper-body">
-              <p class="paper-venue">arXiv 2026</p>
+              <p class="paper-venue">ACM Multimedia 2026</p>
               <h3><a href="https://arxiv.org/abs/2604.10409">IMPACT: A Dataset for Multi-Granularity Human Procedural Action Understanding in Industrial Assembly</a></h3>
               <p class="authors"><strong>Di Wen</strong>, Z. Zhong, D. Schneider, M. Zaremski, L. Kunzmann, Y. Shi, R. Liu, et al.</p>
               <p>
-                A multi-granularity industrial assembly dataset for procedural action understanding across videos,
-                annotations, and benchmark tasks.
+                A multi-view benchmark connecting human actions, component states, and procedural
+                compliance, including mistakes and recovery during industrial assembly.
               </p>
               <div class="paper-links">
                 <a href="https://arxiv.org/abs/2604.10409">Paper</a>
                 <a href="https://github.com/Kratos-Wen/IMPACT">Code</a>
                 <a href="https://kratos-wen.github.io/IMPACT/">Project</a>
                 <a href="https://huggingface.co/datasets/KratosWen/IMPACT">Dataset</a>
+                <a href="https://doi.org/10.1145/3767308.3838649">Proceedings</a>
                 <button class="cite-button" type="button" data-cite-key="impact2026">Cite</button>
               </div>
             </div>
@@ -376,10 +383,8 @@
           <h2 id="contact-title">Get in Touch</h2>
         </div>
         <p>
-          I welcome research conversations, collaborations, student projects, and thesis supervision across
-          computer vision and AI. I am especially interested in ideas that connect perception with reasoning,
-          multimodal learning, embodied intelligence, scientific or industrial applications, and rigorous
-          evaluation, and I am happy to discuss directions beyond the topics listed here.
+          I welcome research conversations, collaborations, student projects, and thesis supervision.
+          Ideas from other fields and directions beyond my current publications are equally welcome.
         </p>
         <div class="profile-links contact-links">
           <a href="assets/di-wen.vcf" download="Di-Wen.vcf">

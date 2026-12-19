@@ -632,6 +632,12 @@ h3 {
   margin-top: 0.8rem;
 }
 
+.section[id],
+.year-block,
+.citation-list li {
+  scroll-margin-top: 100px;
+}
+
 .citation-list .cite-button {
   display: inline-flex;
   align-items: center;

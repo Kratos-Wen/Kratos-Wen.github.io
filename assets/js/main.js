@@ -21,70 +21,449 @@ if (toggle && navLinks) {
 }
 
 const citations = {
-  videohoi2026: {
-    citation:
-      "Y. Luo, D. Wen, K. Peng, R. Liu, J. Zheng, Y. Chen, J. Wei, and R. Stiefelhagen. Rethinking Video Human-Object Interaction: Set Prediction over Time for Unified Detection and Anticipation. arXiv preprint arXiv:2604.10397, 2026.",
-    bibtex: `@misc{luo2026rethinkingvideohoi,
-  title={Rethinking Video Human-Object Interaction: Set Prediction over Time for Unified Detection and Anticipation},
-  author={Luo, Y. and Wen, D. and Peng, K. and Liu, R. and Zheng, J. and Chen, Y. and Wei, J. and Stiefelhagen, R.},
+  livecpr2026: {
+    citation: "D. Wen, J. Fu, S. Xiang, W. Guo, J. Zheng, Y. Chen, R. Liu, et al. LiveCPR: A Benchmark and a Runtime Verifier for Time-Critical Proactive Mistake Correction. arXiv preprint arXiv:2612.10144, 2026.",
+    bibtex: `@misc{livecpr2026,
+  title={{LiveCPR: A Benchmark and a Runtime Verifier for Time-Critical Proactive Mistake Correction}},
+  author={Wen, Di and Fu, Jia and Xiang, Sike and Guo, Wenhao and Zheng, Junwei and Chen, Yufan and Liu, Ruiping and Wu, Chengzhi and Teng, Fei and Qu, Ziwen and Liao, Rijun and Atapour-Abarghouei, Amir and Paudel, Danda Pani and Yang, Kailun and Peng, Kunyu},
   year={2026},
+  eprint={2612.10144},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2612.10144}
+}`,
+  },
+  ocwm2026: {
+    citation: "D. Wen, W. Guo, K. Yang, Y. Chen, J. Zheng, R. Liu, R. Stiefelhagen, K. Peng. The Object Is the State: A Configuration World Model for Procedural Video Understanding. arXiv preprint arXiv:2612.10137, 2026.",
+    bibtex: `@misc{ocwm2026,
+  title={{The Object Is the State: A Configuration World Model for Procedural Video Understanding}},
+  author={Wen, Di and Guo, Wenhao and Yang, Kailun and Chen, Yufan and Zheng, Junwei and Liu, Ruiping and Stiefelhagen, Rainer and Peng, Kunyu},
+  year={2026},
+  eprint={2612.10137},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2612.10137}
+}`,
+  },
+  egoproof2026: {
+    citation: "Z. Chen, D. Wen, W. Guo, H. Sun, F. Teng, C. Wu, Y. Chen, et al. Did It Actually Happen? Benchmarking Hallucinations in Instruction-Guided Procedural Video Understanding. arXiv preprint arXiv:2612.04816, 2026.",
+    bibtex: `@misc{egoproof2026,
+  title={{Did It Actually Happen? Benchmarking Hallucinations in Instruction-Guided Procedural Video Understanding}},
+  author={Chen, Zhihang and Wen, Di and Guo, Wenhao and Sun, Haiwen and Teng, Fei and Wu, Chengzhi and Chen, Yufan and Liu, Ruiping and Zheng, Junwei and Venturoli, Lorenzo and Paudel, Pramish and Sarfraz, M. Saquib and Yang, Kailun and Van Gool, Luc and Paudel, Danda Pani and Peng, Kunyu},
+  year={2026},
+  eprint={2612.04816},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2612.04816}
+}`,
+  },
+  rolo2026: {
+    citation: "Y. Yang, K. Luo, H. Lin, D. Wen, R. Liu, K. Peng, K. Yang. Robot Only Looks Once: Advancing ERP-Native Open-Vocabulary Panoramic Referring Segmentation for Embodied Target Acquisition and Inspection. arXiv preprint arXiv:2612.04024, 2026.",
+    bibtex: `@misc{rolo2026,
+  title={{Robot Only Looks Once: Advancing ERP-Native Open-Vocabulary Panoramic Referring Segmentation for Embodied Target Acquisition and Inspection}},
+  author={Yang, Yunxiao and Luo, Kai and Lin, Haoran and Wen, Di and Liu, Ruiping and Peng, Kunyu and Yang, Kailun},
+  year={2026},
+  eprint={2612.04024},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2612.04024}
+}`,
+  },
+  agentEfficiency2026: {
+    citation: "Y. Liu, Y. Tan, Z. Liu, Z. Yang, Z. Deng, H. Feng, W. Zhang, K. Peng, R. Timofte, Y. LI, Z. Peng, D. Wen, et al. Beyond Task Success: A Tool-Use Agent Efficiency Benchmark. arXiv preprint arXiv:2611.38972, 2026.",
+    bibtex: `@misc{agentEfficiency2026,
+  title={{Beyond Task Success: A Tool-Use Agent Efficiency Benchmark}},
+  author={Liu, Yu and Tan, Yuedong and Liu, Zhilin and Yang, Zhiwei and Deng, Zheyuan and Feng, Hanqi and Zhang, Wenxiao and Peng, Kunyu and Timofte, Radu and LI, Youxing and Peng, Zixiang and Wen, Di and Zheng, Junwei and Liu, Ruiping and Chen, Yufan and Zhao, Guobin and Wu, Minheng and Guo, Wenhao and Ma, Zhiyuan and Kong, Weitong and Zhang, Ruodi and Sun, Haiwen and Meng, Jiazhen and Lyu, Qingshuo and Li, Yanjing and Qian, Tingli and Qi, Xuan and Zhang, Chenhao and Xi, Xiuwen and Zhang, Shaojie and Fu, Pei and Hong, Jin B. and Liu, Yanbing and Luan, Jian and Poczos, Barnabas and Li, Li Erran},
+  year={2026},
+  eprint={2611.38972},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2611.38972}
+}`,
+  },
+  scribbleRobustness2026: {
+    citation: "M. Wu, D. Wen, R. Liu, J. Zheng, Y. Chen, K. Yang, K. Peng. What Breaks Scribble-Supervised Segmentation? An Audit-Informed Benchmark for Scribble Annotation Robustness. arXiv preprint arXiv:2611.12674, 2026.",
+    bibtex: `@misc{scribbleRobustness2026,
+  title={{What Breaks Scribble-Supervised Segmentation? An Audit-Informed Benchmark for Scribble Annotation Robustness}},
+  author={Wu, Minheng and Wen, Di and Liu, Ruiping and Zheng, Junwei and Chen, Yufan and Yang, Kailun and Peng, Kunyu},
+  year={2026},
+  eprint={2611.12674},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2611.12674}
+}`,
+  },
+  readParseDescribe2026: {
+    citation: "Y. Chen, Y. Chen, Z. Cai, R. Liu, J. Zheng, J. Wei, D. Wen, et al. Read, Parse, Describe: Unified Document Parsing with Visual Element Description Generation. Advances in Neural Information Processing Systems (NeurIPS), 2026.",
+    bibtex: `@inproceedings{readParseDescribe2026,
+  title={{Read, Parse, Describe: Unified Document Parsing with Visual Element Description Generation}},
+  author={Chen, Yuheng and Chen, Yufan and Cai, Zhuojun and Liu, Ruiping and Zheng, Junwei and Wei, Jiale and Wen, Di and Fan, Weijia and Peng, Kunyu and Zhang, Jiaming and Stiefelhagen, Rainer},
+  year={2026},
+  booktitle={Advances in Neural Information Processing Systems (NeurIPS)},
+  eprint={2610.20335},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2610.20335}
+}`,
+  },
+  insight2026: {
+    citation: "J. Zheng, J. Wei, D. Wen, Y. Chen, R. Liu, C. Wu, K. Peng, K. Yang, J. Zhang. InSight: A Mobile Assistant Helping Visually Impaired People Navigate Unfamiliar Environment. arXiv preprint arXiv:2610.17660, 2026.",
+    bibtex: `@misc{insight2026,
+  title={{InSight: A Mobile Assistant Helping Visually Impaired People Navigate Unfamiliar Environment}},
+  author={Zheng, Junwei and Wei, Jiale and Wen, Di and Chen, Yufan and Liu, Ruiping and Wu, Chengzhi and Peng, Kunyu and Yang, Kailun and Zhang, Jiaming},
+  year={2026},
+  eprint={2610.17660},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2610.17660}
+}`,
+  },
+  vldocir2026: {
+    citation: "S. Ott, Y. Chen, R. Liu, J. Zheng, J. Wei, D. Wen, K. Peng, J. Zhang, R. Stiefelhagen. VL-DocIR: A Benchmark for Vision-Based Long Document Information Retrieval. Advances in Neural Information Processing Systems (NeurIPS), 2026.",
+    bibtex: `@inproceedings{vldocir2026,
+  title={{VL-DocIR: A Benchmark for Vision-Based Long Document Information Retrieval}},
+  author={Ott, Simon and Chen, Yufan and Liu, Ruiping and Zheng, Junwei and Wei, Jiale and Wen, Di and Peng, Kunyu and Zhang, Jiaming and Stiefelhagen, Rainer},
+  year={2026},
+  booktitle={Advances in Neural Information Processing Systems (NeurIPS)},
+  eprint={2610.17057},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2610.17057}
+}`,
+  },
+  omniact2026: {
+    citation: "R. Wu, F. Teng, D. Wen, G. Zhao, K. Peng, K. Yang. OmniAct3D: Leveraging Foundation Geometry and Evidence-Grounded Reasoning for Panoramic 3D Detection. arXiv preprint arXiv:2610.03015, 2026.",
+    bibtex: `@misc{omniact2026,
+  title={{OmniAct3D: Leveraging Foundation Geometry and Evidence-Grounded Reasoning for Panoramic 3D Detection}},
+  author={Wu, Runtong and Teng, Fei and Wen, Di and Zhao, Guoqiang and Peng, Kunyu and Yang, Kailun},
+  year={2026},
+  eprint={2610.03015},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2610.03015}
+}`,
+  },
+  fuseye2026: {
+    citation: "W. Su, K. Luo, D. Wen, R. Liu, Y. Chen, J. Zheng, K. Peng, K. Yang. FUSEye: Training-Light Fisheye Detection with Overlapping Views and Zero-Initialized Adapters. arXiv preprint arXiv:2610.02799, 2026.",
+    bibtex: `@misc{fuseye2026,
+  title={{FUSEye: Training-Light Fisheye Detection with Overlapping Views and Zero-Initialized Adapters}},
+  author={Su, Wenya and Luo, Kai and Wen, Di and Liu, Ruiping and Chen, Yufan and Zheng, Junwei and Peng, Kunyu and Yang, Kailun},
+  year={2026},
+  eprint={2610.02799},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2610.02799}
+}`,
+  },
+  egogears2026: {
+    citation: "Y. Tan, L. Qi, Y. Liu, D. Wen, R. Liu, X. Wang, Y. Chen, et al. Does Local Video Understanding Transfer Across Encounters? The EgoGears Benchmark. arXiv preprint arXiv:2609.37938, 2026.",
+    bibtex: `@misc{egogears2026,
+  title={{Does Local Video Understanding Transfer Across Encounters? The EgoGears Benchmark}},
+  author={Tan, Yuedong and Qi, Lei and Liu, Yu and Wen, Di and Liu, Ruiping and Wang, Xiaoye and Chen, Yufan and Zheng, Junwei and Wu, Chengzhi and Zhang, Chen and Chen, Zhihang and Sun, Haiwen and Wu, Zongwei and Timofte, Radu and Paudel, Danda Pani and Peng, Kunyu},
+  year={2026},
+  eprint={2609.37938},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2609.37938}
+}`,
+  },
+  heir2026: {
+    citation: "D. Wen, W. Guo, Y. Tan, Y. Huang, M. Wu, Z. Chen, H. Sun, et al. HEIR: Learning Human-Entity Interactions with Functional Roles. arXiv preprint arXiv:2609.35955, 2026.",
+    bibtex: `@misc{heir2026,
+  title={{HEIR: Learning Human-Entity Interactions with Functional Roles}},
+  author={Wen, Di and Guo, Wenhao and Tan, Yuedong and Huang, Yun and Wu, Minheng and Chen, Zhihang and Sun, Haiwen and Teng, Fei and Gao, Zhiyuan and Zhang, Yufeng and Luo, Yuanhao and Zhang, Jingqi and Chen, Yufan and Zheng, Junwei and Liu, Ruiping and Wei, Jiale and Yang, Kailun and Peng, Kunyu},
+  year={2026},
+  eprint={2609.35955},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2609.35955}
+}`,
+  },
+  lidarHallu2026: {
+    citation: "R. Yang, M. Akkoyun, D. Wen, R. Liu, Y. Chen, J. Zheng, X. Wang, et al. Do LiDAR Language Models Really Understand Spatio-temporal Relationships? arXiv preprint arXiv:2609.24452, 2026.",
+    bibtex: `@misc{lidarHallu2026,
+  title={{Do LiDAR Language Models Really Understand Spatio-temporal Relationships?}},
+  author={Yang, Runyi and Akkoyun, Murat and Wen, Di and Liu, Ruiping and Chen, Yufan and Zheng, Junwei and Wang, Xiaoye and Yang, Kailun and Paudel, Danda Pani and Van Gool, Luc and Peng, Kunyu},
+  year={2026},
+  eprint={2609.24452},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2609.24452}
+}`,
+  },
+  latentActions2026: {
+    citation: "D. Wen, R. Zhang, K. Yang, K. Peng. Algebraic Consistency Alone Does Not Certify Temporal Structure in Latent Action Models. arXiv preprint arXiv:2609.23478, 2026.",
+    bibtex: `@misc{latentActions2026,
+  title={{Algebraic Consistency Alone Does Not Certify Temporal Structure in Latent Action Models}},
+  author={Wen, Di and Zhang, Ruodi and Yang, Kailun and Peng, Kunyu},
+  year={2026},
+  eprint={2609.23478},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2609.23478}
+}`,
+  },
+  focalvla2026: {
+    citation: "Z. Gao, D. Wen, Y. Zhan, M. Khoshnazar, J. Sch\u00e4fer, K. Peng, M. Beetz. FOCAL-VLA: Subtask-Guided Geometry Distillation and Implicit World Modeling for Vision-Language-Action Models. arXiv preprint arXiv:2609.21228, 2026.",
+    bibtex: `@misc{focalvla2026,
+  title={{FOCAL-VLA: Subtask-Guided Geometry Distillation and Implicit World Modeling for Vision-Language-Action Models}},
+  author={Gao, Zhiyuan and Wen, Di and Zhan, Yanxiang and Khoshnazar, Mohammad and Sch{\\"a}fer, Jeroen and Peng, Kunyu and Beetz, Michael},
+  year={2026},
+  eprint={2609.21228},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2609.21228}
+}`,
+  },
+  hact2026: {
+    citation: "D. Wen, J. Weissert, L. M. Scherrer, C. Z\u00f6llner, K. Yang, R. Liu, Y. Chen, J. Wei, J. Zheng, K. Peng. Hand-Aware Transition Modeling for Bimanual Procedural Anomaly Detection. arXiv preprint arXiv:2609.21207, 2026.",
+    bibtex: `@misc{hact2026,
+  title={{Hand-Aware Transition Modeling for Bimanual Procedural Anomaly Detection}},
+  author={Wen, Di and Weissert, Jimmy and Scherrer, Luc Maria and Z{\\"o}llner, Cedric and Yang, Kailun and Liu, Ruiping and Chen, Yufan and Wei, Jiale and Zheng, Junwei and Peng, Kunyu},
+  year={2026},
+  eprint={2609.21207},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2609.21207}
+}`,
+  },
+  provia2026: {
+    citation: "D. Wen, K. Yang, J. Weissert, L. M. Scherrer, C. Z\u00f6llner, R. Liu, Y. Chen, J. Wei, J. Zheng, K. Peng. PROVIA: Procedure State Tracking for Online Mistake Detection in Egocentric Videos. arXiv preprint arXiv:2609.20638, 2026.",
+    bibtex: `@misc{provia2026,
+  title={{PROVIA: Procedure State Tracking for Online Mistake Detection in Egocentric Videos}},
+  author={Wen, Di and Yang, Kailun and Weissert, Jimmy and Scherrer, Luc Maria and Z{\\"o}llner, Cedric and Liu, Ruiping and Chen, Yufan and Wei, Jiale and Zheng, Junwei and Peng, Kunyu},
+  year={2026},
+  eprint={2609.20638},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2609.20638}
+}`,
+  },
+  inspect2026: {
+    citation: "D. Wen, K. Yang, W. Guo, Y. Shi, J. Zheng, Y. Chen, R. Liu, J. Wei, R. Rayyes, K. Peng. INSPECT: Learning Robot View Selection from Assistant Use. arXiv preprint arXiv:2609.20615, 2026.",
+    bibtex: `@misc{inspect2026,
+  title={{INSPECT: Learning Robot View Selection from Assistant Use}},
+  author={Wen, Di and Yang, Kailun and Guo, Wenhao and Shi, Yitian and Zheng, Junwei and Chen, Yufan and Liu, Ruiping and Wei, Jiale and Rayyes, Rania and Peng, Kunyu},
+  year={2026},
+  eprint={2609.20615},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2609.20615}
+}`,
+  },
+  corefgs2026: {
+    citation: "Z. Zhou, K. Peng, R. Yang, J. Cai, D. Wen, R. Liu, D. P. Paudel, Y. Zhou, L. Van Gool, K. Yang. CoRef-GS: Cooperative Referring Gaussian Splatting for Multi-Agent Scene Understanding. arXiv preprint arXiv:2609.20586, 2026.",
+    bibtex: `@misc{corefgs2026,
+  title={{CoRef-GS: Cooperative Referring Gaussian Splatting for Multi-Agent Scene Understanding}},
+  author={Zhou, Zhikun and Peng, Kunyu and Yang, Runyi and Cai, Junhao and Wen, Di and Liu, Ruiping and Paudel, Danda Pani and Zhou, Yi and Van Gool, Luc and Yang, Kailun},
+  year={2026},
+  eprint={2609.20586},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2609.20586}
+}`,
+  },
+  robofind2026: {
+    citation: "R. Liu, S. Quan, Q. Yin, J. Zhang, J. Zheng, Y. Chen, D. Wen, et al. RoboFind: Multi-Agent Personalized Object Search for People Who Are Blind or Have Low Vision. arXiv preprint arXiv:2609.20330, 2026.",
+    bibtex: `@misc{robofind2026,
+  title={{RoboFind: Multi-Agent Personalized Object Search for People Who Are Blind or Have Low Vision}},
+  author={Liu, Ruiping and Quan, Shaofang and Yin, Qian and Zhang, Jingqi and Zheng, Junwei and Chen, Yufan and Wen, Di and Fan, Weijia and Yang, Kailun and Sarfraz, M. Saquib and Asfour, Tamim and Peng, Kunyu and Stiefelhagen, Rainer},
+  year={2026},
+  eprint={2609.20330},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2609.20330}
+}`,
+  },
+  guidefetch2026: {
+    citation: "Q. Yin, R. Liu, K. Peng, J. Man, I. B. Sandan, J. Zheng, Y. Chen, D. Wen, K. Yang, R. Stiefelhagen. GuideFetch: A Task Coordination Framework for Concurrent Navigation and Object Retrieval in Assistive Robot Dogs. Multimodal Digital Agents Workshop at ECCV, 2026.",
+    bibtex: `@inproceedings{guidefetch2026,
+  title={{GuideFetch: A Task Coordination Framework for Concurrent Navigation and Object Retrieval in Assistive Robot Dogs}},
+  author={Yin, Qian and Liu, Ruiping and Peng, Kunyu and Man, Jianxiang and Sandan, Isik Baran and Zheng, Junwei and Chen, Yufan and Wen, Di and Yang, Kailun and Stiefelhagen, Rainer},
+  year={2026},
+  booktitle={Multimodal Digital Agents Workshop at ECCV},
+  eprint={2608.18292},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2608.18292}
+}`,
+  },
+  hgeotopomap2026: {
+    citation: "S. Li, K. Peng, D. Wen, B. Hou, Z. Li, K. Yang. HGeo-TopoMap: Boosting Topological Mapping with Hierarchical Geometric Priors. arXiv preprint arXiv:2607.21281, 2026.",
+    bibtex: `@misc{hgeotopomap2026,
+  title={{HGeo-TopoMap: Boosting Topological Mapping with Hierarchical Geometric Priors}},
+  author={Li, Siyu and Peng, Kunyu and Wen, Di and Hou, Beiping and Li, Zhiyong and Yang, Kailun},
+  year={2026},
+  eprint={2607.21281},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2607.21281}
+}`,
+  },
+  trajectoryTransfer2026: {
+    citation: "Y. Shi, D. Wen, Z. Han, Z. Guo, Y. Hu, E. Welte, K. Peng, R. Stiefelhagen, R. Rayyes. Hand-centric Human-to-Robot Trajectory Transfer from Video Demonstrations via Object Category-agnostic Temporal Localization. arXiv preprint arXiv:2606.10743, 2026.",
+    bibtex: `@misc{trajectoryTransfer2026,
+  title={{Hand-centric Human-to-Robot Trajectory Transfer from Video Demonstrations via Object Category-agnostic Temporal Localization}},
+  author={Shi, Yitian and Wen, Di and Han, Zhengqi and Guo, Zicheng and Hu, Yu and Welte, Edgar and Peng, Kunyu and Stiefelhagen, Rainer and Rayyes, Rania},
+  year={2026},
+  eprint={2606.10743},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2606.10743}
+}`,
+  },
+  egoexomem2026: {
+    citation: "R. Liu, J. Zheng, Y. Chen, D. Wen, S. Quan, C. Wu, J. Zhang, K. Yang, K. Peng, R. Stiefelhagen. EgoExoMem: Cross-View Memory Reasoning over Synchronized Egocentric and Exocentric Videos. arXiv preprint arXiv:2605.18734, 2026.",
+    bibtex: `@misc{egoexomem2026,
+  title={{EgoExoMem: Cross-View Memory Reasoning over Synchronized Egocentric and Exocentric Videos}},
+  author={Liu, Ruiping and Zheng, Junwei and Chen, Yufan and Wen, Di and Quan, Shaofang and Wu, Chengzhi and Zhang, Jiaming and Yang, Kailun and Peng, Kunyu and Stiefelhagen, Rainer},
+  year={2026},
+  eprint={2605.18734},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2605.18734}
+}`,
+  },
+  seeingTogether2026: {
+    citation: "K. Peng, Z. Zhou, K. Yang, D. Wen, R. Liu, Y. Chen, J. Zheng, et al. Seeing Together: Multi-Robot Cooperative Egocentric Spatial Reasoning with Multimodal Large Language Models. Advances in Neural Information Processing Systems (NeurIPS), 2026.",
+    bibtex: `@inproceedings{seeingTogether2026,
+  title={{Seeing Together: Multi-Robot Cooperative Egocentric Spatial Reasoning with Multimodal Large Language Models}},
+  author={Peng, Kunyu and Zhou, Zhikun and Yang, Kailun and Wen, Di and Liu, Ruiping and Chen, Yufan and Zheng, Junwei and Shi, Hao and Zhou, Yi and Sarfraz, M. Saquib and Paudel, Danda Pani and Van Gool, Luc},
+  year={2026},
+  booktitle={Advances in Neural Information Processing Systems (NeurIPS)},
+  eprint={2605.18431},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2605.18431}
+}`,
+  },
+  impactScribe2026: {
+    citation: "Q. Yin, D. Wen, K. Peng, D. Schneider, Z. Zhong, A. Jaus, Z. Marinov, et al. IMPACT-Scribe: Interactive Temporal Action Segmentation with Boundary Scribbles and Query Planning. arXiv preprint arXiv:2605.01668, 2026.",
+    bibtex: `@misc{impactScribe2026,
+  title={{IMPACT-Scribe: Interactive Temporal Action Segmentation with Boundary Scribbles and Query Planning}},
+  author={Yin, Qian and Wen, Di and Peng, Kunyu and Schneider, David and Zhong, Zeyun and Jaus, Alexander and Marinov, Zdravko and Wei, Jiale and Liu, Ruiping and Zheng, Junwei and Chen, Yufan and Zhang, Chen and Qi, Lei and Stiefelhagen, Rainer},
+  year={2026},
+  eprint={2605.01668},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2605.01668}
+}`,
+  },
+  impactHoi2026: {
+    citation: "H. Zhang, D. Wen, K. Peng, D. Schneider, Z. Zhong, A. Jaus, Z. Marinov, et al. IMPACT-HOI: Supervisory Control for Onset-Anchored Partial HOI Event Construction. arXiv preprint arXiv:2605.01666, 2026.",
+    bibtex: `@misc{impactHoi2026,
+  title={{IMPACT-HOI: Supervisory Control for Onset-Anchored Partial HOI Event Construction}},
+  author={Zhang, Haoshen and Wen, Di and Peng, Kunyu and Schneider, David and Zhong, Zeyun and Jaus, Alexander and Marinov, Zdravko and Wei, Jiale and Liu, Ruiping and Zheng, Junwei and Chen, Yufan and Zhang, Yufeng and Luo, Yuanhao and Qi, Lei and Stiefelhagen, Rainer},
+  year={2026},
+  eprint={2605.01666},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2605.01666}
+}`,
+  },
+  impactCycle2026: {
+    citation: "W. Kong, D. Wen, K. Peng, D. Schneider, Z. Zhong, A. Jaus, Z. Marinov, et al. IMPACT-CYCLE: A Contract-Based Multi-Agent System for Claim-Level Supervisory Correction of Long-Video Semantic Memory. arXiv preprint arXiv:2604.20136, 2026.",
+    bibtex: `@misc{impactCycle2026,
+  title={{IMPACT-CYCLE: A Contract-Based Multi-Agent System for Claim-Level Supervisory Correction of Long-Video Semantic Memory}},
+  author={Kong, Weitong and Wen, Di and Peng, Kunyu and Schneider, David and Zhong, Zeyun and Jaus, Alexander and Marinov, Zdravko and Wei, Jiale and Liu, Ruiping and Zheng, Junwei and Chen, Yufan and Qi, Lei and Stiefelhagen, Rainer},
+  year={2026},
+  eprint={2604.20136},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2604.20136}
+}`,
+  },
+  workload2027: {
+    citation: "R. Wolf, C. Dreher, M. Zaremski, L. Kunzmann, D. Wen, Y. Shi, A. Taranovic, et al. Cognitive workload-guided learning of manipulation behaviors from human demonstrations in industrial settings. Journal of Manufacturing Systems 90, 41-54, 2027. Available online November 2026.",
+    bibtex: `@article{workload2027,
+  title={{Cognitive workload-guided learning of manipulation behaviors from human demonstrations in industrial settings}},
+  author={Wolf, Rosa and Dreher, Christian and Zaremski, Manuel and Kunzmann, Linus and Wen, Di and Shi, Yitian and Taranovic, Aleksandar and Baumg{\\"a}rtner, Jan and Neumann, Gerhard and Stiefelhagen, Rainer and Peng, Kunyu and Deml, Barbara and Asfour, Tamim and Rayyes, Rania},
+  year={2027},
+  journal={Journal of Manufacturing Systems},
+  volume={90},
+  pages={41--54},
+  doi={10.1016/j.jmsy.2026.11.002},
+  note={Available online November 2026},
+  url={https://doi.org/10.1016/j.jmsy.2026.11.002}
+}`,
+  },
+  omnimedseg2026: {
+    citation: "Z. Marinov, A. Jaus, S. Rei\u00df, T. Schlumberger, J. Wei, D. Wen, J. Zheng, J. Kleesiek, R. Stiefelhagen. OmniMedSeg: A Large-Scale Standardized Benchmark for Interactive Medical Image Segmentation. Preprint, KITopen, 2026.",
+    bibtex: `@misc{omnimedseg2026,
+  title={{OmniMedSeg: A Large-Scale Standardized Benchmark for Interactive Medical Image Segmentation}},
+  author={Marinov, Zdravko and Jaus, Alexander and Rei{\\ss}, Simon and Schlumberger, Tobias and Wei, Jiale and Wen, Di and Zheng, Junwei and Kleesiek, Jens and Stiefelhagen, Rainer},
+  year={2026},
+  doi={10.5445/IR/1000194202},
+  note={Preprint, KITopen},
+  url={https://publikationen.bibliothek.kit.edu/1000194202}
+}`,
+  },
+  defectDetection2026: {
+    citation: "D. Koch, M. Ohland, D. Wen, K. Peng, M. Benfer, R. Stiefelhagen, G. Lanza. Autonomously Detecting Defects in Circular Production Using Multimodal Large Language Models and Retrieval Augmentation. Preprint, KITopen; presented at CCPT 2026.",
+    bibtex: `@misc{defectDetection2026,
+  title={{Autonomously Detecting Defects in Circular Production Using Multimodal Large Language Models and Retrieval Augmentation}},
+  author={Koch, Dominik and Ohland, Marvin and Wen, Di and Peng, Kunyu and Benfer, Martin and Stiefelhagen, Rainer and Lanza, Gisela},
+  year={2026},
+  doi={10.5445/IR/1000193853},
+  note={Preprint, KITopen; presented at CCPT 2026},
+  url={https://publikationen.bibliothek.kit.edu/1000193853}
+}`,
+  },
+  homimic2026: {
+    citation: "Z. Guo, Y. Shi, Y. Hu, Z. Han, D. Wen, R. Rayyes. HOMimic: Distilling Manipulation Trajectories from Human Videos via Multi-Stage Interaction Reasoning and Taxonomy-Aware Retargeting. Beyond Teleoperation Workshop at ICRA, 2026.",
+    bibtex: `@inproceedings{homimic2026,
+  title={{HOMimic: Distilling Manipulation Trajectories from Human Videos via Multi-Stage Interaction Reasoning and Taxonomy-Aware Retargeting}},
+  author={Guo, Zicheng and Shi, Yitian and Hu, Yu and Han, Zhengqi and Wen, Di and Rayyes, Rania},
+  year={2026},
+  booktitle={Beyond Teleoperation Workshop at ICRA},
+  url={https://openreview.net/forum?id=UDGxEtEZ0k}
+}`,
+  },
+  videohoi2027: {
+    citation: "Y. Luo, D. Wen, K. Peng, R. Liu, J. Zheng, Y. Chen, J. Wei, R. Stiefelhagen. Rethinking Video Human-Object Interaction: Set Prediction over Time for Unified Detection and Anticipation. AAAI Conference on Artificial Intelligence (AAAI), 2027. Accepted.",
+    bibtex: `@inproceedings{videohoi2027,
+  title={{Rethinking Video Human-Object Interaction: Set Prediction over Time for Unified Detection and Anticipation}},
+  author={Luo, Yuanhao and Wen, Di and Peng, Kunyu and Liu, Ruiping and Zheng, Junwei and Chen, Yufan and Wei, Jiale and Stiefelhagen, Rainer},
+  booktitle={Proceedings of the AAAI Conference on Artificial Intelligence},
+  year={2027},
   eprint={2604.10397},
-  archivePrefix={arXiv}
+  archivePrefix={arXiv},
+  note={Accepted},
+  url={https://arxiv.org/abs/2604.10397}
 }`,
   },
   impact2026: {
-    citation:
-      "D. Wen, Z. Zhong, D. Schneider, M. Zaremski, L. Kunzmann, Y. Shi, R. Liu, et al. IMPACT: A Dataset for Multi-Granularity Human Procedural Action Understanding in Industrial Assembly. arXiv preprint arXiv:2604.10409, 2026.",
-    bibtex: `@misc{wen2026impact,
-  title={IMPACT: A Dataset for Multi-Granularity Human Procedural Action Understanding in Industrial Assembly},
-  author={Wen, D. and Zhong, Z. and Schneider, D. and Zaremski, M. and Kunzmann, L. and Shi, Y. and Liu, R. and others},
+    citation: "D. Wen, Z. Zhong, D. Schneider, M. Zaremski, L. Kunzmann, Y. Shi, R. Liu, et al. IMPACT: A Dataset for Multi-Granularity Human Procedural Action Understanding in Industrial Assembly. ACM Multimedia (MM), 2026.",
+    bibtex: `@inproceedings{impact2026,
+  title={{IMPACT: A Dataset for Multi-Granularity Human Procedural Action Understanding in Industrial Assembly}},
+  author={Wen, Di and Zhong, Zeyun and Schneider, David and Zaremski, Manuel and Kunzmann, Linus and Shi, Yitian and Liu, Ruiping and Chen, Yufan and Zheng, Junwei and Li, Jiahang and Hemmerich, Jonas and Tong, Qiyi and Grauberger, Patric and Ajoudani, Arash and Paudel, Danda Pani and Matthiesen, Sven and Deml, Barbara and Beyerer, J{\\"u}rgen and Van Gool, Luc and Stiefelhagen, Rainer and Peng, Kunyu},
   year={2026},
+  booktitle={Proceedings of the 34th ACM International Conference on Multimedia},
+  pages={17004--17011},
+  publisher={Association for Computing Machinery},
+  doi={10.1145/3767308.3838649},
   eprint={2604.10409},
-  archivePrefix={arXiv}
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2604.10409}
 }`,
   },
   sleepstaging2026: {
-    citation:
-      "K. Wang, D. Wen, Y. Chen, R. Liu, J. Zheng, J. Wei, K. Yang, R. Stiefelhagen, et al. Towards Multi-Source Domain Generalization for Sleep Staging with Noisy Labels. arXiv preprint arXiv:2604.10009, 2026.",
-    bibtex: `@misc{wang2026sleepstagingnoisylabels,
-  title={Towards Multi-Source Domain Generalization for Sleep Staging with Noisy Labels},
-  author={Wang, K. and Wen, D. and Chen, Y. and Liu, R. and Zheng, J. and Wei, J. and Yang, K. and Stiefelhagen, R. and others},
+    citation: "K. Wang, D. Wen, Y. Chen, R. Liu, J. Zheng, J. Wei, K. Yang, R. Stiefelhagen, K. Peng. Towards Multi-Source Domain Generalization for Sleep Staging with Noisy Labels. MLESP Workshop at IEEE BIBM, 2026.",
+    bibtex: `@inproceedings{sleepstaging2026,
+  title={{Towards Multi-Source Domain Generalization for Sleep Staging with Noisy Labels}},
+  author={Wang, Kening and Wen, Di and Chen, Yufan and Liu, Ruiping and Zheng, Junwei and Wei, Jiale and Yang, Kailun and Stiefelhagen, Rainer and Peng, Kunyu},
   year={2026},
+  booktitle={International Workshop on Machine Learning for EEG Signal Processing (MLESP) at IEEE BIBM},
   eprint={2604.10009},
-  archivePrefix={arXiv}
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2604.10009}
 }`,
   },
   proood2026: {
-    citation:
-      "Y. Zhang, M. Duan, K. Peng, Y. Wang, D. Wen, D. P. Paudel, L. Van Gool, et al. ProOOD: Prototype-Guided Out-of-Distribution 3D Occupancy Prediction. arXiv preprint arXiv:2604.01081, 2026.",
-    bibtex: `@misc{zhang2026proood,
-  title={ProOOD: Prototype-Guided Out-of-Distribution 3D Occupancy Prediction},
-  author={Zhang, Y. and Duan, M. and Peng, K. and Wang, Y. and Wen, D. and Paudel, D. P. and Van Gool, L. and others},
+    citation: "Y. Zhang, M. Duan, K. Peng, Y. Wang, D. Wen, D. P. Paudel, L. Van Gool, K. Yang. ProOOD: Prototype-Guided Out-of-Distribution 3D Occupancy Prediction. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 2026.",
+    bibtex: `@inproceedings{proood2026,
+  title={{ProOOD: Prototype-Guided Out-of-Distribution 3D Occupancy Prediction}},
+  author={Zhang, Yuheng and Duan, Mengfei and Peng, Kunyu and Wang, Yuhang and Wen, Di and Paudel, Danda Pani and Van Gool, Luc and Yang, Kailun},
   year={2026},
+  booktitle={IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
   eprint={2604.01081},
-  archivePrefix={arXiv}
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2604.01081}
 }`,
   },
   guideDog2026: {
-    citation:
-      "R. Liu, J. Zhang, J. Zheng, Y. Chen, P. S. Lee, D. Wen, K. Peng, J. Zhang, et al. Not an Obstacle for Dog, but a Hazard for Human: A Co-Ego Navigation System for Guide Dog Robots. arXiv preprint arXiv:2603.20121, 2026.",
-    bibtex: `@misc{liu2026coego,
-  title={Not an Obstacle for Dog, but a Hazard for Human: A Co-Ego Navigation System for Guide Dog Robots},
-  author={Liu, R. and Zhang, J. and Zheng, J. and Chen, Y. and Lee, P. S. and Wen, D. and Peng, K. and Zhang, J. and others},
+    citation: "R. Liu, J. Zhang, J. Zheng, Y. Chen, P. S. Lee, D. Wen, K. Peng, et al. Not an Obstacle for Dog, but a Hazard for Human: A Co-Ego Navigation System for Guide Dog Robots. IEEE International Conference on Systems, Man, and Cybernetics (SMC), 2026.",
+    bibtex: `@inproceedings{guideDog2026,
+  title={{Not an Obstacle for Dog, but a Hazard for Human: A Co-Ego Navigation System for Guide Dog Robots}},
+  author={Liu, Ruiping and Zhang, Jingqi and Zheng, Junwei and Chen, Yufan and Lee, Peter Seungjune and Wen, Di and Peng, Kunyu and Zhang, Jiaming and Yang, Kailun and Mombaur, Katja and Stiefelhagen, Rainer},
   year={2026},
+  booktitle={IEEE International Conference on Systems, Man, and Cybernetics (SMC)},
   eprint={2603.20121},
-  archivePrefix={arXiv}
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2603.20121}
 }`,
   },
   interedit2026: {
-    citation:
-      "Y. Yang, D. Wen, L. Qi, W. Kong, J. Zheng, R. Liu, Y. Chen, C. Wu, K. Yang, et al. InterEdit: Navigating Text-Guided Multi-Human 3D Motion Editing. arXiv preprint arXiv:2603.13082, 2026.",
-    bibtex: `@misc{yang2026interedit,
-  title={InterEdit: Navigating Text-Guided Multi-Human 3D Motion Editing},
-  author={Yang, Y. and Wen, D. and Qi, L. and Kong, W. and Zheng, J. and Liu, R. and Chen, Y. and Wu, C. and Yang, K. and others},
+    citation: "Y. Yang, D. Wen, L. Qi, W. Kong, J. Zheng, R. Liu, Y. Chen, et al. InterEdit: Navigating Text-Guided 3D Dyadic Human Motion Editing. European Conference on Computer Vision (ECCV), 2026.",
+    bibtex: `@inproceedings{interedit2026,
+  title={{InterEdit: Navigating Text-Guided 3D Dyadic Human Motion Editing}},
+  author={Yang, Yebin and Wen, Di and Qi, Lei and Kong, Weitong and Zheng, Junwei and Liu, Ruiping and Chen, Yufan and Wu, Chengzhi and Yang, Kailun and Fu, Yuqian and Paudel, Danda Pani and Van Gool, Luc and Peng, Kunyu},
   year={2026},
+  booktitle={European Conference on Computer Vision (ECCV)},
   eprint={2603.13082},
-  archivePrefix={arXiv}
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2603.13082}
 }`,
   },
   m2occ2026: {
@@ -99,36 +478,39 @@ const citations = {
 }`,
   },
   whatif2026: {
-    citation:
-      "R. Liu, Y. Chen, Y. Zhang, J. Zheng, K. Peng, C. Wu, C. Huang, D. Wen, et al. What if? Emulative Simulation with World Models for Situated Reasoning. arXiv preprint arXiv:2603.06445, 2026.",
-    bibtex: `@misc{liu2026whatif,
-  title={What if? Emulative Simulation with World Models for Situated Reasoning},
-  author={Liu, R. and Chen, Y. and Zhang, Y. and Zheng, J. and Peng, K. and Wu, C. and Huang, C. and Wen, D. and others},
+    citation: "R. Liu, Y. Chen, Y. Zhang, J. Zheng, K. Peng, C. Wu, C. Huang, D. Wen, et al. What if? Emulative Simulation with World Models for Situated Reasoning. European Conference on Computer Vision (ECCV), 2026.",
+    bibtex: `@inproceedings{whatif2026,
+  title={{What if? Emulative Simulation with World Models for Situated Reasoning}},
+  author={Liu, Ruiping and Chen, Yufan and Zhang, Yuheng and Zheng, Junwei and Peng, Kunyu and Wu, Chengzhi and Huang, Chenguang and Wen, Di and Zhang, Jiaming and Yang, Kailun and Stiefelhagen, Rainer},
   year={2026},
+  booktitle={European Conference on Computer Vision (ECCV)},
   eprint={2603.06445},
-  archivePrefix={arXiv}
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2603.06445}
 }`,
   },
   voxels2026: {
-    citation:
-      "W. Li, K. Peng, D. Wen, J. Zheng, J. Wei, M. Duan, Y. Zhang, R. Fan, and K. Yang. Can we Trust Unreliable Voxels? Exploring 3D Semantic Occupancy Prediction under Label Noise. arXiv preprint arXiv:2603.06279, 2026.",
-    bibtex: `@misc{li2026unreliablevoxels,
-  title={Can we Trust Unreliable Voxels? Exploring 3D Semantic Occupancy Prediction under Label Noise},
-  author={Li, W. and Peng, K. and Wen, D. and Zheng, J. and Wei, J. and Duan, M. and Zhang, Y. and Fan, R. and Yang, K.},
+    citation: "W. Li, K. Peng, D. Wen, J. Zheng, J. Wei, M. Duan, Y. Zhang, R. Fan, K. Yang. Can we Trust Unreliable Voxels? Exploring 3D Semantic Occupancy Prediction under Label Noise. IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), 2026.",
+    bibtex: `@inproceedings{voxels2026,
+  title={{Can we Trust Unreliable Voxels? Exploring 3D Semantic Occupancy Prediction under Label Noise}},
+  author={Li, Wenxin and Peng, Kunyu and Wen, Di and Zheng, Junwei and Wei, Jiale and Duan, Mengfei and Zhang, Yuheng and Fan, Rui and Yang, Kailun},
   year={2026},
+  booktitle={IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
   eprint={2603.06279},
-  archivePrefix={arXiv}
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2603.06279}
 }`,
   },
   sgr3_2026: {
-    citation:
-      "Z. Wang, R. Liu, Y. Chen, J. Zheng, W. Fan, K. Peng, D. Wen, J. Wei, J. Zhang, et al. SGR3 Model: Scene Graph Retrieval-Reasoning Model in 3D. arXiv preprint arXiv:2603.04614, 2026.",
-    bibtex: `@misc{wang2026sgr3,
-  title={SGR3 Model: Scene Graph Retrieval-Reasoning Model in 3D},
-  author={Wang, Z. and Liu, R. and Chen, Y. and Zheng, J. and Fan, W. and Peng, K. and Wen, D. and Wei, J. and Zhang, J. and others},
+    citation: "Z. Wang, R. Liu, Y. Chen, J. Zheng, W. Fan, K. Peng, D. Wen, J. Wei, J. Zhang, R. Stiefelhagen. SGR3 Model: Scene Graph Retrieval-Reasoning Model in 3D. Withdrawn arXiv preprint, 2026.",
+    bibtex: `@misc{sgr3_2026,
+  title={{SGR3 Model: Scene Graph Retrieval-Reasoning Model in 3D}},
+  author={Wang, Zirui and Liu, Ruiping and Chen, Yufan and Zheng, Junwei and Fan, Weijia and Peng, Kunyu and Wen, Di and Wei, Jiale and Zhang, Jiaming and Stiefelhagen, Rainer},
   year={2026},
   eprint={2603.04614},
-  archivePrefix={arXiv}
+  archivePrefix={arXiv},
+  note={Withdrawn by the authors},
+  url={https://arxiv.org/abs/2603.04614}
 }`,
   },
   hyperbolic2026: {
@@ -146,14 +528,14 @@ const citations = {
 }`,
   },
   refatomnetpp2025: {
-    citation:
-      "K. Peng, D. Wen, J. Fu, J. Wu, K. Yang, J. Zheng, R. Liu, Y. Chen, Y. Fu, et al. RefAtomNet++: Advancing Referring Atomic Video Action Recognition using Semantic Retrieval based Multi-Trajectory Mamba. arXiv preprint arXiv:2510.16444, 2025.",
-    bibtex: `@misc{peng2025refatomnetpp,
-  title={RefAtomNet++: Advancing Referring Atomic Video Action Recognition using Semantic Retrieval based Multi-Trajectory Mamba},
-  author={Peng, K. and Wen, D. and Fu, J. and Wu, J. and Yang, K. and Zheng, J. and Liu, R. and Chen, Y. and Fu, Y. and others},
+    citation: "K. Peng, D. Wen, J. Fu, J. Wu, K. Yang, J. Zheng, R. Liu, et al. RefAtomNet++: Advancing Referring Atomic Video Action Recognition using Multi-Trajectory Semantic Retrieval. arXiv preprint arXiv:2510.16444, 2025.",
+    bibtex: `@misc{refatomnetpp2025,
+  title={{RefAtomNet++: Advancing Referring Atomic Video Action Recognition using Multi-Trajectory Semantic Retrieval}},
+  author={Peng, Kunyu and Wen, Di and Fu, Jia and Wu, Jiamin and Yang, Kailun and Zheng, Junwei and Liu, Ruiping and Chen, Yufan and Fu, Yuqian and Paudel, Danda Pani and Van Gool, Luc and Stiefelhagen, Rainer},
   year={2025},
   eprint={2510.16444},
-  archivePrefix={arXiv}
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2510.16444}
 }`,
   },
   erelifm2025: {
@@ -168,25 +550,27 @@ const citations = {
 }`,
   },
   lidarSDG2025: {
-    citation:
-      "W. Kong, Z. Zeng, D. Wen, J. Wei, K. Peng, J. M. Goo, J. Boehm, et al. Exploring Single Domain Generalization of LiDAR-based Semantic Segmentation under Imperfect Labels. arXiv preprint arXiv:2510.09035, 2025.",
-    bibtex: `@misc{kong2025lidarsdgimperfectlabels,
-  title={Exploring Single Domain Generalization of LiDAR-based Semantic Segmentation under Imperfect Labels},
-  author={Kong, W. and Zeng, Z. and Wen, D. and Wei, J. and Peng, K. and Goo, J. M. and Boehm, J. and others},
-  year={2025},
+    citation: "W. Kong, Z. Zeng, D. Wen, J. Wei, K. Peng, J. M. Goo, J. Boehm, R. Stiefelhagen. Exploring Single Domain Generalization of LiDAR-based Semantic Segmentation under Imperfect Labels. IEEE International Conference on Robotics and Automation (ICRA), 2026.",
+    bibtex: `@inproceedings{lidarSDG2025,
+  title={{Exploring Single Domain Generalization of LiDAR-based Semantic Segmentation under Imperfect Labels}},
+  author={Kong, Weitong and Zeng, Zichao and Wen, Di and Wei, Jiale and Peng, Kunyu and Goo, June Moh and Boehm, Jan and Stiefelhagen, Rainer},
+  year={2026},
+  booktitle={IEEE International Conference on Robotics and Automation (ICRA)},
   eprint={2510.09035},
-  archivePrefix={arXiv}
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2510.09035}
 }`,
   },
   segmenttoact2025: {
-    citation:
-      "W. Li, K. Peng, D. Wen, R. Liu, M. Duan, K. Luo, and K. Yang. Segment-to-Act: Label-Noise-Robust Action-Prompted Video Segmentation Towards Embodied Intelligence. arXiv preprint arXiv:2509.16677, 2025.",
-    bibtex: `@misc{li2025segmenttoact,
-  title={Segment-to-Act: Label-Noise-Robust Action-Prompted Video Segmentation Towards Embodied Intelligence},
-  author={Li, W. and Peng, K. and Wen, D. and Liu, R. and Duan, M. and Luo, K. and Yang, K.},
-  year={2025},
+    citation: "W. Li, K. Peng, D. Wen, R. Liu, M. Duan, K. Luo, K. Yang. Segment-to-Act: Label-Noise-Robust Action-Prompted Video Segmentation Towards Embodied Intelligence. IEEE International Conference on Robotics and Automation (ICRA), 2026.",
+    bibtex: `@inproceedings{segmenttoact2025,
+  title={{Segment-to-Act: Label-Noise-Robust Action-Prompted Video Segmentation Towards Embodied Intelligence}},
+  author={Li, Wenxin and Peng, Kunyu and Wen, Di and Liu, Ruiping and Duan, Mengfei and Luo, Kai and Yang, Kailun},
+  year={2026},
+  booktitle={IEEE International Conference on Robotics and Automation (ICRA)},
   eprint={2509.16677},
-  archivePrefix={arXiv}
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2509.16677}
 }`,
   },
   mica2026: {
@@ -225,14 +609,17 @@ const citations = {
 }`,
   },
   hopadiff2025: {
-    citation:
-      "K. Peng, J. Huang, X. Huang, D. Wen, J. Zheng, Y. Chen, K. Yang, J. Wu, et al. HopaDIFF: Holistic-Partial Aware Fourier Conditioned Diffusion for Referring Human Action Segmentation in Multi-Person Scenarios. arXiv preprint arXiv:2506.09650, 2025.",
-    bibtex: `@misc{peng2025hopadiff,
-  title={HopaDIFF: Holistic-Partial Aware Fourier Conditioned Diffusion for Referring Human Action Segmentation in Multi-Person Scenarios},
-  author={Peng, K. and Huang, J. and Huang, X. and Wen, D. and Zheng, J. and Chen, Y. and Yang, K. and Wu, J. and others},
+    citation: "K. Peng, J. Huang, X. Huang, D. Wen, J. Zheng, Y. Chen, K. Yang, J. Wu, C. Hao, R. Stiefelhagen. HopaDIFF: Holistic-Partial Aware Fourier Conditioned Diffusion for Referring Human Action Segmentation in Multi-Person Scenarios. Advances in Neural Information Processing Systems 38 (NeurIPS), 2025.",
+    bibtex: `@inproceedings{hopadiff2025,
+  title={{HopaDIFF: Holistic-Partial Aware Fourier Conditioned Diffusion for Referring Human Action Segmentation in Multi-Person Scenarios}},
+  author={Peng, Kunyu and Huang, Junchao and Huang, Xiangsheng and Wen, Di and Zheng, Junwei and Chen, Yufan and Yang, Kailun and Wu, Jiamin and Hao, Chongqing and Stiefelhagen, Rainer},
   year={2025},
+  booktitle={Advances in Neural Information Processing Systems},
+  volume={38},
+  doi={10.52202/085713-2641},
   eprint={2506.09650},
-  archivePrefix={arXiv}
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2506.09650}
 }`,
   },
   microg2026: {
@@ -330,14 +717,14 @@ const citations = {
 }`,
   },
   featfsda2023: {
-    citation:
-      "K. Peng, D. Wen, D. Schneider, J. Zhang, K. Yang, M. S. Sarfraz, R. Stiefelhagen, and A. Roitberg. FeatFSDA: Towards Few-Shot Domain Adaptation for Video-Based Activity Recognition. arXiv preprint arXiv:2305.08420, 2023.",
-    bibtex: `@misc{peng2023featfsda,
-  title={FeatFSDA: Towards Few-Shot Domain Adaptation for Video-Based Activity Recognition},
-  author={Peng, K. and Wen, D. and Schneider, D. and Zhang, J. and Yang, K. and Sarfraz, M. S. and Stiefelhagen, R. and Roitberg, A.},
+    citation: "K. Peng, D. Wen, D. Schneider, J. Zhang, K. Yang, M. S. Sarfraz, R. Stiefelhagen, A. Roitberg. Exploring Few-Shot Adaptation for Activity Recognition on Diverse Domains. arXiv preprint arXiv:2305.08420, 2023.",
+    bibtex: `@misc{featfsda2023,
+  title={{Exploring Few-Shot Adaptation for Activity Recognition on Diverse Domains}},
+  author={Peng, Kunyu and Wen, Di and Schneider, David and Zhang, Jiaming and Yang, Kailun and Sarfraz, M. Saquib and Stiefelhagen, Rainer and Roitberg, Alina},
   year={2023},
   eprint={2305.08420},
-  archivePrefix={arXiv}
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2305.08420}
 }`,
   },
 };
