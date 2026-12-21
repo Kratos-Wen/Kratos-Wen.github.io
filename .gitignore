@@ -7,4 +7,5 @@ node_modules/
 *.log
 _private/
 photo.jpg
+assets/images/headshot-professional.jpg
 CV/*.pdf

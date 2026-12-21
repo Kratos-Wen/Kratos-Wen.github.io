@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Research Demos · Di Wen</title>
+    <meta name="description" content="Research demonstrations by Di Wen and collaborators, with visual evidence, key moments, and explanations of each work." />
+    <link rel="canonical" href="https://diwen.ai/demos.html" />
+    <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="256x256" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <link rel="stylesheet" href="assets/css/demos.css" />
+  </head>
+  <body class="demo-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <nav class="nav" aria-label="Primary navigation">
+        <a class="brand" href="index.html">Di Wen</a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><span>Menu</span></button>
+        <div class="nav-links" id="nav-links">
+          <a href="index.html#research">Research</a>
+          <a href="publications.html">Publications</a>
+          <a href="demos.html" aria-current="page">Demos</a>
+          <a href="collaborate.html">Collaborate</a>
+          <a href="index.html#contact">Contact</a>
+        </div>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="section demo-heading">
+        <p class="eyebrow">Visual Evidence</p>
+        <h1>Research Demos</h1>
+        <p>Procedural understanding, embodied perception, human motion, and learning from interaction.</p>
+      </section>
+      <div class="section demo-workspace">
+        <aside class="demo-directory" aria-label="Demonstrated works">
+          <label for="demo-work">Work</label>
+          <select id="demo-work" hidden></select>
+          <nav class="demo-index" aria-label="Research demos"></nav>
+        </aside>
+        <article class="demo-detail" aria-labelledby="demo-name">
+          <div class="demo-title-row">
+            <div><p class="eyebrow" id="demo-area">Procedural understanding</p><h2 id="demo-name">PROVIA</h2></div>
+            <div class="demo-actions" hidden>
+              <button type="button" class="icon-button demo-share" aria-label="Copy link to this work" title="Copy link to this work"><img class="ui-icon" src="assets/icons/link.svg" alt="" width="18" height="18" /></button>
+            </div>
+          </div>
+          <p class="demo-thesis" id="demo-thesis">Recognizing a step is not the same as accepting progress.</p>
+          <div class="demo-comparison" hidden></div>
+          <div class="demo-video-frame">
+            <video id="demo-video" controls playsinline preload="none" poster="assets/media/provia-poster.jpg" aria-label="PROVIA research demonstration"></video>
+          </div>
+          <p class="demo-error" role="status" hidden>The video could not be loaded. The original demonstration is available from the source below.</p>
+          <div class="demo-media-meta">
+            <p id="demo-provenance">Public CaptainCook4D replay; original timing retained.</p>
+            <a id="demo-source" href="https://github.com/Kratos-Wen/PROVIA#demo">Original demo <img class="ui-icon" src="assets/icons/arrow-up-right.svg" alt="" width="18" height="18" /></a>
+          </div>
+          <section class="demo-moments" aria-labelledby="moments-title" hidden>
+            <h3 id="moments-title">Key Moments</h3>
+            <div class="chapter-list"></div>
+            <p class="chapter-detail"></p>
+          </section>
+          <div class="demo-explanation">
+            <section><h3>Research Question</h3><p id="demo-question">How can a model detect a procedural mistake online, without seeing what happens next?</p></section>
+            <section><h3>Approach</h3><p id="demo-method">PROVIA separates the factual history of performed steps from accepted procedural progress.</p></section>
+            <section><h3>Reading the Evidence</h3><p id="demo-reading">The video is paired with outputs available at each stream time. Ground-truth annotations are shown separately.</p></section>
+          </div>
+          <p class="demo-caveat" id="demo-caveat">The source replay is accelerated 30x. The annotation strip is not model input.</p>
+          <div class="demo-paper-links">
+            <a class="text-link" id="demo-paper" href="https://arxiv.org/abs/2609.20638">Paper</a>
+            <a class="text-link" id="demo-citation" href="publications.html#provia2026">Publication &amp; Citation</a>
+          </div>
+          <p class="visually-hidden" id="demo-status" role="status" aria-live="polite"></p>
+          <noscript><p>Original public demonstrations: <a href="https://github.com/Kratos-Wen/PROVIA#demo">PROVIA</a>, <a href="https://github.com/Kratos-Wen/IMPACT">IMPACT</a>, <a href="https://github.com/mylwx/ActiSeg-NL">Segment-to-Act</a>, <a href="https://github.com/BanzQians/IMPACT_AS">IMPACT-Scribe</a>, <a href="https://github.com/541741106/IMPACT_HOI">IMPACT-HOI</a>, <a href="https://github.com/MKong17/IMPACT_CYCLE">IMPACT-CYCLE</a>, <a href="https://github.com/ruojiruoli17/CoRef-GS">CoRef-GS</a>, <a href="https://github.com/YNG916/InterEdit">InterEdit</a>, <a href="https://cloudtenacity.github.io/ROLO/">ROLO</a>.</p></noscript>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><p>© <span id="year"></span> Di Wen.</p></footer>
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/demo-data.js"></script>
+    <script src="assets/js/demos.js"></script>
+  </body>
+</html>

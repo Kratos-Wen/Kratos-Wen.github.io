@@ -25,7 +25,8 @@
         <div class="nav-links" id="nav-links">
           <a href="index.html#research">Research</a>
           <a href="index.html#publications">Selected</a>
-          <a href="publications.html">Full List</a>
+          <a href="publications.html" aria-current="page">Full List</a>
+          <a href="demos.html">Demos</a>
           <a href="collaborate.html">Collaborate</a>
           <a href="index.html#contact">Contact</a>
         </div>
@@ -43,35 +44,7 @@
         </p>
       </section>
 
-      <section class="section" aria-labelledby="selected-title">
-        <div class="section-heading">
-          <p class="eyebrow">Selected</p>
-          <h2 id="selected-title">Featured Publication</h2>
-        </div>
-        <div class="publication-list compact">
-          <article class="publication">
-            <a class="paper-thumb" href="https://arxiv.org/abs/2604.10409" aria-label="Open IMPACT paper">
-              <img src="assets/papers/impact.jpg" alt="IMPACT dataset and benchmark overview" />
-            </a>
-            <div class="paper-body">
-              <p class="paper-venue">ACM Multimedia 2026</p>
-              <h3><a href="https://arxiv.org/abs/2604.10409">IMPACT: A Dataset for Multi-Granularity Human Procedural Action Understanding in Industrial Assembly</a></h3>
-              <p class="authors"><strong>Di Wen</strong>, Z. Zhong, D. Schneider, M. Zaremski, L. Kunzmann, Y. Shi, R. Liu, et al.</p>
-              <p>Multi-granularity procedural action understanding in industrial assembly.</p>
-              <div class="paper-links">
-                <a href="https://arxiv.org/abs/2604.10409">Paper</a>
-                <a href="https://github.com/Kratos-Wen/IMPACT">Code</a>
-                <a href="https://kratos-wen.github.io/IMPACT/">Project</a>
-                <a href="https://huggingface.co/datasets/KratosWen/IMPACT">Dataset</a>
-                <a href="https://doi.org/10.1145/3767308.3838649">Proceedings</a>
-                <button class="cite-button" type="button" data-cite-key="impact2026">Cite</button>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section class="section" aria-labelledby="by-year-title">
+      <section class="section publication-archive" aria-labelledby="by-year-title">
         <div class="section-heading with-action">
           <div>
             <p class="eyebrow">Archive</p>
@@ -85,6 +58,22 @@
             <a class="text-link" href="#year-2023">2023</a>
           </nav>
         </div>
+        <div class="publication-tools" hidden>
+          <div class="publication-search">
+            <img class="ui-icon" src="assets/icons/search.svg" alt="" width="18" height="18" />
+            <label class="visually-hidden" for="publication-query">Search publications</label>
+            <input id="publication-query" type="search" placeholder="Search titles, authors, venues" autocomplete="off" />
+            <button class="icon-button search-clear" type="button" aria-label="Clear search" title="Clear search" hidden>
+              <img class="ui-icon" src="assets/icons/x.svg" alt="" width="18" height="18" />
+            </button>
+          </div>
+          <label class="visually-hidden" for="publication-year">Publication year</label>
+          <select id="publication-year">
+            <option value="">All years</option>
+          </select>
+          <p class="publication-count" role="status" aria-live="polite"></p>
+        </div>
+        <p class="publication-empty" hidden>No matching publications.</p>
         <div class="year-block" id="year-2027">
           <h3>2027</h3>
           <ol class="citation-list">
@@ -366,7 +355,7 @@
               <a href="https://doi.org/10.1145/3767308.3838649">Proceedings</a>
               <button class="cite-button" type="button" data-cite-key="impact2026">Cite</button>
             </li>
-            <li>
+            <li id="microg2026">
               <strong>Go Beyond Earth: Understanding Human Actions and Scenes in Microgravity Environments.</strong>
               <strong>D. Wen</strong>, L. Qi, K. Peng, K. Yang, F. Teng, A. Luo, J. Fu, Y. Chen, R. Liu, Y. Shi, et al.
               <em>International Conference on Learning Representations</em>, 2026.
@@ -564,5 +553,8 @@
     </footer>
 
     <script src="assets/js/main.js"></script>
+    <script src="assets/js/demo-data.js"></script>
+    <script src="assets/js/demo-links.js"></script>
+    <script src="assets/js/interactions.js"></script>
   </body>
 </html>

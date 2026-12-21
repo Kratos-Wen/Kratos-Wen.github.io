@@ -1,0 +1,150 @@
+const researchDemos = [
+  {
+    id: 'provia', key: 'provia2026', name: 'PROVIA', area: 'Procedural understanding',
+    title: 'Recognizing a step is not the same as accepting progress.',
+    question: 'How can a model detect a procedural mistake online, without seeing what happens next?',
+    method: 'PROVIA keeps the factual history of performed steps separate from accepted procedural progress. It updates a procedure-state posterior as the video arrives and turns accumulated mistake evidence into alarms.',
+    reading: 'The left panel is the egocentric recording. The right panel contains outputs available at that stream time. Blue ticks mark decoded step completions; red triangles mark alarms.',
+    caveat: 'This source replay is already accelerated 30x. The green/red annotation strip is ground truth for comparison, not model input. One recording is not an aggregate performance result.',
+    provenance: 'Public CaptainCook4D replay; original timing retained; GIF converted to MP4.',
+    source: 'https://github.com/Kratos-Wen/PROVIA#demo', paper: 'https://arxiv.org/abs/2609.20638',
+    video: 'assets/media/provia.mp4', poster: 'assets/media/provia-poster.jpg',
+    chapters: [
+      {time: 0, label: 'Incoming observations', detail: 'The stream begins before any step has been completed.'},
+      {time: 6.7, label: 'Alarm evidence', detail: 'The sequential statistic and alarm markers can be read alongside completed steps.'},
+      {time: 20, label: 'History over a trial', detail: 'The growing history shows multiple mistakes and alarms, not only the first event.'}
+    ]
+  },
+  {
+    id: 'impact', key: 'impact2026', name: 'IMPACT', area: 'Procedural understanding',
+    title: 'Actions, component states, and mistakes in one recording.',
+    question: 'What must be annotated to understand an assembly beyond its action labels?',
+    method: 'IMPACT connects synchronized views of industrial assembly with annotations at multiple temporal and semantic granularities, including hand actions, component states, and procedural anomalies.',
+    reading: 'The public demo pairs assembly footage with changing annotation fields. Hand-specific interactions and component status describe different aspects of the same procedure.',
+    caveat: 'This is a dataset annotation demonstration. Its visible fields should not be interpreted as accuracy measurements or predictions from a newly deployed model.',
+    provenance: 'Complete public 10-second annotation demo; audio omitted in the web copy.',
+    source: 'https://github.com/Kratos-Wen/IMPACT/blob/main/website/assets/videos/annotation_demo.mp4', paper: 'https://arxiv.org/abs/2604.10409',
+    video: 'assets/media/impact-annotation.mp4', poster: 'assets/media/impact-poster.jpg',
+    chapters: [
+      {time: 0, label: 'Video and annotations', detail: 'Two examples pair the visible assembly with structured annotation panels.'},
+      {time: 4, label: 'Hand-level interactions', detail: 'Left- and right-hand fields describe concurrent interactions.'},
+      {time: 6, label: 'Procedure context', detail: 'Component and anomaly fields add information that action labels alone do not capture.'}
+    ]
+  },
+  {
+    id: 'segment-to-act', key: 'segmenttoact2025', name: 'Segment-to-Act', area: 'Robust perception',
+    title: 'Segment the object involved in the action, despite imperfect supervision.',
+    question: 'How do noisy language prompts and inaccurate training masks affect action-based video segmentation?',
+    method: 'ActiSeg-NL evaluates textual, boundary, and mixed annotation noise. A Parallel Mask Head Mechanism addresses mask noise, alongside comparisons of noise-robust learning strategies.',
+    reading: 'The panels show segmentation overlays for different methods on the same clips. The condition heading changes between Noise-60, Mask-15, and Mask-21; method names are printed beneath each panel.',
+    caveat: 'These are qualitative comparisons under different training-noise settings. Scores printed in the source video are not live, per-frame confidence values; consult the paper for their evaluation definition.',
+    provenance: 'Complete public supplementary video; original comparisons and timing retained.',
+    source: 'https://github.com/mylwx/ActiSeg-NL', paper: 'https://arxiv.org/abs/2509.16677',
+    video: 'assets/media/segment-to-act.mp4', poster: 'assets/media/segment-to-act-poster.jpg',
+    chapters: [
+      {time: 3, label: 'Noise-60 comparison', detail: 'The source compares GCE, Co-teaching, and APL on the same action-conditioned frames.'},
+      {time: 21, label: 'Mask-15 comparison', detail: 'PMHM appears alongside the baselines under perturbed-mask supervision.'},
+      {time: 33, label: 'Mask-21 comparison', detail: 'The condition changes again; inspect foreground coverage and leakage separately.'}
+    ]
+  },
+  {
+    id: 'impact-scribe', key: 'impactScribe2026', name: 'IMPACT-Scribe', area: 'Human-in-the-loop learning',
+    title: 'A local correction should improve a coherent temporal annotation.',
+    question: 'Where should an annotator spend effort when action boundaries are uncertain?',
+    method: 'Boundary scribbles become local supervision. A cost-aware query planner proposes useful corrections, accepted edits constrain the full sequence, and correction history informs later interactions.',
+    reading: 'The timeline shows dense action segments. Suggestions identify a boundary to inspect; the annotator can accept it, merge a span, or revise an action label.',
+    caveat: 'This is a recorded human-in-the-loop interaction, not autonomous annotation. The video illustrates operations; annotation efficiency is evaluated separately in the paper.',
+    provenance: 'Excerpt from 00:16 onward in the public screen recording; setup dialogs omitted, subsequent timing unchanged.',
+    source: 'https://github.com/BanzQians/IMPACT_AS#demo', paper: 'publications.html#impactScribe2026',
+    video: 'assets/media/impact-scribe.mp4', poster: 'assets/media/impact-scribe-poster.jpg',
+    chapters: [
+      {time: 2.8, label: 'A proposed boundary', detail: 'The highlighted suggestion connects a point on the timeline with an accept-or-revise decision.'},
+      {time: 9, label: 'Revise the segmentation', detail: 'The annotation changes through local edits and merging.'},
+      {time: 15.3, label: 'An accepted correction', detail: 'The accepted marker records a confirmed boundary in the sequence.'},
+      {time: 27.8, label: 'Revise an action label', detail: 'A selected segment can also receive a corrected action label.'}
+    ]
+  },
+  {
+    id: 'impact-hoi', key: 'impactHoi2026', name: 'IMPACT-HOI', area: 'Human-in-the-loop learning',
+    title: 'Build an interaction event without overwriting what is already confirmed.',
+    question: 'How can an annotation assistant help when only some fields of a hand-object event are known?',
+    method: 'IMPACT-HOI maintains a partial event for each hand. It links onset, verb, noun, and object grounding while preserving confirmed fields and deciding when to ask for human input.',
+    reading: 'The two hand timelines remain separate. The editor shows the current event fields and their confirmation state; boxes connect an event to objects visible in the frame.',
+    caveat: 'This is a supervised annotation workflow. A completed event reflects human confirmation as well as assistance, not fully automatic HOI recognition.',
+    provenance: 'Complete public screen recording; timing retained; audio omitted in the web copy.',
+    source: 'https://github.com/541741106/IMPACT_HOI', paper: 'publications.html#impactHoi2026',
+    video: 'assets/media/impact-hoi.mp4', poster: 'assets/media/impact-hoi-poster.jpg',
+    chapters: [
+      {time: 14.4, label: 'Anchor the event onset', detail: 'An event is created for the right hand before all semantic fields are complete.'},
+      {time: 28.6, label: 'Complete an event', detail: 'The interface displays a confirmed pick-up event with its object label.'},
+      {time: 43, label: 'Ground the object', detail: 'The event is associated with a visible object region while the other hand keeps its own timeline.'},
+      {time: 71.6, label: 'Continue the supervision loop', detail: 'Another partially specified event is refined through the interface.'}
+    ]
+  },
+  {
+    id: 'impact-cycle', key: 'impactCycle2026', name: 'IMPACT-CYCLE', area: 'Human-in-the-loop learning',
+    title: 'Treat video semantics as claims that can be checked and corrected.',
+    question: 'How can a long-video semantic memory remain revisable rather than freezing its first predictions?',
+    method: 'The framework represents semantic content as typed claims with dependencies and provenance. Local grounding, temporal consistency, and a global semantic audit provide complementary checks.',
+    reading: 'The recording moves between scene-graph inspection, an object region, and validation dialogues. Claim-level details remain visible alongside the video evidence.',
+    caveat: 'The clip is an interface demonstration of verification and correction. Displayed audit scores are not independent ground-truth guarantees.',
+    provenance: 'Complete public demonstration; original timing and audio retained.',
+    source: 'https://github.com/MKong17/IMPACT_CYCLE', paper: 'publications.html#impactCycle2026',
+    video: 'assets/media/impact-cycle.mp4', poster: 'assets/media/impact-cycle-poster.jpg',
+    chapters: [
+      {time: 15, label: 'Ground a graph element', detail: 'A selected region connects an object in the video to its semantic representation.'},
+      {time: 27, label: 'Inspect validation evidence', detail: 'Dialogue, question-answer details, and validation summaries are shown together.'},
+      {time: 45, label: 'Multi-turn verification', detail: 'The interface presents multiple questions about an object or relation.'}
+    ]
+  },
+  {
+    id: 'coref-gs', key: 'corefgs2026', name: 'CoRef-GS', area: 'Embodied perception',
+    title: 'Ground a reference across maps built by different robots.',
+    question: 'Can independently observed regions support a shared, language-grounded scene representation?',
+    method: 'CoRef-GS aligns and integrates local semantic Gaussian maps while retaining referring information. Spatial relations are interpreted from the querying robot\'s viewpoint.',
+    reading: 'The video distinguishes real and simulated observations, explains calibration, and shows local instance maps aligned into a shared coordinate frame.',
+    caveat: 'Real-world and simulated sequences are labeled in the source. The calibration and map views explain the representation; they are not a live navigation interface.',
+    provenance: 'Complete public project video; original timing and audio retained.',
+    source: 'https://github.com/ruojiruoli17/CoRef-GS#demo', paper: 'https://arxiv.org/abs/2609.20586',
+    video: 'assets/media/coref-gs.mp4', poster: 'assets/media/coref-gs-poster.jpg',
+    chapters: [
+      {time: 12.5, label: 'Complementary real views', detail: 'Two robots observe different regions of the same physical environment.'},
+      {time: 25, label: 'Simulation setting', detail: 'The source explicitly separates the simulated scene from the real-world example.'},
+      {time: 50, label: 'Temporal calibration', detail: 'Synchronization precedes interpreting measurements in a shared frame.'},
+      {time: 75, label: 'Shared instance maps', detail: 'Local maps are aligned; colors distinguish instances in the displayed maps.'}
+    ]
+  },
+  {
+    id: 'interedit', key: 'interedit2026', name: 'InterEdit', area: 'Human motion',
+    title: 'Edit the interaction, not just one person\'s motion.',
+    question: 'Can a language instruction change a two-person activity coherently?',
+    method: 'InterEdit studies text-guided dyadic motion editing. This example changes a handshake into a game of rock-paper-scissors, with both people participating in the edited interaction.',
+    reading: 'Left: the source handshake. Right: the edited motion. The pair is replayed together to make the change in interaction directly visible.',
+    caveat: 'These are rendered motion sequences, not camera footage. This single qualitative pair does not establish success across all instructions.',
+    provenance: 'Matched public example 1; empty upper margins removed; clips start together and stop at the shorter source duration. Playback speed unchanged.',
+    source: 'https://github.com/YNG916/InterEdit#dual-person-motion-editing-demos', paper: 'https://arxiv.org/abs/2603.13082',
+    video: 'assets/media/interedit.mp4', poster: 'assets/media/interedit-poster.jpg', aspect: '10 / 3',
+    comparison: ['Source: handshake', 'Edited: rock-paper-scissors'],
+    chapters: [
+      {time: 0, label: 'Source and edited interaction', detail: 'Both sequences begin together; compare the relation between the two people.'},
+      {time: 1, label: 'Coordinated gesture', detail: 'The edited pair moves through the requested game instead of maintaining the handshake.'}
+    ]
+  },
+  {
+    id: 'rolo', key: 'rolo2026', name: 'ROLO', area: 'Embodied perception',
+    title: 'Find the referred target in a panoramic observation.',
+    question: 'How can a robot connect a language reference to a target in a full panoramic view?',
+    method: 'ROLO studies open-vocabulary panoramic referring segmentation in the native equirectangular representation, with downstream embodied target acquisition and inspection.',
+    reading: 'The source alternates between panoramic inputs, target localization, depth views, and robot demonstrations in indoor and outdoor scenes.',
+    caveat: 'The video is an edited project demonstration, not a continuous trial or a claim of universal navigation reliability.',
+    provenance: 'Complete public project video; framing and timing retained.',
+    source: 'https://cloudtenacity.github.io/ROLO/', paper: 'https://arxiv.org/abs/2612.04024',
+    video: 'assets/media/rolo.mp4', poster: 'assets/media/rolo-poster.jpg',
+    chapters: [
+      {time: 22, label: 'Panoramic reference', detail: 'The green-cabinet query is connected to the panoramic target representation.'},
+      {time: 52, label: 'Physical target acquisition', detail: 'The robot demonstration retains the reference to the green cabinet.'},
+      {time: 67, label: 'Relational description', detail: 'A chair is specified by color and its position relative to a window.'},
+      {time: 82, label: 'Outdoor target', detail: 'The demonstration moves to a different scene and a different target description.'}
+    ]
+  }
+];
