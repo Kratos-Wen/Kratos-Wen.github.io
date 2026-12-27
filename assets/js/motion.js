@@ -1,0 +1,278 @@
+(() => {
+  const root = document.querySelector('#motion-study');
+  if (!root || !window.ResizeObserver || !window.IntersectionObserver) return;
+  const find = s => root.querySelector(s);
+  const scene = find('.study-scene');
+  const views = [...scene.querySelectorAll('canvas')].map(c=>c.getContext('2d'));
+  const rail = find('.study-rail');
+  const film = rail.querySelector('canvas').getContext('2d');
+  if (!film || views.some(ctx => !ctx)) return;
+  const slider = rail.querySelector('input');
+  const trails = find('input[type=checkbox]');
+  const play = find('button');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const cursor=document.createElement('span');
+  cursor.className='study-time';
+  cursor.hidden=true;
+  cursor.setAttribute('aria-hidden','true');
+  scene.append(cursor);
+  scene.addEventListener('pointerleave',()=>cursor.hidden=true);
+  trails.checked = !motion.matches;
+  motion.addEventListener?.('change', () => {
+    if (motion.matches) {
+      pause();
+      cursor.hidden = true;
+      trails.checked = false;
+      show(index);
+    }
+  });
+  const video = document.createElement('video');
+  video.muted = true;
+  video.playsInline = true;
+  const frames = new Map();
+  // The checked public 20 fps clip ends 50 ms after its last frame starts.
+  const frameMs=50, last=Number(slider.max);
+  const position=i=>100*i/last+'%';
+  const frameAt=fraction=>Math.round(last*fraction);
+  const ticks=[0,20,40,60,last];
+  find('.study-legend').querySelectorAll('span').forEach((el,i)=>el.style.left=position(ticks[i]));
+  let index = 24, raf = 0, pointer;
+  let painted=false, renderTrails=false;
+  function paint(value) {
+    index=value;
+    renderTrails=trails.checked;
+    painted=true;
+    for (const [side,ctx] of views.entries()) {
+      ctx.clearRect(0,0,448,210);
+      ctx.globalCompositeOperation = 'multiply';
+      for (const [lag,alpha] of [[12,.12],[6,.24],[0,1]]) {
+        if (lag && (!trails.checked || index<lag)) continue;
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(frames.get(index-lag),side*448,0,448,210,0,0,448,210);
+      }
+    }
+    slider.value = index;
+    const time=(index*frameMs/1000).toFixed(2);
+    slider.setAttribute('aria-valuetext',time+' seconds');
+    rail.style.setProperty('--moment',position(index));
+    find('output').textContent = time+' s';
+    cursor.textContent=time+' s';
+  }
+  function pause() {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    play.title = 'Play';
+    play.setAttribute('aria-label','Play');
+    play.firstChild.src = 'assets/icons/play.svg';
+  }
+  function stopAndShow(value) {
+    if (raf) pause();
+    show(value);
+  }
+  play.onclick = () => {
+    if (raf) return pause();
+
+    if (index===last) show(0);
+    const start = performance.now()-target*frameMs;
+    play.title = 'Pause';
+    play.setAttribute('aria-label','Pause');
+    play.firstChild.src = 'assets/icons/pause.svg';
+    function step(now) {
+      const next = Math.floor((now-start)/frameMs);
+      if (next!==target) show(next);
+      if (now-start>=video.duration*1000) pause();
+      else raf = requestAnimationFrame(step);
+    }
+    raf = requestAnimationFrame(step);
+  };
+  function sample(e) {
+    const b=e.currentTarget.getBoundingClientRect();
+    stopAndShow(frameAt((e.clientX-b.left)/b.width));
+    if(e.currentTarget===scene && e.pointerType==='mouse' && !motion.matches){
+      cursor.textContent=find('output').textContent;
+      cursor.hidden=false;
+      cursor.style.left=Math.max(0,Math.min(b.width-80,e.clientX-b.left+12))+'px';
+      const localY=e.clientY-b.top;
+      const panel=[...scene.querySelectorAll('div')].find(el=>e.clientY<=el.getBoundingClientRect().bottom);
+      if(!panel){cursor.hidden=true;return;}
+      const min=panel.querySelector('canvas').getBoundingClientRect().top-b.top;
+      const max=panel.getBoundingClientRect().bottom-b.top-32;
+      cursor.style.top=Math.max(min,Math.min(max,localY<min+34?localY+16:localY-34))+'px';
+    }
+  }
+  for (const target of [scene,rail]) {
+    target.addEventListener('pointerdown',e=>{
+      if (!e.isPrimary || e.button!==0) return;
+      pointer=e.pointerId;
+      sample(e);
+      if (target===rail) {
+        e.preventDefault();
+        slider.focus({preventScroll:true});
+      }
+      target.setPointerCapture(pointer);
+    });
+    target.addEventListener('pointermove',e=>{
+      if (e.pointerId===pointer || (e.pointerType==='mouse'&&!raf&&!motion.matches)) sample(e);
+    });
+    for (const event of ['pointerup','pointercancel','lostpointercapture']) {
+      target.addEventListener(event,()=>{pointer=undefined;});
+    }
+  }
+  rail.addEventListener('click',()=>slider.focus({preventScroll:true}));
+  slider.oninput = () => stopAndShow(+slider.value);
+  trails.onchange = () => show(target);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)pause();}).observe(root);
+  // Decode the latest requested pose first. Filmstrip pixels persist independently.
+  const limit=20;
+  let pending=null, target=index, active=false, loaded=false;
+  const missing=new Map();
+  function wanted(){
+    return (trails.checked ? [target,target-6,target-12] : [target]).filter(i=>i>=0);
+  }
+  function show(value){
+    target=Math.max(0,Math.min(last,Math.round(value)));
+    pump();
+  }
+  function pump(){
+    if(!active || !loaded)return;
+    const keys=wanted();
+    const next=keys.find(i=>!frames.has(i));
+    if(next===undefined){
+      if(index!==target||renderTrails!==trails.checked||!painted)paint(target);
+      else if(+slider.value!==index)slider.value=index;
+      if(!missing.size){
+        if(!root.dataset.ready){
+          clearTimeout(timer);
+          if(document.activeElement!==project)project.hidden=true;
+          root.dataset.ready='true';
+          if(document.activeElement===retry)play.focus({preventScroll:true});
+          retry.hidden=true;
+          message.textContent='Motion study ready.';
+        }
+      }
+    }
+    if(pending!==null)return;
+    const request=next ?? missing.keys().next().value;
+    if(request===undefined)return;
+    pending=request;
+    video.currentTime=(request+.5)*frameMs/1000;
+  }
+  function tile(i){
+    const column=missing.get(i);
+    if(column===undefined || !frames.has(i))return;
+    film.drawImage(frames.get(i),504,0,336,210,column*90,0,90,56);
+    missing.delete(i);
+  }
+  function strip(){
+    if(!active||!rail.clientWidth)return;
+    const count=Math.max(4,Math.min(12,Math.round(rail.clientWidth/80)));
+    if(film.canvas.width===count*90 && stripReady)return;
+    stripReady=true;
+    film.canvas.width=count*90;
+    film.fillStyle='white';film.fillRect(0,0,film.canvas.width,56);
+    missing.clear();
+    for(let i=0;i<count;i++){
+      const frame=frameAt((i+.5)/count);
+      missing.set(frame,i);
+      tile(frame);
+    }
+    pump();
+  }
+  let stripReady=false;
+  new ResizeObserver(strip).observe(rail);
+  video.onseeked=()=>{
+    if(pending===null)return;
+    const i=pending;
+    pending=null;
+    if(!active)return;
+    // Reuse the oldest canvas that is not needed by either the current or incoming pose.
+    let c;
+    if(frames.size>=limit){
+      const keep=new Set([...wanted(),index,index-6,index-12]);
+      const old=[...frames.keys()].find(k=>!keep.has(k));
+      c=frames.get(old);
+      frames.delete(old);
+    }else{
+      c=document.createElement('canvas');
+      c.width=896;c.height=210;
+    }
+    const ctx=c.getContext('2d');
+    ctx.filter='contrast(1.55) brightness(1.1) saturate(1.2)';
+    for(let side=0;side<2;side++)ctx.drawImage(video,side*640+96,72,448,210,side*448,0,448,210);
+    frames.set(i,c);
+    tile(i);
+    pump();
+  };
+  video.onloadedmetadata=()=>{loaded=true;strip();pump();};
+  const entry=root.closest('details');
+  const message=entry.querySelector('[role=status]');
+  const retry=find('.study-recovery button');
+  const project=find('.study-project');
+  project.onblur=()=>{if(root.dataset.ready)project.hidden=true;};
+  let started=false, failed=false, timer;
+  function watch(){
+    clearTimeout(timer);
+    if(!active || failed || root.dataset.ready)return;
+    timer=setTimeout(()=>{
+      if(root.dataset.ready || !active || failed)return;
+      message.textContent='Still loading video.';
+      project.hidden=false;
+      retry.removeAttribute('aria-disabled');
+      retry.hidden=false;
+    },8000);
+  }
+  function start(){
+    started=true;
+    failed=false;
+    loaded=false;
+    pending=null;
+    retry.setAttribute('aria-disabled','true');
+    retry.hidden=document.activeElement!==retry;
+    message.textContent='Loading video…';
+    watch();
+    video.src='assets/media/interedit.mp4';
+  }
+  retry.onclick=()=>{
+    if(retry.getAttribute('aria-disabled')!=='true')start();
+  };
+  function refresh(){
+    active=entry.open&&!entry.hidden;
+    if(!active){
+      clearTimeout(timer);
+      if(raf)pause();
+      target=index;
+      slider.value=index;
+      for(const [i,c] of frames)if(!wanted().includes(i)){frames.delete(i);c.width=c.height=0;}
+      return;
+    }
+
+    strip();
+    pump();
+    if(!started)start();
+    else watch();
+  }
+  video.addEventListener('error',()=>{
+    clearTimeout(timer);
+    if(raf)pause();
+    loaded=false;
+    failed=true;
+    pending=null;
+    target=index;
+    slider.value=index;
+    const focused=root.contains(document.activeElement) && !document.activeElement.matches('a');
+    delete root.dataset.ready;
+    message.textContent='Video unavailable.';
+    project.hidden=false;
+    retry.hidden=false;
+    retry.removeAttribute('aria-disabled');
+    if(focused && active)retry.focus({preventScroll:true});
+  });
+  entry.addEventListener('toggle',refresh);
+  function openFragment() {
+    if (location.hash === '#motion-entry') entry.open = true;
+  }
+  window.addEventListener('hashchange', openFragment);
+  openFragment();
+  refresh();
+})();

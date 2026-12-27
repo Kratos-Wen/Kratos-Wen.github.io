@@ -130,7 +130,16 @@
   top.title = 'Back to top';
   top.innerHTML = icon('arrow-up');
   top.hidden = true;
-  document.body.append(top);
+  const contact = document.querySelector('#contact');
+  const footer = document.querySelector('.site-footer');
+  if (contact && footer && 'IntersectionObserver' in window) {
+    footer.append(top);
+    new IntersectionObserver(([entry]) => {
+      top.classList.toggle('in-contact', entry.isIntersecting);
+    }).observe(contact);
+  } else {
+    document.body.append(top);
+  }
   top.addEventListener('click', () => {
     window.scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
     document.querySelector('.brand')?.focus({preventScroll: true});

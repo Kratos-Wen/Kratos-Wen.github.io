@@ -280,7 +280,66 @@ h3 {
 }
 
 .contact-links {
-  max-width: 820px;
+  container-type: inline-size;
+  margin-top: 1.25rem;
+  max-width: 760px;
+}
+.contact-actions,
+.contact-profiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 1rem;
+}
+.contact-profiles {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.contact-links a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.5rem;
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.contact-links .link-icon svg { stroke-width: 2; }
+.contact-actions a:first-child {
+  font-size: 1.0625rem;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.contact-profiles a { font-weight: 500; }
+@container (width < 35rem) {
+  .contact-actions, .contact-profiles {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    column-gap: 0.625rem;
+  }
+  .contact-links a:first-child { grid-column: 1 / -1; }
+}
+@container (width < 18rem) {
+  .contact-actions, .contact-profiles { grid-template-columns: minmax(0,1fr); }
+}
+@container (width < 11rem) {
+  .contact-links a { gap: 6px; }
+}
+
+@media screen and (orientation: landscape) and (max-height: 460px) {
+  #contact {
+    display: flex;
+    flex-direction: column;
+    padding-block: 10px 24px;
+    padding-right: 56px;
+    scroll-margin-top: max(73px, calc(29px + 2.8rem));
+  }
+  #contact .eyebrow { display: none; }
+  #contact .section-heading { margin-bottom: 8px; }
+  #contact .contact-links { margin: 0; }
+  #contact > p { order: 1; margin: 14px 0 0; }
+  #contact h2 { font-size: max(28px, 1.25rem); line-height: 1.1; }
+  .contact-links a { line-height: 1.3; }
 }
 
 .link-row a,
@@ -1287,4 +1346,116 @@ body.figure-open {
     transition: none !important;
     animation: none !important;
   }
+}
+
+.hero-heading .eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: .875em;
+  overflow: clip;
+  overflow-wrap: anywhere;
+}
+.hero-heading .eyebrow span {
+  min-width: 0;
+}
+.hero-heading .field {
+  position: relative;
+}
+/* On a new line the separator falls entirely outside the label. */
+.hero-heading .field::before {
+  content: "\00b7" / "";
+  position: absolute;
+  inset-inline-end: 100%;
+  width: .875em;
+  text-align: center;
+}
+
+.hero .lead,
+.hero .bio {
+  text-wrap: balance;
+}
+.hero .lead strong,
+.hero .bio span,
+.hero .bio a[href*="scholar.google"],
+.hero .bio a[href*="cvhci"] {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.hero-copy {
+  container-type: inline-size;
+}
+
+/* Allow larger type without separating an icon from its label. */
+@container (width < 32rem) {
+  .primary-profile-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container (width < 17rem) {
+  .primary-profile-links { grid-template-columns: 1fr; }
+}
+
+.primary-profile-links a span:last-child {
+  overflow-wrap: anywhere;
+}
+
+.primary-profile-links .link-icon svg {
+  stroke-width: 2;
+}
+
+@media screen and (max-width: 920px) {
+  .site-footer:has(.back-to-top.in-contact) {
+    position: relative;
+    padding-right: 60px;
+  }
+
+  .site-footer .back-to-top.in-contact {
+    position: absolute;
+    right: 8px;
+    bottom: calc(50% - 20px);
+    box-shadow: none;
+  }
+}
+
+.page-title:has(.invitation) {
+  padding-bottom: 0;
+}
+.page-title:has(.invitation) .lead {
+  margin-bottom: 8px;
+  max-width: 42rem;
+}
+.invitation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  font-size: 1rem;
+}
+.invitation a:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.4rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.invitation a:first-child, #inquiry-email {
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
+.invitation .ui-icon { transform: rotate(180deg); }
+#message:focus-visible {
+  outline: none;
+}
+#message:focus-visible h2 {
+  border-inline-start: 3px solid var(--accent-dark);
+  padding-inline-start: 0.5rem;
+}
+#message {
+  scroll-margin-top: max(80px, calc(30px + 2.8rem));
+}
+@media (max-height: 460px) {
+  .page-title:has(.invitation) { padding-top: 16px; }
+  #message { padding-top: 12px; }
 }

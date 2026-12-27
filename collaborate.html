@@ -27,7 +27,7 @@
           <a href="index.html#publications">Publications</a>
           <a href="demos.html">Demos</a>
           <a href="index.html#resources">Resources</a>
-          <a href="collaborate.html">Collaborate</a>
+          <a href="collaborate.html" aria-current="page">Collaborate</a>
           <a href="index.html#contact">Contact</a>
         </div>
       </nav>
@@ -38,10 +38,13 @@
         <p class="eyebrow">Collaborate</p>
         <h1>Research Collaboration</h1>
         <p class="lead">
-          I welcome research collaborations, student projects, and thesis supervision, including
-          interdisciplinary directions beyond my current work. My background is in computer vision;
-          I am interested in new questions, perspectives, and connections across fields.
+          I welcome research ideas from any field. Get in touch to discuss a collaboration,
+          a student project, or thesis supervision.
         </p>
+        <div class="invitation">
+          <a href="mailto:di.wen@kit.edu">di.wen@kit.edu</a>
+          <a href="#message" id="draft-link" hidden>Draft an email <img class="ui-icon" src="assets/icons/arrow-up.svg" width="18" height="18" alt="" /></a>
+        </div>
       </section>
 
       <section class="section" aria-labelledby="topics-title">
@@ -99,46 +102,49 @@
         </div>
       </section>
 
-      <section class="section contact-section" id="message" aria-labelledby="message-title">
+      <section class="section contact-section" id="message" tabindex="-1" aria-labelledby="message-title">
         <div class="section-heading">
           <p class="eyebrow">Message</p>
-          <h2 id="message-title">Send an Inquiry</h2>
+          <h2 id="message-title">Email Di Wen</h2>
         </div>
-        <form class="collaboration-form" id="collaboration-form">
-          <div class="form-grid">
-            <label>
-              <span>Name</span>
-              <input name="name" type="text" autocomplete="name" />
-            </label>
-            <label>
-              <span>Email</span>
-              <input name="email" type="email" autocomplete="email" />
-            </label>
-            <label>
-              <span>Affiliation</span>
-              <input name="affiliation" type="text" autocomplete="organization" />
-            </label>
-            <label>
-              <span>Inquiry Type</span>
-              <select name="topic">
-                <option>Open research discussion</option>
-                <option>Research collaboration</option>
-                <option>Thesis supervision</option>
-                <option>Student project</option>
-                <option>Dataset, benchmark, or evaluation</option>
-                <option>Other academic inquiry</option>
-              </select>
-            </label>
-            <label class="form-full">
-              <span>Message</span>
-              <textarea name="message" rows="7"></textarea>
-            </label>
-          </div>
-          <div class="form-actions">
-            <button class="text-link" type="submit">Prepare Email</button>
-            <a class="text-link" href="mailto:di.wen@kit.edu">Email Directly</a>
-          </div>
-        </form>
+        <a id="inquiry-email" href="mailto:di.wen@kit.edu">di.wen@kit.edu</a>
+        <template id="inquiry-template">
+          <form class="collaboration-form" id="collaboration-form">
+            <div class="form-grid">
+              <label>
+                <span>Name</span>
+                <input name="name" type="text" autocomplete="name" />
+              </label>
+              <label>
+                <span>Email</span>
+                <input name="email" type="email" autocomplete="email" />
+              </label>
+              <label>
+                <span>Affiliation</span>
+                <input name="affiliation" type="text" autocomplete="organization" />
+              </label>
+              <label>
+                <span>Inquiry Type</span>
+                <select name="topic">
+                  <option>Open research discussion</option>
+                  <option>Research collaboration</option>
+                  <option>Thesis supervision</option>
+                  <option>Student project</option>
+                  <option>Dataset, benchmark, or evaluation</option>
+                  <option>Other academic inquiry</option>
+                </select>
+              </label>
+              <label class="form-full">
+                <span>Message</span>
+                <textarea name="message" rows="7"></textarea>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button class="text-link" type="submit">Prepare Email</button>
+              <a class="text-link" href="mailto:di.wen@kit.edu">Email Directly</a>
+            </div>
+          </form>
+        </template>
       </section>
     </main>
 

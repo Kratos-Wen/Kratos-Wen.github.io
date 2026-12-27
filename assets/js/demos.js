@@ -6,7 +6,20 @@
   const status = document.querySelector('#demo-status');
   const share = document.querySelector('.demo-share');
   let current, activeChapter = -2, pendingTime = null, token = 0;
-  const timestamp = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+  function chapterTime(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const whole = Math.floor(seconds) % 60;
+    const fraction = String(seconds).split('.')[1];
+    const suffix = fraction ? '.' + fraction : '';
+    const spoken = [];
+    if (minutes) spoken.push(minutes + (minutes === 1 ? ' minute' : ' minutes'));
+    if (!minutes || whole || fraction) spoken.push(whole + suffix + (whole === 1 && !fraction ? ' second' : ' seconds'));
+    const time = document.createElement('time');
+    time.dateTime = 'PT' + seconds + 'S';
+    time.textContent = minutes + ':' + String(whole).padStart(2, '0') + suffix;
+    time.setAttribute('aria-label', spoken.join(' '));
+    return time;
+  }
   researchDemos.forEach((work) => {
     const link = document.createElement('a');
     link.href = `#${work.id}`; link.textContent = work.name; index.append(link);
@@ -17,7 +30,7 @@
   select.addEventListener('change', () => { location.hash = select.value; });
   function updateChapter() {
     if (!current) return;
-    const found = current.chapters.findLastIndex((chapter) => video.currentTime >= chapter.time - 0.05);
+    const found = current.chapters.findLastIndex((chapter) => video.currentTime >= chapter.time);
     if (found === activeChapter) return;
     activeChapter = found;
     [...chapters.children].forEach((button, i) => {
@@ -52,9 +65,9 @@
     chapters.replaceChildren();
     work.chapters.forEach((chapter) => {
       const button = document.createElement('button'); button.type = 'button';
-      const time = document.createElement('time'); time.textContent = timestamp(chapter.time);
+      const time = chapterTime(chapter.time);
       const label = document.createElement('span'); label.textContent = chapter.label;
-      button.append(time, label); button.setAttribute('aria-label', `${chapter.label}, ${timestamp(chapter.time)}`);
+      button.append(time, label); button.setAttribute('aria-label', `${chapter.label}, ${time.getAttribute('aria-label')}`);
       button.addEventListener('click', () => seek(chapter.time)); chapters.append(button);
     });
     document.querySelector('.demo-moments').hidden = work.chapters.length === 0;
@@ -66,6 +79,7 @@
     if (pendingTime !== null) { video.currentTime = Math.min(pendingTime, video.duration); pendingTime = null; }
   });
   video.addEventListener('timeupdate', updateChapter);
+  video.addEventListener('seeked', updateChapter);
   video.addEventListener('error', () => { document.querySelector('.demo-error').hidden = false; });
   document.addEventListener('visibilitychange', () => { if (document.hidden) video.pause(); });
   new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) video.pause(); }, {threshold: 0.1}).observe(video);

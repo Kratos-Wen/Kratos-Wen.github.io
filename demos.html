@@ -9,6 +9,7 @@
     <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="256x256" />
     <link rel="stylesheet" href="assets/css/styles.css" />
     <link rel="stylesheet" href="assets/css/demos.css" />
+    <link rel="stylesheet" href="assets/css/discuss.css" />
   </head>
   <body class="demo-page">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -52,7 +53,15 @@
           <p class="demo-error" role="status" hidden>The video could not be loaded. The original demonstration is available from the source below.</p>
           <div class="demo-media-meta">
             <p id="demo-provenance">Public CaptainCook4D replay; original timing retained.</p>
-            <a id="demo-source" href="https://github.com/Kratos-Wen/PROVIA#demo">Original demo <img class="ui-icon" src="assets/icons/arrow-up-right.svg" alt="" width="18" height="18" /></a>
+            <div class="demo-outlets">
+              <a id="demo-source" href="https://github.com/Kratos-Wen/PROVIA#demo">Original demo <img class="ui-icon" src="assets/icons/arrow-up-right.svg" alt="" width="18" height="18" /></a>
+              <button type="button" id="discuss" aria-haspopup="dialog" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="17" height="17" aria-hidden="true">
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>Discuss
+              </button>
+            </div>
           </div>
           <section class="demo-moments" aria-labelledby="moments-title" hidden>
             <h3 id="moments-title">Key Moments</h3>
@@ -75,8 +84,30 @@
       </div>
     </main>
     <footer class="site-footer"><p>© <span id="year"></span> Di Wen.</p></footer>
+    <dialog id="discussion" aria-labelledby="discussion-heading">
+      <div class="discussion-heading">
+        <h2 id="discussion-heading">Discuss this demo</h2>
+        <button type="button" class="icon-button" autofocus title="Close" aria-label="Close">
+          <img src="assets/icons/x.svg" width="19" height="19" alt="" />
+        </button>
+      </div>
+      <dl>
+        <dt>To</dt><dd id="recipient">di.wen@kit.edu</dd>
+        <dt>Subject</dt><dd id="subject"></dd>
+      </dl>
+      <label id="include-time"><input type="checkbox" checked />Include playback time</label>
+      <p id="context" dir="ltr"></p>
+      <div class="discussion-actions">
+        <a id="compose" class="text-link">Open email app</a>
+        <button id="copy-details" class="text-link" type="button">
+          <img src="assets/icons/copy.svg" alt="" width="16" height="16" />Copy details
+        </button>
+      </div>
+      <p role="status" id="feedback"></p>
+    </dialog>
     <script src="assets/js/main.js"></script>
     <script src="assets/js/demo-data.js"></script>
     <script src="assets/js/demos.js"></script>
+    <script src="assets/js/discuss.js"></script>
   </body>
 </html>

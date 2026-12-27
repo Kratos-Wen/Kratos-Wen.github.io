@@ -26,6 +26,7 @@
     <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="256x256" />
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
     <link rel="stylesheet" href="assets/css/styles.css" />
+    <link rel="stylesheet" href="assets/css/motion.css" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -51,27 +52,27 @@
       <div class="intro-band">
       <section class="hero section">
         <div class="hero-heading">
-          <p class="eyebrow">Ph.D. Student · Computer Vision</p>
+          <p class="eyebrow"><span>Ph.D. Student</span> <span class="field">Computer Vision</span></p>
           <h1>Di Wen</h1>
         </div>
         <div class="hero-copy">
           <p class="lead">
-            My research asks how visual models can infer the state of a changing physical world from
-            <strong>incomplete observations.</strong>
+            How can vision models infer the state of a changing physical world from
+            <strong>incomplete observations?</strong>
           </p>
           <p class="bio">
-            I am a Ph.D. student in the <a href="https://cvhci.iar.kit.edu/">CV:HCI Lab</a> at
-            <a href="https://www.kit.edu/english/">Karlsruhe Institute of Technology</a>, supervised by
-            <a href="https://scholar.google.com/citations?user=SFCOJxMAAAAJ">Prof. Rainer Stiefelhagen</a>,
-            since April 2024.
+            I began my Ph.D. at the <a href="https://www.kit.edu/english/">Karlsruhe Institute of Technology</a> in
+            <span>April 2024.</span> I work in the <a href="https://cvhci.iar.kit.edu/">CV:HCI Lab</a>,
+            advised by <a href="https://scholar.google.com/citations?user=SFCOJxMAAAAJ">Prof. Rainer Stiefelhagen</a>.
           </p>
+          <!-- Lucide 0.468.0: graduation-cap, github, linkedin, mail. See assets/icons/LICENSE. -->
           <div class="profile-links primary-profile-links" aria-label="Profile links">
             <a href="https://scholar.google.com/citations?user=aqGMqEcAAAAJ&hl=zh-CN">
               <span class="link-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" focusable="false">
-                  <path d="M3 8.7 12 4l9 4.7-9 4.7L3 8.7Z" />
-                  <path d="M7 11.2v4.1c0 1.6 2.2 3 5 3s5-1.4 5-3v-4.1" />
-                  <path d="M19 10.1v5" />
+                  <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+                  <path d="M22 10v6" />
+                  <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
                 </svg>
               </span>
               <span>Google Scholar</span>
@@ -79,22 +80,29 @@
             <a href="https://github.com/Kratos-Wen">
               <span class="link-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" focusable="false">
-                  <path d="M8 18.5c-3.2-.9-5-3.1-5-6.4C3 7.1 6.9 3.4 12 3.4s9 3.7 9 8.7c0 3.3-1.8 5.5-5 6.4" />
-                  <path d="M9 18.8v-2.1c0-.8.3-1.5.9-2" />
-                  <path d="M15 18.8v-2.1c0-.8-.3-1.5-.9-2" />
-                  <path d="M9.2 14.7h5.6" />
-                  <path d="M8.3 6.1c-.4-.7-.4-1.4-.2-2.1 1 .1 1.9.5 2.6 1.1" />
-                  <path d="M15.7 6.1c.4-.7.4-1.4.2-2.1-1 .1-1.9.5-2.6 1.1" />
+                  <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+                  <path d="M9 18c-4.51 2-5-2-7-2" />
                 </svg>
               </span>
               <span>GitHub</span>
             </a>
             <a href="https://www.linkedin.com/in/diwen96/">
-              <span class="link-icon linkedin-icon" aria-hidden="true">in</span>
+              <span class="link-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                  <rect width="4" height="12" x="2" y="9" />
+                  <circle cx="4" cy="4" r="2" />
+                </svg>
+              </span>
               <span>LinkedIn</span>
             </a>
             <a href="mailto:di.wen@kit.edu">
-              <span class="link-icon text-icon" aria-hidden="true">@</span>
+              <span class="link-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+              </span>
               <span>Email</span>
             </a>
           </div>
@@ -179,6 +187,40 @@
             <p><a href="publications.html#inspect2026">INSPECT</a> · <a href="https://arxiv.org/abs/2503.12609">VISO-Grasp</a></p>
           </article>
         </div>
+        <details class="motion-entry" id="motion-entry">
+          <summary>
+            <img class="study-preview" src="assets/media/interedit-poster.jpg" alt="" width="180" height="54" loading="lazy">
+            <span><b>InterEdit</b><span>Compare a handshake with rock-paper-scissors</span></span>
+            <img class="study-chevron" src="assets/icons/chevron-right.svg" alt="" width="18" height="18">
+          </summary>
+          <div class="study-stage">
+            <figure id="motion-study">
+              <figcaption>
+                <div><a href="demos.html#interedit">Original demo</a><a class="study-project" href="https://github.com/YNG916/InterEdit#dual-person-motion-editing-demos" hidden>GitHub demos <img src="assets/icons/arrow-up-right.svg" alt="" width="14" height="14"></a></div>
+                <div class="study-actions">
+                  <label><input type="checkbox" checked> Motion trails</label>
+                  <output aria-live="off">0.00 s</output>
+                  <button type="button" aria-label="Play" title="Play"><img alt="" width="18" height="18" src="assets/icons/play.svg"></button>
+                </div>
+              </figcaption>
+              <div class="study-scene">
+                <div><span>Source &middot; Handshake</span><canvas width="448" height="210" role="img" aria-label="Two people shaking hands"></canvas></div>
+                <div><span>Edited &middot; Rock-paper-scissors</span><canvas width="448" height="210" role="img" aria-label="The same pair playing rock-paper-scissors"></canvas></div>
+              </div>
+              <div class="study-rail">
+                <canvas width="1072" height="56" aria-hidden="true"></canvas>
+                <input type="range" min="0" max="78" value="0" aria-label="InterEdit time">
+                <i aria-hidden="true"></i>
+              </div>
+              <div class="study-legend"><span>0 s</span><span>1 s</span><span>2 s</span><span>3 s</span><span>3.90 s</span></div>
+              <div class="study-recovery">
+                <span role="status">Still preview</span>
+                <button type="button" hidden>Retry</button>
+                <noscript><a href="assets/media/interedit.mp4">Video (MP4)</a></noscript>
+              </div>
+            </figure>
+          </div>
+        </details>
       </section>
 
       <section class="section" id="publications" aria-labelledby="publications-title">
@@ -363,46 +405,70 @@
           I welcome research conversations, collaborations, student projects, and thesis supervision.
           Ideas from other fields and directions beyond my current publications are equally welcome.
         </p>
-        <div class="profile-links contact-links">
-          <a href="assets/di-wen.vcf" download="Di-Wen.vcf">
-            <span class="link-icon text-icon" aria-hidden="true">VC</span>
-            <span>Save Contact</span>
-          </a>
-          <a href="collaborate.html">
-            <span class="link-icon text-icon" aria-hidden="true">Co</span>
-            <span>Collaboration Topics</span>
-          </a>
-          <a href="mailto:di.wen@kit.edu">
-            <span class="link-icon text-icon" aria-hidden="true">@</span>
-            <span>di.wen@kit.edu</span>
-          </a>
-          <a href="https://scholar.google.com/citations?user=aqGMqEcAAAAJ&hl=zh-CN">
-            <span class="link-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" focusable="false">
-                <path d="M3 8.7 12 4l9 4.7-9 4.7L3 8.7Z" />
-                <path d="M7 11.2v4.1c0 1.6 2.2 3 5 3s5-1.4 5-3v-4.1" />
-                <path d="M19 10.1v5" />
-              </svg>
-            </span>
-            <span>Google Scholar</span>
-          </a>
-          <a href="https://github.com/Kratos-Wen">
-            <span class="link-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" focusable="false">
-                <path d="M8 18.5c-3.2-.9-5-3.1-5-6.4C3 7.1 6.9 3.4 12 3.4s9 3.7 9 8.7c0 3.3-1.8 5.5-5 6.4" />
-                <path d="M9 18.8v-2.1c0-.8.3-1.5.9-2" />
-                <path d="M15 18.8v-2.1c0-.8-.3-1.5-.9-2" />
-                <path d="M9.2 14.7h5.6" />
-                <path d="M8.3 6.1c-.4-.7-.4-1.4-.2-2.1 1 .1 1.9.5 2.6 1.1" />
-                <path d="M15.7 6.1c.4-.7.4-1.4.2-2.1-1 .1-1.9.5-2.6 1.1" />
-              </svg>
-            </span>
-            <span>GitHub</span>
-          </a>
-          <a href="https://www.linkedin.com/in/diwen96/">
-            <span class="link-icon linkedin-icon" aria-hidden="true">in</span>
-            <span>LinkedIn</span>
-          </a>
+        <!-- Lucide 0.468.0, see assets/icons/LICENSE. -->
+        <div class="contact-links">
+          <div class="contact-actions" role="group" aria-label="Contact options">
+            <a href="mailto:di.wen@kit.edu">
+              <span class="link-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+              </span>
+              <span>di.wen@kit.edu</span>
+            </a>
+            <a href="collaborate.html">
+              <span class="link-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M18 21a8 8 0 0 0-16 0" />
+                  <circle cx="10" cy="8" r="5" />
+                  <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />
+                </svg>
+              </span>
+              <span>Collaborate</span>
+            </a>
+            <a href="assets/di-wen.vcf" download="Di-Wen.vcf">
+              <span class="link-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" x2="12" y1="15" y2="3" />
+                </svg>
+              </span>
+              <span>Save Contact</span>
+            </a>
+          </div>
+          <div class="contact-profiles" role="group" aria-label="Public profiles">
+            <a href="https://scholar.google.com/citations?user=aqGMqEcAAAAJ&hl=zh-CN">
+              <span class="link-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+                  <path d="M22 10v6" />
+                  <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+                </svg>
+              </span>
+              <span>Google Scholar</span>
+            </a>
+            <a href="https://github.com/Kratos-Wen">
+              <span class="link-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+                  <path d="M9 18c-4.51 2-5-2-7-2" />
+                </svg>
+              </span>
+              <span>GitHub</span>
+            </a>
+            <a href="https://www.linkedin.com/in/diwen96/">
+              <span class="link-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                  <rect width="4" height="12" x="2" y="9" />
+                  <circle cx="4" cy="4" r="2" />
+                </svg>
+              </span>
+              <span>LinkedIn</span>
+            </a>
+          </div>
         </div>
       </section>
     </main>
@@ -415,5 +481,6 @@
     <script src="assets/js/demo-data.js"></script>
     <script src="assets/js/demo-links.js"></script>
     <script src="assets/js/interactions.js"></script>
+    <script src="assets/js/motion.js"></script>
   </body>
 </html>

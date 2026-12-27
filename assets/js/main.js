@@ -825,9 +825,11 @@ if (citeButtons.length) {
   });
 }
 
-const collaborationForm = document.querySelector("#collaboration-form");
+const inquiryTemplate = document.querySelector("#inquiry-template");
+const inquiryEmail = document.querySelector("#inquiry-email");
+const collaborationForm = inquiryTemplate?.content.querySelector("#collaboration-form");
 
-if (collaborationForm) {
+if (collaborationForm && inquiryEmail) {
   collaborationForm.addEventListener("submit", (event) => {
     event.preventDefault();
 
@@ -840,9 +842,9 @@ if (collaborationForm) {
 
     const subject = `[Collaboration] ${topic}`;
     const body = [
-      `Name: ${name}`,
-      `Email: ${email}`,
-      `Affiliation: ${affiliation}`,
+      ...(name ? [`Name: ${name}`] : []),
+      ...(email ? [`Email: ${email}`] : []),
+      ...(affiliation ? [`Affiliation: ${affiliation}`] : []),
       `Inquiry type: ${topic}`,
       "",
       "Message:",
@@ -852,4 +854,11 @@ if (collaborationForm) {
     window.location.href =
       `mailto:di.wen@kit.edu?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
+
+  // Attach the handler before a native GET could expose the inquiry in the URL.
+  const restoreFocus = document.activeElement === inquiryEmail;
+  inquiryEmail.replaceWith(inquiryTemplate.content);
+  inquiryTemplate.remove();
+  document.querySelector("#draft-link").hidden = false;
+  if (restoreFocus) collaborationForm.querySelector('a[href^="mailto:"]').focus();
 }
