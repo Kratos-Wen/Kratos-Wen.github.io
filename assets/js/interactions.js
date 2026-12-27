@@ -234,15 +234,95 @@
     dialog.className = 'figure-dialog';
     dialog.setAttribute('aria-labelledby', 'figure-title');
     dialog.innerHTML = `
-      <div class="figure-header">
-        <h2 id="figure-title"></h2>
-        <button class="icon-button figure-close" type="button" aria-label="Close figure" title="Close figure">${icon('x')}</button>
+      <div class="figure-tools">
+        <a class="figure-original" target="_blank" rel="noopener" aria-label="Open original image in a new tab" title="Open original image in a new tab">Original ${icon('arrow-up-right')}</a>
+        <div class="figure-zoom" role="group" aria-label="Figure zoom">
+          <button type="button" class="icon-button zoom-out" title="Zoom out" aria-label="Zoom out">${icon('zoom-out')}</button>
+          <button type="button" class="icon-button zoom-fit" title="Fit to window" aria-label="Fit to window">
+            <span aria-live="polite"></span>
+          </button>
+          <button type="button" class="icon-button zoom-in" title="Zoom in" aria-label="Zoom in">${icon('zoom-in')}</button>
+        </div>
+        <button class="icon-button figure-close" type="button" aria-label="Close figure" title="Close figure" autofocus>${icon('x')}</button>
       </div>
-      <div class="figure-stage"><img class="figure-image" alt=""></div>
-      <div class="figure-footer"><p class="figure-caption"></p><a class="figure-original">Original image</a></div>`;
+      <h2 id="figure-title"></h2>
+      <div class="figure-stage" role="region" aria-label="Figure" tabindex="0">
+        <img class="figure-image" alt="" draggable="false">
+      </div>`;
     document.body.append(dialog);
-    let trigger = null;
     const close = dialog.querySelector('.figure-close');
+    const stage = dialog.querySelector('.figure-stage');
+    const image = stage.querySelector('img');
+    const zoomIn = dialog.querySelector('.zoom-in');
+    const zoomOut = dialog.querySelector('.zoom-out');
+    const fit = dialog.querySelector('.zoom-fit');
+    let scale = 0, drag = null, moved = false;
+
+    // Use the full stage before scrollbars appear. Anchor zoom to a point in the image.
+    function minimum() {
+      return Math.min(1, stage.offsetWidth / image.naturalWidth, stage.offsetHeight / image.naturalHeight);
+    }
+    function zoom(next, x = 0.5, y = 0.5) {
+      if (!dialog.open || !image.complete || !image.naturalWidth) return;
+      const base = minimum();
+      scale = Math.max(base, Math.min(2, next));
+      image.style.width = Math.floor(image.naturalWidth * scale) + 'px';
+      stage.scrollLeft = x * image.offsetWidth - stage.clientWidth / 2;
+      stage.scrollTop = y * image.offsetHeight - stage.clientHeight / 2;
+      stage.classList.toggle('magnified', scale > base);
+      fit.querySelector('span').textContent = Math.round(scale * 100) + '%';
+      zoomOut.setAttribute('aria-disabled', String(scale === base));
+      zoomIn.setAttribute('aria-disabled', String(scale === 2));
+    }
+    function step(direction) {
+      const base = minimum();
+      const levels = [base, 0.5, 0.75, 1, 1.5, 2].filter(n => n >= base);
+      if (direction < 0) levels.reverse();
+      const next = levels.find(n => (n - scale) * direction > 0);
+      if (next === undefined) return;
+      zoom(next, (stage.scrollLeft + stage.clientWidth / 2) / stage.scrollWidth,
+        (stage.scrollTop + stage.clientHeight / 2) / stage.scrollHeight);
+    }
+    const reset = () => zoom(0);
+    image.addEventListener('load', reset);
+    fit.addEventListener('click', reset);
+    zoomIn.addEventListener('click', () => step(1));
+    zoomOut.addEventListener('click', () => step(-1));
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(reset).observe(stage, {box: 'border-box'});
+    } else window.addEventListener('resize', reset);
+    dialog.addEventListener('keydown', (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === '+' || event.key === '=') step(1);
+      else if (event.key === '-') step(-1);
+      else if (event.key === '0') reset();
+      else return;
+      event.preventDefault();
+    });
+
+    // Touch and keyboard use native scrolling. Mouse users can drag the image.
+    image.addEventListener('pointerdown', (event) => {
+      moved = false;
+      if (event.pointerType !== 'mouse' || event.button !== 0 || scale <= minimum()) return;
+      image.setPointerCapture(event.pointerId);
+      drag = {x: event.clientX, y: event.clientY, left: stage.scrollLeft, top: stage.scrollTop};
+    });
+    image.addEventListener('pointermove', (event) => {
+      if (!drag || !image.hasPointerCapture(event.pointerId)) return;
+      const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+      if (!moved && Math.hypot(dx, dy) < 4) return;
+      moved = true;
+      stage.scrollLeft = drag.left - dx;
+      stage.scrollTop = drag.top - dy;
+    });
+    image.addEventListener('lostpointercapture', () => { drag = null; });
+    image.addEventListener('click', (event) => {
+      if (moved) return;
+      if (scale > minimum()) return reset();
+      const rect = image.getBoundingClientRect();
+      zoom(scale < 0.75 ? 1 : 1.5, (event.clientX - rect.left) / rect.width,
+        (event.clientY - rect.top) / rect.height);
+    });
     close.addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', (event) => {
       if (event.target !== dialog) return;
@@ -250,8 +330,10 @@
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
     });
     dialog.addEventListener('close', () => {
+      if (dialog.open) return;
       document.body.classList.remove('figure-open');
-      trigger?.focus({preventScroll: true});
+      drag = null;
+      image.style.removeProperty('width');
     });
     thumbnails.forEach((thumbnail) => {
       const source = thumbnail.querySelector('img');
@@ -268,16 +350,16 @@
       expand.innerHTML = icon('expand');
       media.append(expand);
       expand.addEventListener('click', () => {
-        trigger = expand;
-        const image = dialog.querySelector('.figure-image');
+        expand.focus({preventScroll: true});
         image.src = source.currentSrc || source.src;
         image.alt = source.alt;
-        dialog.querySelector('#figure-title').textContent = thumbnail.closest('.publication').querySelector('h3').textContent;
-        dialog.querySelector('.figure-caption').textContent = source.alt;
+        const title = dialog.querySelector('#figure-title');
+        title.textContent = thumbnail.closest('.publication').querySelector('h3').textContent;
+        title.scrollTop = 0;
         dialog.querySelector('.figure-original').href = image.src;
         document.body.classList.add('figure-open');
         dialog.showModal();
-        close.focus();
+        reset();
       });
     });
   }
