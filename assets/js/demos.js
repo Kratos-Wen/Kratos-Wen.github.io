@@ -60,12 +60,37 @@ function demoPosition(id, seconds) {
     else pendingTime = time;
     video.play().catch(() => { status.textContent = 'Playback is paused.'; });
   }
+  // A visit, not a work, owns its playback position. Keep times only in this page.
+  const positions = new Map();
+  let visit, nextVisit = 0;
+  function markVisit() {
+    try {
+      history.replaceState({...history.state, demoVisit: visit}, '');
+    } catch {
+      // Direct links still work when the browser restricts history changes.
+    }
+  }
   function render() {
     const [id, param, extra] = location.hash.slice(1).split('&');
     const match = researchDemos.find((entry) => entry.id === id);
-    if (!match && current) return;
-    const work = match || researchDemos[0];
-    const time = match && extra === undefined && /^t=\d+(?:\.\d{1,3})?$/.test(param) ? Number(param.slice(2)) : 0;
+    const saved = history.state?.demoVisit;
+    const previous = positions.get(saved);
+    // In-page anchors such as Skip to content belong to the same demo.
+    if (!match && id && current && !previous) {
+      markVisit();
+      return;
+    }
+    if (visit && saved === visit) return;
+    if (visit) positions.set(visit, {work: current, time: pendingTime ?? video.currentTime});
+    if (previous) {
+      visit = saved;
+    } else {
+      visit = performance.timeOrigin + ':' + ++nextVisit;
+      markVisit();
+    }
+    const work = previous?.work || match || researchDemos[0];
+    const linkedTime = match && extra === undefined && /^t=\d+(?:\.\d{1,3})?$/.test(param) ? Number(param.slice(2)) : 0;
+    const time = previous?.time ?? linkedTime;
     token++;
     clearFeedback();
     if (manual.open) manual.close();
@@ -97,7 +122,7 @@ function demoPosition(id, seconds) {
     [...index.children].forEach((link) => { if (link.hash === `#${work.id}`) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current'); });
     select.value = work.id; updateChapter();
     status.textContent = `${work.name} demonstration selected.`;
-    if (time) {
+    if (time && !previous) {
       // Keep the work name in view when there is room above the player.
       const header = document.querySelector('.site-header');
       const inset = getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
