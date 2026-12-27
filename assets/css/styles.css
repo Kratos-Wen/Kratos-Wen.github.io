@@ -772,8 +772,23 @@ h3 {
   gap: 1rem;
 }
 
+.draft-recipient {
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
+
+.draft-recipient a {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .form-grid label {
   display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 0.35rem;
   color: var(--muted);
   font-size: 0.82rem;
@@ -783,19 +798,59 @@ h3 {
 
 .form-grid input,
 .form-grid select,
-.form-grid textarea {
+.form-grid textarea,
+.topic-label,
+#manual-draft {
+  min-width: 0;
   width: 100%;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fff;
   color: var(--text);
   font: inherit;
+  font-size: max(16px, 1rem);
+  font-weight: 400;
+  line-height: 1.5;
   padding: 0.62rem 0.7rem;
   text-transform: none;
 }
 
-.form-grid textarea {
+.topic-field {
+  position: relative;
+  min-width: 0;
+}
+
+.topic-label { display: none; }
+
+@supports selector(:has(*)) and (-webkit-text-fill-color: transparent) {
+  .topic-label:not(:empty) {
+    display: block;
+    padding-right: 2rem;
+    border-color: transparent;
+    background: transparent;
+    pointer-events: none;
+    position: relative;
+  }
+
+  .topic-field select:has(+ .topic-label:not(:empty)) {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .topic-field option { -webkit-text-fill-color: initial; color: var(--text); }
+}
+
+.form-grid textarea,
+#manual-draft {
   resize: vertical;
+}
+
+#manual-draft {
+  margin-top: 0.75rem;
+  background: var(--surface-muted);
+  scroll-margin-top: max(80px, calc(30px + 2.8rem));
 }
 
 .form-grid input:focus,
@@ -811,20 +866,42 @@ h3 {
 
 .form-actions {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 0.65rem;
   margin-top: 1rem;
 }
 
 .form-actions .text-link {
+  min-height: 44px;
+  justify-content: center;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
-.form-note {
-  max-width: 680px;
-  margin: 0.8rem 0 0;
-  color: var(--muted);
-  font-size: 0.92rem;
+.form-actions [type="submit"] {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+  color: white;
+}
+
+.form-actions [type="submit"]:hover {
+  background: var(--accent);
+}
+
+#draft-status {
+  scroll-margin-block: 12px;
+  color: var(--accent-dark);
+  font-size: 0.94rem;
+  overflow-wrap: anywhere;
+}
+
+#draft-status:empty { display: none; }
+
+@media (max-width: 23em) {
+  .collaboration-form { padding-inline: 12px; }
+  .topic-label:not(:empty) { padding-inline: 10px 32px; }
+  .form-actions .text-link { width: 100%; }
 }
 
 .page-title {

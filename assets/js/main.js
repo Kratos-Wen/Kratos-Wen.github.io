@@ -883,9 +883,8 @@ const inquiryEmail = document.querySelector("#inquiry-email");
 const collaborationForm = inquiryTemplate?.content.querySelector("#collaboration-form");
 
 if (collaborationForm && inquiryEmail) {
-  collaborationForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-
+  const recipient = inquiryEmail.textContent.trim();
+  function draft() {
     const formData = new FormData(collaborationForm);
     const name = String(formData.get("name") || "").trim();
     const email = String(formData.get("email") || "").trim();
@@ -904,9 +903,60 @@ if (collaborationForm && inquiryEmail) {
       message,
     ].join("\n");
 
+    return {subject, body};
+  }
+
+  collaborationForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const {subject, body} = draft();
     window.location.href =
-      `mailto:di.wen@kit.edu?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
+
+  // Native selects crop long values on narrow screens. Let the displayed label wrap.
+  const topic = collaborationForm.elements.topic;
+  const topicLabel = collaborationForm.querySelector(".topic-label");
+  if (topicLabel) {
+    const updateTopic = () => { topicLabel.textContent = topic.selectedOptions[0].textContent; };
+    topic.addEventListener("change", updateTopic);
+    window.addEventListener("pageshow", updateTopic);
+    updateTopic();
+  }
+
+  const copy = collaborationForm.querySelector("#copy-draft");
+  const status = collaborationForm.querySelector("#draft-status");
+  const manual = collaborationForm.querySelector("#manual-draft");
+  let revision = 0;
+  function resetCopy() {
+    revision++;
+    status.textContent = "";
+    manual.hidden = true;
+    manual.value = "";
+  }
+
+  if (copy && status && manual) {
+    collaborationForm.addEventListener("input", resetCopy);
+    copy.addEventListener("click", async () => {
+      resetCopy();
+      const version = revision;
+      const {subject, body} = draft();
+      const text = `To: ${recipient}\nSubject: ${subject}\n\n${body}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        if (version !== revision) return;
+        status.textContent = "Draft copied. Not sent.";
+        status.scrollIntoView({block: "nearest", behavior: "instant"});
+      } catch {
+        if (version !== revision) return;
+        status.textContent = "Copy blocked. Draft selected.";
+        manual.value = text;
+        manual.hidden = false;
+        manual.focus({preventScroll: true});
+        manual.select();
+        manual.scrollIntoView({block: "nearest", behavior: "instant"});
+      }
+    });
+  }
 
   // Attach the handler before a native GET could expose the inquiry in the URL.
   const restoreFocus = document.activeElement === inquiryEmail;
