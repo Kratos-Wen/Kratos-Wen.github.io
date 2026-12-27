@@ -76,6 +76,44 @@
       };
     });
     const papers = groups.flatMap(group => group.entries);
+    const byline = document.querySelector('#paper-authors');
+    if (byline?.showModal) {
+      const body = byline.querySelector('.byline-body');
+      const list = body.querySelector('ol');
+      for (const {element, authors} of papers) {
+        const more = element.querySelector('.byline-more');
+        if (!more || !authors.length) continue;
+        const title = element.querySelector('strong').textContent;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'byline-more';
+        button.textContent = more.textContent;
+        button.insertAdjacentHTML('beforeend', icon('chevron-right'));
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.setAttribute('aria-label', `Show all ${authors.length} authors: ${title}`);
+        button.title = `Show all ${authors.length} authors`;
+        button.addEventListener('click', () => {
+          byline.querySelector('h2').textContent = `${authors.length} authors`;
+          body.querySelector('p').textContent = title;
+          list.replaceChildren(...authors.map(({display}) => {
+            const item = document.createElement('li');
+            item.textContent = display;
+            if (display === 'Di Wen') item.className = 'byline-self';
+            return item;
+          }));
+          byline.showModal();
+          body.scrollTop = 0;
+        });
+        more.replaceWith(button);
+      }
+      byline.addEventListener('click', event => {
+        if (event.target !== byline) return;
+        const box = byline.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right ||
+            event.clientY < box.top || event.clientY > box.bottom) byline.close();
+      });
+    }
+
     const total = papers.length;
     for (const kind of ['Demo', 'Code', 'Dataset']) {
       if (papers.some(paper => paper.resources.has(kind))) {
