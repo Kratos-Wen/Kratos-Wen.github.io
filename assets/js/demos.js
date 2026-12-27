@@ -17,6 +17,13 @@ function demoPosition(id, seconds) {
   notes.className = 'chapter-notes';
   video.parentElement.after(notes);
   const status = document.querySelector('#demo-status');
+  const error = document.querySelector('.demo-error');
+  const message = document.createElement('span');
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.className = 'text-link demo-retry';
+  retry.textContent = 'Retry';
+  error.replaceChildren(message, retry);
   const share = document.querySelector('.demo-share');
   const moment = document.querySelector('#copy-moment');
   const clock = moment.querySelector('span');
@@ -63,9 +70,10 @@ function demoPosition(id, seconds) {
   }
   function updateChapter() {
     if (!current) return;
-    const {label} = demoPosition(current.id, video.currentTime);
+    const seconds = pendingTime ?? video.currentTime;
+    const {label} = demoPosition(current.id, seconds);
     if (clock.textContent !== label) clock.textContent = label;
-    const found = current.chapters.findLastIndex((chapter) => video.currentTime >= chapter.time);
+    const found = current.chapters.findLastIndex((chapter) => seconds >= chapter.time);
     if (found === activeChapter) return;
     activeChapter = found;
     [...chapters.children].forEach((button, i) => {
@@ -93,11 +101,45 @@ function demoPosition(id, seconds) {
     else offset = frame.top - inset - (room - frame.height) / 2;
     window.scrollBy({top: offset, behavior: 'instant'});
   }
+  // A stalled seek can leave the browser retrying without a media error.
+  let waitTimer;
+  function watchBuffer() {
+    clearTimeout(waitTimer);
+    waitTimer = setTimeout(() => {
+      if (video.error || video.readyState >= 3 || video.ended) return;
+      retry.removeAttribute('aria-disabled');
+      message.textContent = 'Still loading video.';
+      error.hidden = false;
+    }, 8000);
+  }
+  function hideRetry() {
+    clearTimeout(waitTimer);
+    if (document.activeElement === retry) video.focus({preventScroll: true});
+    error.hidden = true;
+  }
+  function reloadVideo(time) {
+    pendingTime = time;
+    retry.setAttribute('aria-disabled', 'true');
+    message.textContent = 'Loading video...';
+    updateChapter();
+    video.preload = 'auto';
+    video.load();
+    watchBuffer();
+  }
+  retry.addEventListener('click', () => {
+    if (retry.hasAttribute('aria-disabled')) return;
+    reloadVideo(pendingTime ?? video.currentTime);
+    frameChapter();
+  });
   function seek(time) {
     frameChapter();
-    if (video.readyState >= 1) { video.currentTime = Math.min(time, video.duration); pendingTime = null; }
+    if (!error.hidden || video.error) reloadVideo(time);
+    else if (video.readyState >= 1) { video.currentTime = Math.min(time, video.duration); pendingTime = null; }
     else pendingTime = time;
-    video.play().catch(() => { status.textContent = 'Playback is paused.'; });
+    const selected = current;
+    video.play().catch(() => {
+      if (current === selected && !video.error) status.textContent = 'Playback is paused.';
+    });
   }
   // A visit, not a work, owns its playback position. Keep times only in this page.
   const positions = new Map();
@@ -143,7 +185,8 @@ function demoPosition(id, seconds) {
     video.setAttribute('aria-label', `${work.name} research demonstration`);
     video.muted = true; video.loop = Boolean(work.comparison); video.load();
     document.querySelector('.demo-video-frame').style.aspectRatio = work.aspect || '16 / 9';
-    document.querySelector('.demo-error').hidden = true;
+    hideRetry();
+    if (time) watchBuffer();
     document.querySelector('#demo-source').href = work.source;
     document.querySelector('#demo-paper').href = work.paper;
     document.querySelector('#demo-citation').href = `publications.html#${work.key}`;
@@ -172,9 +215,22 @@ function demoPosition(id, seconds) {
     moment.hidden = false;
     updateChapter();
   });
+  video.addEventListener('waiting', watchBuffer);
+  video.addEventListener('seeking', watchBuffer);
+  video.addEventListener('canplay', hideRetry);
+  video.addEventListener('playing', hideRetry);
   video.addEventListener('timeupdate', updateChapter);
   video.addEventListener('seeked', updateChapter);
-  video.addEventListener('error', () => { moment.hidden = true; document.querySelector('.demo-error').hidden = false; });
+  video.addEventListener('error', () => {
+    if (!video.error) return;
+    clearTimeout(waitTimer);
+    pendingTime ??= video.currentTime;
+    moment.hidden = true;
+    retry.removeAttribute('aria-disabled');
+    message.textContent = 'Video unavailable.';
+    error.hidden = false;
+    updateChapter();
+  });
   document.addEventListener('visibilitychange', () => { if (document.hidden) video.pause(); });
   new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) video.pause(); }, {threshold: 0.1}).observe(video);
   window.addEventListener('hashchange', render);

@@ -68,7 +68,17 @@
 .demo-explanation section:last-child { grid-column: 1 / -1; }
 .demo-explanation p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.7; }
 .demo-caveat { border-left: 2px solid var(--warm); padding-left: 14px; color: var(--muted); font-size: 12px; margin: 24px 0; }
-.demo-error { color: var(--warm); font-size: 14px; }
+.demo-error {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 10px 0;
+  color: var(--warm);
+  font-size: 14px;
+}
+.demo-retry { min-height: 44px; cursor: pointer; }
+.demo-retry[aria-disabled] { color: var(--muted); cursor: wait; }
 .demo-paper-links { display: flex; gap: 12px; flex-wrap: wrap; }
 #demo-work { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 4px; background: white; color: var(--text); font: inherit; }
 @media (max-height: 420px) {
