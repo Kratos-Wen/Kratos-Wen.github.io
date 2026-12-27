@@ -7,17 +7,35 @@ const toggle = document.querySelector(".nav-toggle");
 const navLinks = document.querySelector("#nav-links");
 
 if (toggle && navLinks) {
-  toggle.addEventListener("click", () => {
-    const isOpen = navLinks.classList.toggle("is-open");
-    toggle.setAttribute("aria-expanded", String(isOpen));
+  function setMenu(open) {
+    navLinks.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open) navLinks.scrollTop = 0;
+  }
+
+  toggle.addEventListener("click", () => setMenu(!navLinks.classList.contains("is-open")));
+  navLinks.addEventListener("click", (event) => {
+    if (event.target.closest("a")) setMenu(false);
   });
 
-  navLinks.addEventListener("click", (event) => {
-    if (event.target instanceof HTMLAnchorElement) {
-      navLinks.classList.remove("is-open");
-      toggle.setAttribute("aria-expanded", "false");
-    }
+  function dismissOutside(event) {
+    if (navLinks.classList.contains("is-open") &&
+        !toggle.contains(event.target) && !navLinks.contains(event.target)) setMenu(false);
+  }
+  document.addEventListener("click", dismissOutside);
+  document.addEventListener("focusin", dismissOutside);
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !navLinks.classList.contains("is-open")) return;
+    setMenu(false);
+    toggle.focus({preventScroll: true});
   });
+
+  // Let CSS decide when navigation is inline, including at larger text sizes.
+  function resetInlineMenu() {
+    if (navLinks.classList.contains("is-open") && !toggle.getClientRects().length) setMenu(false);
+  }
+  if ("ResizeObserver" in window) new ResizeObserver(resetInlineMenu).observe(toggle);
+  else window.addEventListener("resize", resetInlineMenu);
 }
 
 const citations = {
