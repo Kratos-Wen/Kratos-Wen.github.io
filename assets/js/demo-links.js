@@ -1,10 +1,55 @@
 (() => {
+  const more = document.querySelector('.more-resources');
+  const list = more?.querySelector('ul');
+
+  function resourceLink(label, href, description) {
+    const link = document.createElement('a');
+    link.href = href;
+    link.textContent = label;
+    link.setAttribute('aria-label', description);
+    return link;
+  }
+
   researchDemos.forEach((work) => {
+    const demo = resourceLink('Demo', `demos.html#${work.id}`, `${work.name}: demo and explanation`);
+    const code = work.code && resourceLink('Code', work.code, `Code for ${work.name}`);
+
+    // Populate links before the publication search indexes each entry.
     document.querySelectorAll(`[data-cite-key="${work.key}"]`).forEach((cite) => {
-      const link = document.createElement('a');
-      link.href = `demos.html#${work.id}`; link.textContent = 'Demo';
-      link.setAttribute('aria-label', `${work.name}: demo and explanation`);
-      cite.before(link, document.createTextNode(' '));
+      if (code && !cite.parentElement.querySelector(`a[href="${work.code}"]`)) {
+        cite.before(code.cloneNode(true), ' ');
+      }
+      cite.before(demo.cloneNode(true), ' ');
     });
+
+    if (list && code && work.resourceSummary) {
+      const row = document.createElement('li');
+      const name = resourceLink(work.name, `publications.html#${work.key}`, `${work.name} publication`);
+      name.className = 'resource-name';
+      const topic = document.createElement('span');
+      topic.textContent = work.resourceSummary;
+      const links = document.createElement('div');
+      links.className = 'resource-links';
+      links.append(demo, code);
+      row.append(name, topic, links);
+      list.append(row);
+    }
   });
+
+  if (list?.childElementCount) {
+    const count = list.childElementCount;
+    more.querySelector('summary span').textContent =
+      `${count} more ${count === 1 ? 'project' : 'projects'} with code and demos`;
+    // Restore the list height before the browser restores the scroll position.
+    more.open = history.state?.resourcesOpen === true;
+    more.hidden = false;
+    more.addEventListener('toggle', () => {
+      if (history.state?.resourcesOpen === more.open) return;
+      try {
+        history.replaceState({...history.state, resourcesOpen: more.open}, '');
+      } catch {
+        // The native disclosure still works if history writes are restricted.
+      }
+    });
+  }
 })();

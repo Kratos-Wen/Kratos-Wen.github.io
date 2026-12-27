@@ -50,6 +50,7 @@ const researchDemos = [
     paperTitle: 'Segment-to-Act: Label-Noise-Robust Action-Prompted Video Segmentation Towards Embodied Intelligence',
     paper: 'https://arxiv.org/abs/2509.16677',
     code: 'https://github.com/mylwx/ActiSeg-NL',
+    resourceSummary: 'Action-guided video segmentation with noisy labels',
     video: 'assets/media/segment-to-act.mp4', poster: 'assets/media/segment-to-act-poster.jpg',
     chapters: [
       {time: 3, label: 'Noise-60 comparison', detail: 'The source compares GCE, Co-teaching, and APL on the same action-conditioned frames.'},
@@ -69,6 +70,7 @@ const researchDemos = [
     paperTitle: 'IMPACT-Scribe: Interactive Temporal Action Segmentation with Boundary Scribbles and Query Planning',
     paper: 'https://arxiv.org/abs/2605.01668',
     code: 'https://github.com/BanzQians/IMPACT_SCRIBE',
+    resourceSummary: 'Interactive correction of action boundaries',
     video: 'assets/media/impact-scribe.mp4', poster: 'assets/media/impact-scribe-poster.jpg',
     chapters: [
       {time: 2.8, label: 'A proposed boundary', detail: 'The highlighted suggestion connects a point on the timeline with an accept-or-revise decision.'},
@@ -89,6 +91,7 @@ const researchDemos = [
     paperTitle: 'IMPACT-HOI: Supervisory Control for Onset-Anchored Partial HOI Event Construction',
     paper: 'https://arxiv.org/abs/2605.01666',
     code: 'https://github.com/541741106/IMPACT_HOI',
+    resourceSummary: 'Hand-object event annotation in first-person video',
     video: 'assets/media/impact-hoi.mp4', poster: 'assets/media/impact-hoi-poster.jpg',
     chapters: [
       {time: 14.4, label: 'Anchor the event onset', detail: 'An event is created for the right hand before all semantic fields are complete.'},
@@ -109,6 +112,7 @@ const researchDemos = [
     paperTitle: 'IMPACT-CYCLE: A Contract-Based Multi-Agent System for Claim-Level Supervisory Correction of Long-Video Semantic Memory',
     paper: 'https://arxiv.org/abs/2604.20136',
     code: 'https://github.com/MKong17/IMPACT_CYCLE',
+    resourceSummary: 'Checking and revising claims about long videos',
     video: 'assets/media/impact-cycle.mp4', poster: 'assets/media/impact-cycle-poster.jpg',
     chapters: [
       {time: 15, label: 'Ground a graph element', detail: 'A selected region connects an object in the video to its semantic representation.'},
@@ -147,6 +151,7 @@ const researchDemos = [
     paperTitle: 'InterEdit: Navigating Text-Guided 3D Dyadic Human Motion Editing',
     paper: 'https://arxiv.org/abs/2603.13082',
     code: 'https://github.com/YNG916/InterEdit',
+    resourceSummary: 'Text-guided editing of two-person motion',
     video: 'assets/media/interedit.mp4', poster: 'assets/media/interedit-poster.jpg', aspect: '10 / 3',
     comparison: ['Source: handshake', 'Edited: rock-paper-scissors'],
     chapters: [
@@ -166,6 +171,7 @@ const researchDemos = [
     paperTitle: 'Robot Only Looks Once: Advancing ERP-Native Open-Vocabulary Panoramic Referring Segmentation for Embodied Target Acquisition and Inspection',
     paper: 'https://arxiv.org/abs/2612.04024',
     code: 'https://github.com/cloudtenacity/ROLO',
+    resourceSummary: 'Locating objects in panoramic views from language',
     video: 'assets/media/rolo.mp4', poster: 'assets/media/rolo-poster.jpg',
     chapters: [
       {time: 22, label: 'Panoramic reference', detail: 'The green-cabinet query is connected to the panoramic target representation.'},
