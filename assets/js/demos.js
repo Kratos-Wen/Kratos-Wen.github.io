@@ -28,6 +28,24 @@ function demoPosition(id, seconds) {
   const moment = document.querySelector('#copy-moment');
   const clock = moment.querySelector('span');
   const manual = document.querySelector('#manual-link');
+  const cite = document.querySelector('.demo-paper-links [data-cite-key]');
+  function updatePublication(work) {
+    const record = document.querySelector('#demo-citation');
+    record.href = `publications.html#${work.key}`;
+    record.textContent = work.paperTitle || 'Publication & Citation';
+    for (const kind of ['paper', 'code', 'dataset']) {
+      const link = document.querySelector('#demo-' + kind);
+      if (!link) continue;
+      const href = work[kind];
+      link.hidden = !href || href === record.getAttribute('href');
+      if (link.hidden) link.removeAttribute('href');
+      else link.href = href;
+    }
+    if (cite) {
+      cite.dataset.citeKey = work.key;
+      cite.hidden = !cite.hasAttribute('aria-haspopup');
+    }
+  }
   let feedbackTimer;
   let current, activeChapter = -2, pendingTime = null, token = 0;
   function chapterTime(seconds) {
@@ -175,6 +193,7 @@ function demoPosition(id, seconds) {
     token++;
     clearFeedback();
     if (manual.open) manual.close();
+    document.querySelector('.cite-dialog[open]')?.close();
     moment.hidden = true;
     pendingTime = time || null;
     activeChapter = -2; video.pause(); current = work;
@@ -188,8 +207,7 @@ function demoPosition(id, seconds) {
     hideRetry();
     if (time) watchBuffer();
     document.querySelector('#demo-source').href = work.source;
-    document.querySelector('#demo-paper').href = work.paper;
-    document.querySelector('#demo-citation').href = `publications.html#${work.key}`;
+    updatePublication(work);
     const comparison = document.querySelector('.demo-comparison'); comparison.replaceChildren(); comparison.hidden = !work.comparison;
     work.comparison?.forEach((label) => { const span = document.createElement('span'); span.textContent = label; comparison.append(span); });
     chapters.replaceChildren();
