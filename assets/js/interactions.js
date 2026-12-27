@@ -306,19 +306,21 @@
   top.title = 'Back to top';
   top.innerHTML = icon('arrow-up');
   top.hidden = true;
-  const contact = document.querySelector('#contact');
-  const footer = document.querySelector('.site-footer');
-  if (contact && footer && 'IntersectionObserver' in window) {
-    footer.append(top);
-    new IntersectionObserver(([entry]) => {
-      top.classList.toggle('in-contact', entry.isIntersecting);
-    }).observe(contact);
-  } else {
-    document.body.append(top);
+  const brand = document.querySelector('.brand');
+  // A 1080px reading column needs room on each side for the floating control.
+  const wide = matchMedia('(min-width: 1240px)');
+  function placeTop() {
+    const focused = document.activeElement === top;
+    if (wide.matches || !brand) document.body.append(top);
+    else brand.after(top);
+    if (focused) top.focus({preventScroll: true});
   }
+  placeTop();
+  wide.addEventListener('change', placeTop);
   top.addEventListener('click', () => {
+    document.querySelector('.nav-toggle[aria-expanded="true"]')?.click();
     window.scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
-    document.querySelector('.brand')?.focus({preventScroll: true});
+    brand?.focus({preventScroll: true});
   });
   const updateTop = () => { top.hidden = window.scrollY < 700; };
   window.addEventListener('scroll', updateTop, {passive: true});
