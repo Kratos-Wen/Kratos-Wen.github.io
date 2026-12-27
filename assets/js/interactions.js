@@ -120,23 +120,69 @@
       return true;
     }
 
+    function showAlternatives(years) {
+      const n = years.reduce((sum, item) => sum + item.size, 0);
+      const message = n ? `No matches in ${year.value}.` : 'No matches in any year.';
+      empty.textContent = message;
+      const choices = document.createElement('span');
+      choices.className = 'publication-alternatives';
+
+      function offer(label, nextYear) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.addEventListener('click', () => {
+          if (nextYear === null) query.value = '';
+          else year.value = nextYear;
+          filter();
+          // The activated button disappeared. Continue at the first matching year.
+          const first = groups.find(group => !group.block.hidden);
+          const heading = first.block.querySelector('h3');
+          heading.tabIndex = -1;
+          heading.focus({preventScroll: true});
+          const top = heading.getBoundingClientRect().top;
+          const margin = document.querySelector('.site-header').offsetHeight + 12;
+          if (top < margin || top > innerHeight - 160) {
+            window.scrollBy({top: top - margin, behavior: 'instant'});
+          }
+        });
+        choices.append(button);
+      }
+
+      if (!n) {
+        offer(year.value ? `Browse ${year.value}` : 'Browse all publications', null);
+      } else if (years.length === 1) {
+        offer(`Show ${n} ${n === 1 ? 'result' : 'results'} from ${years[0].year}`, years[0].year);
+      } else {
+        offer(`All ${n} results`, '');
+        for (const item of years) offer(`${item.year} (${item.size})`, item.year);
+      }
+      empty.append(choices);
+      const summary = document.createElement('span');
+      summary.className = 'visually-hidden';
+      summary.textContent = ' ' + message + ' ' + choices.firstElementChild.textContent;
+      count.append(summary);
+    }
+
     const filter = () => {
       const input = normalize(query.value).trim();
       const words = terms(input);
       // A PDF title may lose spaces when its line breaks are pasted into a search box.
       const title = titleKey(input);
+      const alternatives = [];
       let visible = 0;
       groups.forEach((group) => {
         let countInYear = 0;
+        const inYear = !year.value || year.value === group.year;
         group.entries.forEach(paper => {
           const {element} = paper;
           const hints = new Set();
-          const show = (!year.value || year.value === group.year) &&
-            (title === paper.title || words.every(term => matches(paper, term, hints)));
+          const matched = title === paper.title || words.every(term => matches(paper, term, hints));
+          if (matched) countInYear++;
+          const show = matched && inYear;
           element.hidden = !show;
           element.querySelector('.search-match')?.remove();
           if (!show) return;
-          countInYear++;
           if (hints.size) {
             const note = document.createElement('small');
             note.className = 'search-match';
@@ -144,12 +190,15 @@
             element.append(note);
           }
         });
-        group.block.hidden = countInYear === 0;
-        if (group.link) group.link.hidden = countInYear === 0;
-        visible += countInYear;
+        group.block.hidden = !inYear || countInYear === 0;
+        if (group.link) group.link.hidden = group.block.hidden;
+        if (inYear) visible += countInYear;
+        else if (countInYear) alternatives.push({year: group.year, size: countInYear});
       });
       count.textContent = visible === total ? `${total} entries` : `${visible} of ${total} entries`;
       empty.hidden = visible > 0;
+      if (!visible) showAlternatives(alternatives);
+      else empty.replaceChildren();
       clear.hidden = !query.value;
     };
     query.addEventListener('input', filter);

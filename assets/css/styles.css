@@ -1181,8 +1181,32 @@ body.figure-open {
 }
 
 .publication-empty {
-  padding: 2rem 0;
+  margin: 0;
   color: var(--muted);
+}
+
+.publication-alternatives {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin-top: 0.25rem;
+}
+
+.publication-alternatives button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-dark);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+
+.publication-alternatives button:hover {
+  color: var(--accent);
 }
 
 .back-to-top {
