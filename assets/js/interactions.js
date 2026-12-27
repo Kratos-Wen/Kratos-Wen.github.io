@@ -208,8 +208,24 @@
       filter();
       query.focus();
     });
+    // A same-page publication link can point into a filtered-out year or search result.
+    function revealLinkedPaper() {
+      const paper = document.querySelector('.citation-list > li:target');
+      if (!paper?.hidden) return;
+      if (year.value && paper.closest('.year-block').id !== 'year-' + year.value) {
+        year.value = '';
+        filter();
+      }
+      if (paper.hidden) {
+        query.value = '';
+        filter();
+      }
+      paper.scrollIntoView({behavior: 'instant'});
+    }
     tools.hidden = false;
     filter();
+    revealLinkedPaper();
+    window.addEventListener('hashchange', revealLinkedPaper);
   }
 
   const thumbnails = document.querySelectorAll('.paper-thumb');

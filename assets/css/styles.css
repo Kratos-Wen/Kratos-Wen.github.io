@@ -866,6 +866,26 @@ h3 {
   scroll-margin-top: 100px;
 }
 
+.citation-list li:target {
+  position: relative;
+  isolation: isolate;
+}
+
+.citation-list li:target::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -0.35rem -0.5rem -0.35rem 0;
+  border-inline-end: 3px solid var(--accent);
+  background: var(--surface-muted);
+  pointer-events: none;
+}
+
+.citation-list li:target::marker {
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
 .citation-list .cite-button {
   display: inline-flex;
   align-items: center;
@@ -920,7 +940,7 @@ body.modal-open {
   border-bottom: 1px solid var(--line);
   padding-right: 10px;
 }
-.cite-dialog h2 { margin: 0; font-size: 1.25rem; }
+.cite-dialog h2 { overflow-wrap: anywhere; margin: 0; font-size: 1.25rem; }
 .cite-body {
   overflow: auto;
   overscroll-behavior: contain;
@@ -950,7 +970,7 @@ body.modal-open {
   font-size: .875rem;
   line-height: 1.4;
 }
-.cite-copy, .cite-close, .cite-save {
+.cite-copy, .cite-close, .cite-save, .cite-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -966,13 +986,22 @@ body.modal-open {
   background: transparent;
   cursor: pointer;
 }
-.cite-close { width:44px; }
+.cite-link { margin-left: auto; color: var(--accent-dark); }
+.cite-url {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 8px;
+  font: inherit;
+  color: inherit;
+}
+.cite-close { width:44px; flex-shrink: 0; }
 .cite-copy { padding: 0 16px; color: white; background: var(--accent-dark); }
-.cite-close:hover, .cite-save:hover { background: var(--accent-soft); text-decoration:none; }
-.cite-copy[aria-disabled] { cursor: progress; }
+.cite-close:hover, .cite-link:hover, .cite-save:hover { background: var(--accent-soft); text-decoration:none; }
+.cite-link[aria-disabled], .cite-copy[aria-disabled] { cursor: progress; }
 .cite-copy:hover { background: #004f4a; }
 @media (max-width: 560px), (max-height: 450px) {
-  .cite-dialog-header { padding: 6px 6px 6px 14px; }
+  .cite-dialog-header { padding: 6px 6px 6px 14px; gap: 4px; }
+  .cite-link { padding-inline: 6px; }
   .cite-body { padding: 12px 14px; }
   .cite-bibtex { padding: 10px; font-size: .8125rem; }
   .cite-actions { padding: 10px 14px; gap: 6px; }

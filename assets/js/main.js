@@ -738,11 +738,16 @@ if (citeButtons.length) {
   dialog.innerHTML = `
     <div class="cite-dialog-header">
       <h2 id="cite-modal-title">Citation</h2>
+      <button class="cite-link" type="button" title="Copy link to this publication">
+        <img src="assets/icons/link.svg" alt="" width="17" height="17">
+        Copy link
+      </button>
       <button class="cite-close" type="button" aria-label="Close citation" title="Close citation" autofocus>
         <img src="assets/icons/x.svg" alt="" width="20" height="20">
       </button>
     </div>
     <div class="cite-body" role="region" aria-label="Reference and BibTeX" tabindex="0">
+      <input class="cite-url" type="url" aria-label="Publication link" readonly hidden>
       <p class="cite-text"></p>
       <pre class="cite-bibtex"></pre>
     </div>
@@ -761,6 +766,8 @@ if (citeButtons.length) {
   const bib = dialog.querySelector(".cite-bibtex");
   const save = dialog.querySelector(".cite-save");
   const copy = dialog.querySelector(".cite-copy");
+  const link = dialog.querySelector(".cite-link");
+  const url = dialog.querySelector(".cite-url");
   const status = dialog.querySelector(".cite-status");
   let trigger, resetTimer;
   let request = 0;
@@ -776,6 +783,9 @@ if (citeButtons.length) {
       clearTimeout(resetTimer);
       status.textContent = "";
       copy.removeAttribute("aria-disabled");
+      link.removeAttribute("aria-disabled");
+      url.hidden = true;
+      url.value = "https://diwen.ai/publications.html#" + key;
       text.textContent = entry.citation;
       bib.textContent = entry.bibtex;
       save.href = "data:application/x-bibtex;charset=utf-8," + encodeURIComponent(entry.bibtex);
@@ -808,34 +818,46 @@ if (citeButtons.length) {
     return selection?.toString() === bib.textContent;
   }
 
-  copy.addEventListener("click", async () => {
+  async function copyReference(event) {
     if (copy.hasAttribute("aria-disabled")) return;
+    const isLink = event.currentTarget === link;
     const id = ++request;
     clearTimeout(resetTimer);
     copy.setAttribute("aria-disabled", "true");
+    link.setAttribute("aria-disabled", "true");
     status.textContent = "Copying...";
     let copied = false;
     try {
       if (navigator.clipboard?.writeText && window.isSecureContext) {
-        await navigator.clipboard.writeText(bib.textContent);
+        await navigator.clipboard.writeText(isLink ? url.value : bib.textContent);
         copied = true;
-      } else if (selectBibTeX()) {
+      } else if (!isLink && selectBibTeX()) {
         copied = document.execCommand?.("copy") === true;
       }
     } catch {
-      // The download remains available when the browser blocks clipboard access.
+      // Offer manual selection below when clipboard access is blocked.
     }
 
     // Do not announce a late response in another paper's dialog.
     if (!dialog.open || request !== id) return;
     copy.removeAttribute("aria-disabled");
+    link.removeAttribute("aria-disabled");
+    url.hidden = true;
     if (copied) {
-      status.textContent = "Copied";
+      status.textContent = isLink ? "Link copied" : "Copied";
       resetTimer = setTimeout(() => { status.textContent = ""; }, 1800);
+    } else if (isLink) {
+      url.hidden = false;
+      body.scrollTop = 0;
+      url.focus({preventScroll: true});
+      url.select();
+      status.textContent = "Copy failed. Link selected.";
     } else {
       status.textContent = selectBibTeX() ? "Copy failed. BibTeX selected." : "Copy failed. Download the .bib file.";
     }
-  });
+  }
+  copy.addEventListener("click", copyReference);
+  link.addEventListener("click", copyReference);
 }
 
 const inquiryTemplate = document.querySelector("#inquiry-template");
