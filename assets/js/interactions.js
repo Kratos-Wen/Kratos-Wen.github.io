@@ -164,7 +164,15 @@
       count.append(summary);
     }
 
-    const filter = () => {
+    // Keep filters with this history entry, without putting search terms in shared links.
+    function restoreFilters() {
+      const saved = history.state?.publicationFilters;
+      if (!saved) return;
+      query.value = saved.query;
+      year.value = saved.year;
+    }
+
+    const filter = (navigating = false) => {
       const input = normalize(query.value).trim();
       const words = terms(input);
       // A PDF title may lose spaces when its line breaks are pasted into a search box.
@@ -200,9 +208,20 @@
       if (!visible) showAlternatives(alternatives);
       else empty.replaceChildren();
       clear.hidden = !query.value;
+      // A stale fragment would undo the user's search when navigating back.
+      const target = document.querySelector('.citation-list > li:target, .year-block:target');
+      const dropTarget = !navigating && target?.hidden;
+      const saved = history.state?.publicationFilters;
+      if (!dropTarget && saved?.query === query.value && saved.year === year.value) return;
+      const publicationFilters = {query: query.value, year: year.value};
+      try {
+        history.replaceState({...history.state, publicationFilters}, '', dropTarget ? location.href.split('#')[0] : null);
+      } catch {
+        // Filtering still works if the browser limits history writes.
+      }
     };
-    query.addEventListener('input', filter);
-    year.addEventListener('change', filter);
+    query.addEventListener('input', () => filter());
+    year.addEventListener('change', () => filter());
     clear.addEventListener('click', () => {
       query.value = '';
       filter();
@@ -214,17 +233,23 @@
       if (!paper?.hidden) return;
       if (year.value && paper.closest('.year-block').id !== 'year-' + year.value) {
         year.value = '';
-        filter();
+        filter(true);
       }
       if (paper.hidden) {
         query.value = '';
-        filter();
+        filter(true);
       }
       paper.scrollIntoView({behavior: 'instant'});
     }
+    // Native form restoration can otherwise change the year after results are rendered.
+    year.autocomplete = 'off';
     tools.hidden = false;
-    filter();
-    revealLinkedPaper();
+    restoreFilters();
+    filter(true);
+    window.addEventListener('popstate', () => {
+      restoreFilters();
+      filter(true);
+    });
     window.addEventListener('hashchange', revealLinkedPaper);
   }
 
