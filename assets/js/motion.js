@@ -100,25 +100,53 @@
       cursor.style.top=Math.max(min,Math.min(max,localY<min+34?localY+16:localY-34))+'px';
     }
   }
-  for (const target of [scene,rail]) {
-    target.addEventListener('pointerdown',e=>{
-      if (!e.isPrimary || e.button!==0) return;
-      pointer=e.pointerId;
-      sample(e);
-      if (target===rail) {
-        e.preventDefault();
-        slider.focus({preventScroll:true});
+  function scrub(event) {
+    if (event.currentTarget === rail && document.activeElement !== slider) {
+      slider.focus({preventScroll: true});
+    }
+    sample(event);
+  }
+
+  for (const surface of [scene, rail]) {
+    surface.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      const waiting = event.pointerType === 'touch';
+      pointer = {id: event.pointerId, x: event.clientX, y: event.clientY, waiting};
+      surface.setPointerCapture(event.pointerId);
+      if (!waiting) {
+        if (surface === rail) event.preventDefault();
+        scrub(event);
       }
-      target.setPointerCapture(pointer);
     });
-    target.addEventListener('pointermove',e=>{
-      if (e.pointerId===pointer || (e.pointerType==='mouse'&&!raf&&!motion.matches)) sample(e);
+    surface.addEventListener('pointermove', event => {
+      if (pointer?.id !== event.pointerId) {
+        if (!pointer && event.pointerType === 'mouse' && !raf && !motion.matches) sample(event);
+        return;
+      }
+      // A vertical swipe must not pause playback or change the selected frame.
+      if (pointer.waiting) {
+        const dx = Math.abs(event.clientX - pointer.x);
+        const dy = Math.abs(event.clientY - pointer.y);
+        if (Math.max(dx, dy) < 8) return;
+        if (dy >= dx) {
+          pointer = undefined;
+          return;
+        }
+        pointer.waiting = false;
+      }
+      scrub(event);
     });
-    for (const event of ['pointerup','pointercancel','lostpointercapture']) {
-      target.addEventListener(event,()=>{pointer=undefined;});
+    surface.addEventListener('pointerup', event => {
+      if (pointer?.id !== event.pointerId) return;
+      if (pointer.waiting) scrub(event);
+      pointer = undefined;
+    });
+    for (const type of ['pointercancel', 'lostpointercapture']) {
+      surface.addEventListener(type, event => {
+        if (pointer?.id === event.pointerId) pointer = undefined;
+      });
     }
   }
-  rail.addEventListener('click',()=>slider.focus({preventScroll:true}));
   slider.oninput = () => stopAndShow(+slider.value);
   trails.onchange = () => show(target);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
