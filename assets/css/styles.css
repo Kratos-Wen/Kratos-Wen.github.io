@@ -1165,6 +1165,13 @@ body.figure-open {
   font: inherit;
 }
 
+.citation-list .search-match {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--accent-dark);
+  font-size: 0.875rem;
+}
+
 .publication-count {
   color: var(--muted);
   font-size: 0.875rem;
