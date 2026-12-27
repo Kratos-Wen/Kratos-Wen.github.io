@@ -1,3 +1,13 @@
+// Use the same tenth of a second for display, email and playback links.
+function demoPosition(id, seconds) {
+  const ticks = Math.floor(seconds * 10);
+  const minutes = Math.floor(ticks / 600);
+  const whole = String(Math.floor(ticks / 10) % 60).padStart(2, '0');
+  const label = minutes + ':' + whole + (ticks % 10 ? '.' + ticks % 10 : '');
+  const url = 'https://diwen.ai/demos.html#' + id;
+  return {label, url, timed: ticks ? url + '&t=' + ticks / 10 : url};
+}
+
 (() => {
   const video = document.querySelector('#demo-video');
   const index = document.querySelector('.demo-index');
@@ -5,6 +15,10 @@
   const chapters = document.querySelector('.chapter-list');
   const status = document.querySelector('#demo-status');
   const share = document.querySelector('.demo-share');
+  const moment = document.querySelector('#copy-moment');
+  const clock = moment.querySelector('span');
+  const manual = document.querySelector('#manual-link');
+  let feedbackTimer;
   let current, activeChapter = -2, pendingTime = null, token = 0;
   function chapterTime(seconds) {
     const minutes = Math.floor(seconds / 60);
@@ -30,6 +44,8 @@
   select.addEventListener('change', () => { location.hash = select.value; });
   function updateChapter() {
     if (!current) return;
+    const {label} = demoPosition(current.id, video.currentTime);
+    if (clock.textContent !== label) clock.textContent = label;
     const found = current.chapters.findLastIndex((chapter) => video.currentTime >= chapter.time);
     if (found === activeChapter) return;
     activeChapter = found;
@@ -45,14 +61,21 @@
     video.play().catch(() => { status.textContent = 'Playback is paused.'; });
   }
   function render() {
-    const id = location.hash.slice(1);
-    const work = researchDemos.find((entry) => entry.id === id) || researchDemos[0];
-    if (current?.id === work.id) return;
-    token++; pendingTime = null; activeChapter = -2; video.pause(); current = work;
+    const [id, param, extra] = location.hash.slice(1).split('&');
+    const match = researchDemos.find((entry) => entry.id === id);
+    if (!match && current) return;
+    const work = match || researchDemos[0];
+    const time = match && extra === undefined && /^t=\d+(?:\.\d{1,3})?$/.test(param) ? Number(param.slice(2)) : 0;
+    token++;
+    clearFeedback();
+    if (manual.open) manual.close();
+    moment.hidden = true;
+    pendingTime = time || null;
+    activeChapter = -2; video.pause(); current = work;
     const fields = {name: work.name, area: work.area, thesis: work.title, question: work.question, method: work.method, reading: work.reading, caveat: work.caveat, provenance: work.provenance};
     Object.entries(fields).forEach(([key, value]) => { document.querySelector(`#demo-${key}`).textContent = value; });
     document.title = `${work.name} Demo · Di Wen`;
-    video.poster = work.poster; video.src = work.video; video.preload = 'metadata';
+    video.poster = work.poster; video.src = work.video; video.preload = time ? 'auto' : 'metadata';
     video.setAttribute('aria-label', `${work.name} research demonstration`);
     video.muted = true; video.loop = Boolean(work.comparison); video.load();
     document.querySelector('.demo-video-frame').style.aspectRatio = work.aspect || '16 / 9';
@@ -74,23 +97,56 @@
     [...index.children].forEach((link) => { if (link.hash === `#${work.id}`) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current'); });
     select.value = work.id; updateChapter();
     status.textContent = `${work.name} demonstration selected.`;
+    if (time) {
+      // Keep the work name in view when there is room above the player.
+      const header = document.querySelector('.site-header');
+      const inset = getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
+      const title = document.querySelector('.demo-detail').getBoundingClientRect().top;
+      const frame = video.getBoundingClientRect();
+      if (frame.bottom - title + inset + 12 <= innerHeight) {
+        window.scrollBy({top: title - inset - 8, behavior: 'instant'});
+      } else {
+        video.scrollIntoView({block: 'center', behavior: 'instant'});
+      }
+    }
   }
   video.addEventListener('loadedmetadata', () => {
-    if (pendingTime !== null) { video.currentTime = Math.min(pendingTime, video.duration); pendingTime = null; }
+    if (pendingTime !== null && pendingTime <= video.duration) video.currentTime = pendingTime;
+    pendingTime = null;
+    moment.hidden = false;
+    updateChapter();
   });
   video.addEventListener('timeupdate', updateChapter);
   video.addEventListener('seeked', updateChapter);
-  video.addEventListener('error', () => { document.querySelector('.demo-error').hidden = false; });
+  video.addEventListener('error', () => { moment.hidden = true; document.querySelector('.demo-error').hidden = false; });
   document.addEventListener('visibilitychange', () => { if (document.hidden) video.pause(); });
   new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) video.pause(); }, {threshold: 0.1}).observe(video);
   window.addEventListener('hashchange', render);
-  share.addEventListener('click', async () => {
-    const selected = token;
-    const url = `https://diwen.ai/demos.html#${current.id}`;
+  function clearFeedback() {
+    clearTimeout(feedbackTimer);
+    status.className = 'visually-hidden';
+    status.textContent = '';
+  }
+  async function copyLink(timed) {
+    const selected = ++token;
+    const position = demoPosition(current.id, timed ? video.currentTime : 0);
+    const url = timed ? position.timed : position.url;
+    clearFeedback();
     try {
       await navigator.clipboard.writeText(url);
-      if (token === selected) status.textContent = 'Link copied.';
-    } catch { status.textContent = url; }
-  });
+      if (token !== selected) return;
+      status.className = 'copied';
+      status.textContent = timed ? 'Link copied at ' + position.label : 'Demo link copied.';
+      feedbackTimer = setTimeout(clearFeedback, 2200);
+    } catch {
+      if (token !== selected) return;
+      const field = manual.querySelector('textarea');
+      field.value = url;
+      manual.showModal();
+      field.select();
+    }
+  }
+  share.addEventListener('click', () => copyLink(false));
+  moment.addEventListener('click', () => copyLink(true));
   render();
 })();

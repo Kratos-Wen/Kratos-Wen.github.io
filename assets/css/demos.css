@@ -23,6 +23,38 @@
 .demo-media-meta .ui-icon { width: 14px; height: 14px; }
 .demo-moments { margin: 26px 0 30px; }
 .demo-detail h3 { font-size: 13px; margin: 0 0 10px; }
+.moments-heading { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 10px; }
+.moments-heading h3 { margin: 0; }
+#copy-moment:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  gap: 4px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-dark);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+#copy-moment:hover { text-decoration: underline; }
+#copy-moment span { min-width: 6ch; text-align: left; font-variant-numeric: tabular-nums; }
+#manual-link textarea { width: 100%; margin-top: 12px; font: inherit; resize: none; padding: 8px; }
+#demo-status.copied {
+  position: fixed;
+  inset: auto 0 24px;
+  width: fit-content;
+  max-width: 95%;
+  margin: auto;
+  padding: 8px 14px;
+  background: var(--accent-dark);
+  color: white;
+  border-radius: var(--radius);
+  z-index: 20;
+  pointer-events: none;
+}
 .chapter-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; border-top: 1px solid var(--line); }
 .chapter-list button { display: flex; align-items: baseline; text-align: left; gap: 9px; padding: 10px 0; min-height: 44px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; }
 .chapter-list button[aria-current="true"] { color: var(--accent-dark); font-weight: 600; border-bottom-color: var(--accent); }
@@ -35,6 +67,9 @@
 .demo-error { color: var(--warm); font-size: 14px; }
 .demo-paper-links { display: flex; gap: 12px; flex-wrap: wrap; }
 #demo-work { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 4px; background: white; color: var(--text); font: inherit; }
+@media (max-height: 420px) {
+  .demo-page .site-header { position: static; }
+}
 @media (max-width: 860px) {
   .demo-workspace { grid-template-columns: 1fr; gap: 22px; }
   .demo-directory { position: static; padding-top: 12px; }

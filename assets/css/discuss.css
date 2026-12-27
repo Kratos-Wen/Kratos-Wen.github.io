@@ -26,8 +26,8 @@
 @media (max-width: 720px), (min-width: 861px) and (max-width: 1040px) {
   .demo-moments { margin-top: 12px; }
 }
-body:has(#discussion[open]) { overflow: hidden; }
-#discussion {
+body:has(:is(#discussion, #manual-link)[open]) { overflow: hidden; }
+:is(#discussion, #manual-link) {
   color: var(--text);
   border: 1px solid var(--line);
   padding: 16px 24px 12px;
@@ -39,15 +39,15 @@ body:has(#discussion[open]) { overflow: hidden; }
   overscroll-behavior: contain;
   font-size: max(15px, 0.94rem);
 }
-#discussion::backdrop { background: rgb(12 28 31 / 46%); }
+:is(#discussion, #manual-link)::backdrop { background: rgb(12 28 31 / 46%); }
 .discussion-heading, .discussion-actions {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 .discussion-heading { justify-content: space-between; }
-#discussion h2 { font-size: 1.28em; line-height: 1.25; margin: 0; }
-#discussion .icon-button { width: 44px; height: 44px; flex-basis: 44px; border: 0; }
+:is(#discussion, #manual-link) h2 { font-size: 1.28em; line-height: 1.25; margin: 0; }
+:is(#discussion, #manual-link) .icon-button { width: 44px; height: 44px; flex-basis: 44px; border: 0; }
 #discussion dl {
   margin: 12px 0 6px;
   display: grid;
@@ -79,7 +79,7 @@ body:has(#discussion[open]) { overflow: hidden; }
 #compose:hover { background: var(--accent); }
 #feedback { margin: 6px 0 0; font-size: 0.92em; min-height: 1.65em; color: var(--muted); }
 @media (max-width: 24em) {
-  #discussion { padding-inline: 14px; }
+  :is(#discussion, #manual-link) { padding-inline: 14px; }
   .discussion-actions > * { width: 100%; }
 }
 @media (max-width: 22em) {
