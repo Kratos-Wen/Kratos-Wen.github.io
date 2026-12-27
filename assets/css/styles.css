@@ -1327,6 +1327,7 @@ body.figure-open {
 }
 
 .publication-tools select {
+  max-width: 100%;
   min-height: 46px;
   border: 1px solid #a8bfba;
   border-radius: 4px;
@@ -1334,6 +1335,20 @@ body.figure-open {
   background: white;
   color: var(--text);
   font: inherit;
+}
+
+.publication-tools select:has(option:checked:not([value=""])) {
+  border-color: var(--accent);
+  color: var(--accent-dark);
+  background: var(--surface-muted);
+}
+
+@media (max-width: 740px), (max-width: 46.25em) {
+  .publication-search { flex-basis: 100%; }
+  .publication-tools select {
+    flex-grow: 1;
+    padding-inline: 8px;
+  }
 }
 
 .citation-list .search-match {
@@ -1517,10 +1532,6 @@ body.figure-open {
 
   .hero .bio {
     font-size: 0.95rem;
-  }
-
-  .publication-search {
-    flex-basis: 100%;
   }
 
   h2 {
