@@ -247,12 +247,19 @@
       </div>
       <h2 id="figure-title"></h2>
       <div class="figure-stage" role="region" aria-label="Figure" tabindex="0">
+        <div class="figure-pending" hidden>
+          <img alt="">
+          <span role="status"></span>
+        </div>
         <img class="figure-image" alt="" draggable="false">
       </div>`;
     document.body.append(dialog);
     const close = dialog.querySelector('.figure-close');
     const stage = dialog.querySelector('.figure-stage');
-    const image = stage.querySelector('img');
+    const image = stage.querySelector('.figure-image');
+    const pending = stage.querySelector('.figure-pending');
+    const preview = pending.querySelector('img');
+    const status = pending.querySelector('span');
     const zoomIn = dialog.querySelector('.zoom-in');
     const zoomOut = dialog.querySelector('.zoom-out');
     const fit = dialog.querySelector('.zoom-fit');
@@ -263,7 +270,7 @@
       return Math.min(1, stage.offsetWidth / image.naturalWidth, stage.offsetHeight / image.naturalHeight);
     }
     function zoom(next, x = 0.5, y = 0.5) {
-      if (!dialog.open || !image.complete || !image.naturalWidth) return;
+      if (!dialog.open || image.hidden || !image.complete || !image.naturalWidth) return;
       const base = minimum();
       scale = Math.max(base, Math.min(2, next));
       image.style.width = Math.floor(image.naturalWidth * scale) + 'px';
@@ -284,7 +291,15 @@
         (stage.scrollTop + stage.clientHeight / 2) / stage.scrollHeight);
     }
     const reset = () => zoom(0);
-    image.addEventListener('load', reset);
+    image.addEventListener('load', () => {
+      pending.hidden = true;
+      image.hidden = false;
+      fit.disabled = zoomIn.disabled = zoomOut.disabled = false;
+      reset();
+    });
+    image.addEventListener('error', () => {
+      status.textContent = 'Full-size image unavailable.';
+    });
     fit.addEventListener('click', reset);
     zoomIn.addEventListener('click', () => step(1));
     zoomOut.addEventListener('click', () => step(-1));
@@ -338,6 +353,12 @@
     thumbnails.forEach((thumbnail) => {
       const source = thumbnail.querySelector('img');
       if (!source) return;
+      // If the responsive preview fails, let the browser retry the original JPEG.
+      const variant = thumbnail.querySelector('source');
+      if (variant) {
+        source.addEventListener('error', () => variant.remove(), {once: true});
+        if (source.complete && !source.naturalWidth) variant.remove();
+      }
       const media = document.createElement('div');
       media.className = 'paper-media';
       thumbnail.before(media);
@@ -351,7 +372,15 @@
       media.append(expand);
       expand.addEventListener('click', () => {
         expand.focus({preventScroll: true});
-        image.src = source.currentSrc || source.src;
+        // currentSrc is the thumbnail; only the full-resolution image supports zoom.
+        image.hidden = true;
+        fit.disabled = zoomIn.disabled = zoomOut.disabled = true;
+        fit.querySelector('span').textContent = '';
+        pending.hidden = false;
+        preview.hidden = !source.naturalWidth || source.currentSrc === source.src;
+        if (!preview.hidden) preview.src = source.currentSrc;
+        status.textContent = 'Loading full-size image…';
+        image.src = source.src;
         image.alt = source.alt;
         const title = dialog.querySelector('#figure-title');
         title.textContent = thumbnail.closest('.publication').querySelector('h3').textContent;
@@ -359,7 +388,6 @@
         dialog.querySelector('.figure-original').href = image.src;
         document.body.classList.add('figure-open');
         dialog.showModal();
-        reset();
       });
     });
   }
