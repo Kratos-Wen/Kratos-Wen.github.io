@@ -642,12 +642,16 @@ const citations = {
   },
   microg2026: {
     citation:
-      "D. Wen, L. Qi, K. Peng, K. Yang, F. Teng, A. Luo, J. Fu, Y. Chen, R. Liu, Y. Shi, et al. Go Beyond Earth: Understanding Human Actions and Scenes in Microgravity Environments. International Conference on Learning Representations, 2026.",
+      "D. Wen, L. Qi, K. Peng, K. Yang, F. Teng, A. Luo, J. Fu, Y. Chen, R. Liu, Y. Shi, et al. Go Beyond Earth: Understanding Human Actions and Scenes in Microgravity Environments. International Conference on Learning Representations, pp. 13433-13468, 2026.",
     bibtex: `@inproceedings{wen2026gobeyondearth,
   title={Go Beyond Earth: Understanding Human Actions and Scenes in Microgravity Environments},
-  author={Wen, D. and Qi, L. and Peng, K. and Yang, K. and Teng, F. and Luo, A. and Fu, J. and Chen, Y. and Liu, R. and Shi, Y. and others},
+  author={Wen, Di and Qi, Lei and Peng, Kunyu and Yang, Kailun and Teng, Fei and Luo, Ao and Fu, Jia and Chen, Yufan and Liu, Ruiping and Shi, Yitian and Sarfraz, M. and Stiefelhagen, Rainer},
   booktitle={International Conference on Learning Representations},
+  editor={C. Vondrick and B. Hariharan and C. Raffel and L. Pinto and D. Yang and A. Faust},
+  volume={2026},
+  pages={13433--13468},
   year={2026},
+  url={https://proceedings.iclr.cc/paper_files/paper/2026/file/16d01d8b6e017d7c4319857d604a95a8-Paper-Conference.pdf},
   eprint={2506.02845},
   archivePrefix={arXiv}
 }`,
