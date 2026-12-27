@@ -59,7 +59,11 @@
 .chapter-list button { display: flex; align-items: baseline; text-align: left; gap: 9px; padding: 10px 0; min-height: 44px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; }
 .chapter-list button[aria-current="true"] { color: var(--accent-dark); font-weight: 600; border-bottom-color: var(--accent); }
 .chapter-list time { color: var(--accent-dark); font-variant-numeric: tabular-nums; flex-shrink: 0; }
-.chapter-detail { min-height: 44px; color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+/* Reserve the tallest note so the controls stay still during playback. */
+.chapter-notes { display: grid; margin: 0; }
+.chapter-detail { grid-area: 1 / 1; margin: 12px 0 0; font-size: 14px; line-height: 1.5; }
+.chapter-notes .chapter-detail[hidden] { display: block !important; visibility: hidden; }
+.chapter-detail strong { color: var(--accent-dark); }
 .demo-explanation { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 30px; margin-top: 24px; }
 .demo-explanation section:last-child { grid-column: 1 / -1; }
 .demo-explanation p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.7; }

@@ -13,6 +13,9 @@ function demoPosition(id, seconds) {
   const index = document.querySelector('.demo-index');
   const select = document.querySelector('#demo-work');
   const chapters = document.querySelector('.chapter-list');
+  const notes = document.querySelector('.chapter-detail');
+  notes.className = 'chapter-notes';
+  video.parentElement.after(notes);
   const status = document.querySelector('#demo-status');
   const share = document.querySelector('.demo-share');
   const moment = document.querySelector('#copy-moment');
@@ -42,6 +45,22 @@ function demoPosition(id, seconds) {
   select.hidden = false;
   document.querySelector('.demo-actions').hidden = false;
   select.addEventListener('change', () => { location.hash = select.value; });
+  function chapterNote(text, label) {
+    const note = document.createElement('span');
+    note.className = 'chapter-detail';
+    note.id = 'chapter-note-' + notes.childElementCount;
+    if (label) {
+      const title = document.createElement('strong');
+      title.textContent = label + '. ';
+      note.append(title);
+    }
+    const description = document.createElement('span');
+    description.id = note.id + '-text';
+    description.textContent = text;
+    note.append(description);
+    notes.append(note);
+    return description.id;
+  }
   function updateChapter() {
     if (!current) return;
     const {label} = demoPosition(current.id, video.currentTime);
@@ -52,10 +71,30 @@ function demoPosition(id, seconds) {
     [...chapters.children].forEach((button, i) => {
       if (i === found) button.setAttribute('aria-current', 'true'); else button.removeAttribute('aria-current');
     });
-    document.querySelector('.chapter-detail').textContent = found >= 0 ? current.chapters[found].detail : current.reading;
+    const note = notes.children[found + (current.chapters[0]?.time === 0 ? 0 : 1)];
+    for (const item of notes.children) item.hidden = item !== note;
+    video.setAttribute('aria-describedby', note.id);
+  }
+  function frameChapter(fromLink = false) {
+    const header = document.querySelector('.site-header');
+    const inset = getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
+    const frame = video.getBoundingClientRect();
+    const top = current.comparison ? document.querySelector('.demo-comparison').getBoundingClientRect().top : frame.top;
+    const bottom = notes.getBoundingClientRect().bottom;
+    if (!fromLink && top >= inset && bottom <= innerHeight) return;
+
+    // Include the title and chapter controls when they fit, without shrinking the video.
+    const room = innerHeight - inset;
+    const title = document.querySelector('.demo-detail').getBoundingClientRect().top;
+    const end = fromLink ? bottom : chapters.getBoundingClientRect().bottom;
+    let offset;
+    if (end - title + 16 <= room) offset = title - inset - 8;
+    else if (bottom - top + 16 <= room) offset = top - inset - 8;
+    else offset = frame.top - inset - (room - frame.height) / 2;
+    window.scrollBy({top: offset, behavior: 'instant'});
   }
   function seek(time) {
-    video.scrollIntoView({block: 'center', behavior: 'instant'});
+    frameChapter();
     if (video.readyState >= 1) { video.currentTime = Math.min(time, video.duration); pendingTime = null; }
     else pendingTime = time;
     video.play().catch(() => { status.textContent = 'Playback is paused.'; });
@@ -111,29 +150,21 @@ function demoPosition(id, seconds) {
     const comparison = document.querySelector('.demo-comparison'); comparison.replaceChildren(); comparison.hidden = !work.comparison;
     work.comparison?.forEach((label) => { const span = document.createElement('span'); span.textContent = label; comparison.append(span); });
     chapters.replaceChildren();
+    notes.replaceChildren();
+    if (work.chapters[0]?.time !== 0) chapterNote(work.reading);
     work.chapters.forEach((chapter) => {
       const button = document.createElement('button'); button.type = 'button';
       const time = chapterTime(chapter.time);
       const label = document.createElement('span'); label.textContent = chapter.label;
       button.append(time, label); button.setAttribute('aria-label', `${chapter.label}, ${time.getAttribute('aria-label')}`);
+      button.setAttribute('aria-describedby', chapterNote(chapter.detail, chapter.label));
       button.addEventListener('click', () => seek(chapter.time)); chapters.append(button);
     });
     document.querySelector('.demo-moments').hidden = work.chapters.length === 0;
     [...index.children].forEach((link) => { if (link.hash === `#${work.id}`) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current'); });
     select.value = work.id; updateChapter();
     status.textContent = `${work.name} demonstration selected.`;
-    if (time && !previous) {
-      // Keep the work name in view when there is room above the player.
-      const header = document.querySelector('.site-header');
-      const inset = getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
-      const title = document.querySelector('.demo-detail').getBoundingClientRect().top;
-      const frame = video.getBoundingClientRect();
-      if (frame.bottom - title + inset + 12 <= innerHeight) {
-        window.scrollBy({top: title - inset - 8, behavior: 'instant'});
-      } else {
-        video.scrollIntoView({block: 'center', behavior: 'instant'});
-      }
-    }
+    if (time && !previous) frameChapter(true);
   }
   video.addEventListener('loadedmetadata', () => {
     if (pendingTime !== null && pendingTime <= video.duration) video.currentTime = pendingTime;
