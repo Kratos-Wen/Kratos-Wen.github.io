@@ -967,22 +967,52 @@ h3 {
   font-weight: 700;
 }
 
-.citation-list .cite-button {
+.citation-actions {
   display: inline-flex;
+  vertical-align: middle;
+  max-width: 100%;
+  flex-wrap: wrap;
   align-items: center;
-  min-height: 28px;
-  margin-left: 0.35rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--accent-dark);
-  padding: 0.1rem 0.48rem;
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 750;
+  gap: 0 8px;
+  margin-inline-start: 2px;
 }
 
-.citation-list .cite-button:hover {
+.citation-actions a,
+.citation-actions .cite-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 28px;
+  min-width: 44px;
+  padding-inline: 6px;
+  color: var(--accent-dark);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.25;
+  border-radius: 4px;
+}
+
+.citation-actions a:hover {
+  background: var(--surface-muted);
+}
+
+.citation-actions .cite-button {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+@media (pointer: coarse), (max-width: 860px) {
+  .citation-actions {
+    display: flex;
+    margin-inline-start: -6px;
+    row-gap: 4px;
+  }
+  .citation-actions a,
+  .citation-actions .cite-button { min-height: 44px; }
+}
+
+.citation-actions .cite-button:hover {
   border-color: var(--accent);
   background: var(--accent-soft);
 }
