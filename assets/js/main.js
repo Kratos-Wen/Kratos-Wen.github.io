@@ -732,96 +732,109 @@ const citations = {
 const citeButtons = document.querySelectorAll("[data-cite-key]");
 
 if (citeButtons.length) {
-  let lastFocusedElement = null;
-
-  const modal = document.createElement("div");
-  modal.className = "cite-modal";
-  modal.hidden = true;
-  modal.innerHTML = `
-    <div class="cite-dialog" role="dialog" aria-modal="true" aria-labelledby="cite-modal-title">
-      <div class="cite-dialog-header">
-        <h2 id="cite-modal-title">Citation</h2>
-        <button class="cite-close" type="button">Close</button>
-      </div>
-      <p class="cite-text"></p>
-      <pre class="cite-bibtex" tabindex="0"></pre>
-      <div class="cite-actions">
-        <button class="cite-copy" type="button">Copy BibTeX</button>
-      </div>
+  const dialog = document.createElement("dialog");
+  dialog.className = "cite-dialog";
+  dialog.setAttribute("aria-labelledby", "cite-modal-title");
+  dialog.innerHTML = `
+    <div class="cite-dialog-header">
+      <h2 id="cite-modal-title">Citation</h2>
+      <button class="cite-close" type="button" aria-label="Close citation" title="Close citation" autofocus>
+        <img src="assets/icons/x.svg" alt="" width="20" height="20">
+      </button>
     </div>
-  `;
-  document.body.append(modal);
+    <div class="cite-body" role="region" aria-label="Reference and BibTeX" tabindex="0">
+      <p class="cite-text"></p>
+      <pre class="cite-bibtex"></pre>
+    </div>
+    <div class="cite-actions">
+      <span class="cite-status" role="status"></span>
+      <a class="cite-save" aria-label="Download BibTeX file" title="Download BibTeX file">
+        <img src="assets/icons/download.svg" alt="" width="18" height="18">
+        .bib
+      </a>
+      <button class="cite-copy" type="button">Copy BibTeX</button>
+    </div>`;
+  document.body.append(dialog);
 
-  const citationText = modal.querySelector(".cite-text");
-  const bibtexBlock = modal.querySelector(".cite-bibtex");
-  const closeButton = modal.querySelector(".cite-close");
-  const copyButton = modal.querySelector(".cite-copy");
+  const body = dialog.querySelector(".cite-body");
+  const text = dialog.querySelector(".cite-text");
+  const bib = dialog.querySelector(".cite-bibtex");
+  const save = dialog.querySelector(".cite-save");
+  const copy = dialog.querySelector(".cite-copy");
+  const status = dialog.querySelector(".cite-status");
+  let trigger, resetTimer;
+  let request = 0;
 
-  const closeCitation = () => {
-    modal.hidden = true;
-    document.body.classList.remove("modal-open");
-    copyButton.textContent = "Copy BibTeX";
-    if (lastFocusedElement) {
-      lastFocusedElement.focus();
-    }
-  };
-
-  const openCitation = (key) => {
-    const entry = citations[key];
-    if (!entry) {
-      return;
-    }
-
-    citationText.textContent = entry.citation;
-    bibtexBlock.textContent = entry.bibtex;
-    modal.hidden = false;
-    document.body.classList.add("modal-open");
-    closeButton.focus();
-  };
-
-  const copyText = async (text) => {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-      return;
-    }
-
-    const textarea = document.createElement("textarea");
-    textarea.value = text;
-    textarea.setAttribute("readonly", "");
-    textarea.style.position = "fixed";
-    textarea.style.opacity = "0";
-    document.body.append(textarea);
-    textarea.select();
-    document.execCommand("copy");
-    textarea.remove();
-  };
-
-  citeButtons.forEach((button) => {
+  citeButtons.forEach(button => {
+    button.setAttribute("aria-haspopup", "dialog");
     button.addEventListener("click", () => {
-      lastFocusedElement = button;
-      openCitation(button.dataset.citeKey);
+      const key = button.dataset.citeKey;
+      const entry = citations[key];
+      if (!entry) return;
+      trigger = button;
+      request++;
+      clearTimeout(resetTimer);
+      status.textContent = "";
+      copy.removeAttribute("aria-disabled");
+      text.textContent = entry.citation;
+      bib.textContent = entry.bibtex;
+      save.href = "data:application/x-bibtex;charset=utf-8," + encodeURIComponent(entry.bibtex);
+      save.download = key + ".bib";
+      dialog.showModal();
+      document.body.classList.add("modal-open");
+      body.scrollTop = 0;
     });
   });
 
-  closeButton.addEventListener("click", closeCitation);
-  modal.addEventListener("click", (event) => {
-    if (event.target === modal) {
-      closeCitation();
-    }
+  dialog.querySelector(".cite-close").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", event => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+  });
+  dialog.addEventListener("close", () => {
+    if (dialog.open) return;
+    document.body.classList.remove("modal-open");
+    clearTimeout(resetTimer);
+    trigger?.focus({preventScroll: true});
   });
 
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !modal.hidden) {
-      closeCitation();
-    }
-  });
+  function selectBibTeX() {
+    body.focus({preventScroll: true});
+    body.scrollTop += bib.getBoundingClientRect().top - body.getBoundingClientRect().top;
+    const selection = window.getSelection();
+    selection?.selectAllChildren(bib);
+    return selection?.toString() === bib.textContent;
+  }
 
-  copyButton.addEventListener("click", async () => {
-    await copyText(bibtexBlock.textContent);
-    copyButton.textContent = "Copied";
-    window.setTimeout(() => {
-      copyButton.textContent = "Copy BibTeX";
-    }, 1600);
+  copy.addEventListener("click", async () => {
+    if (copy.hasAttribute("aria-disabled")) return;
+    const id = ++request;
+    clearTimeout(resetTimer);
+    copy.setAttribute("aria-disabled", "true");
+    status.textContent = "Copying...";
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText && window.isSecureContext) {
+        await navigator.clipboard.writeText(bib.textContent);
+        copied = true;
+      } else if (selectBibTeX()) {
+        copied = document.execCommand?.("copy") === true;
+      }
+    } catch {
+      // The download remains available when the browser blocks clipboard access.
+    }
+
+    // Do not announce a late response in another paper's dialog.
+    if (!dialog.open || request !== id) return;
+    copy.removeAttribute("aria-disabled");
+    if (copied) {
+      status.textContent = "Copied";
+      resetTimer = setTimeout(() => { status.textContent = ""; }, 1800);
+    } else {
+      status.textContent = selectBibTeX() ? "Copy failed. BibTeX selected." : "Copy failed. Download the .bib file.";
+    }
   });
 }
 

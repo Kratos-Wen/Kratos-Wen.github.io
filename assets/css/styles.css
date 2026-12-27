@@ -890,90 +890,99 @@ body.modal-open {
   overflow: hidden;
 }
 
-.cite-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  background: rgba(23, 33, 31, 0.46);
-}
-
-.cite-modal[hidden] {
-  display: none;
-}
-
 .cite-dialog {
-  width: min(760px, 100%);
+  width: min(760px, calc(100% - 32px));
+  max-width: none;
   max-height: min(780px, calc(100vh - 32px));
-  overflow: auto;
+  max-height: min(780px, calc(100dvh - 32px));
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  color: var(--text);
   background: var(--surface);
-  box-shadow: var(--shadow);
-  padding: 1.2rem;
+  overflow: hidden;
 }
-
-.cite-dialog-header {
+.cite-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(64px, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: auto;
+}
+.cite-dialog::backdrop { background: rgba(23,33,31,.48); }
+.cite-dialog-header, .cite-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 0.7rem;
+  padding: 10px 20px;
+  gap: 12px;
 }
-
-.cite-dialog h2 {
-  font-size: 1.25rem;
+.cite-dialog-header {
+  border-bottom: 1px solid var(--line);
+  padding-right: 10px;
 }
-
-.cite-close,
-.cite-copy {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--accent-dark);
-  cursor: pointer;
-  font: inherit;
-  font-weight: 750;
-}
-
-.cite-close {
-  min-height: 32px;
-  padding: 0.2rem 0.55rem;
-}
-
-.cite-copy {
-  min-height: 36px;
-  padding: 0.32rem 0.75rem;
-}
-
-.cite-close:hover,
-.cite-copy:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.cite-text {
-  color: var(--muted);
-}
-
-.cite-bibtex {
+.cite-dialog h2 { margin: 0; font-size: 1.25rem; }
+.cite-body {
   overflow: auto;
-  margin: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: #f3f6f5;
-  padding: 1rem;
-  font-size: 0.86rem;
-  line-height: 1.5;
-  white-space: pre;
+  overscroll-behavior: contain;
+  padding: 16px 20px;
+  overflow-wrap: anywhere;
 }
-
+.cite-body:focus-visible { outline-offset: -3px; }
+.cite-text { margin: 0 0 14px; font-size: .975rem; line-height: 1.55; }
+.cite-bibtex {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 14px;
+  background: #f3f6f5;
+  border-radius: 4px;
+  font: .875rem/1.5 Consolas, monospace;
+  tab-size: 2;
+}
 .cite-actions {
-  display: flex;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
   justify-content: flex-end;
-  margin-top: 0.9rem;
+}
+.cite-status {
+  margin-right: auto;
+  color: var(--accent-dark);
+  font-size: .875rem;
+  line-height: 1.4;
+}
+.cite-copy, .cite-close, .cite-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+  overflow-wrap: anywhere;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 600;
+  font-size: .9375rem;
+  background: transparent;
+  cursor: pointer;
+}
+.cite-close { width:44px; }
+.cite-copy { padding: 0 16px; color: white; background: var(--accent-dark); }
+.cite-close:hover, .cite-save:hover { background: var(--accent-soft); text-decoration:none; }
+.cite-copy[aria-disabled] { cursor: progress; }
+.cite-copy:hover { background: #004f4a; }
+@media (max-width: 560px), (max-height: 450px) {
+  .cite-dialog-header { padding: 6px 6px 6px 14px; }
+  .cite-body { padding: 12px 14px; }
+  .cite-bibtex { padding: 10px; font-size: .8125rem; }
+  .cite-actions { padding: 10px 14px; gap: 6px; }
+  .cite-save { padding-inline: 6px; }
+  .cite-copy { padding-inline: 12px; }
+}
+@media (max-width: 480px) {
+  .cite-status:not(:empty) { flex-basis: 100%; }
+  .cite-save { margin-right: auto; }
+  .cite-status:empty { display:none; }
 }
 
 .site-footer {
