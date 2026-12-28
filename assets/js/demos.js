@@ -12,6 +12,35 @@ function demoPosition(id, seconds) {
   const video = document.querySelector('#demo-video');
   const index = document.querySelector('.demo-index');
   const select = document.querySelector('#demo-work');
+  const adjacent = document.createElement('nav');
+  adjacent.className = 'demo-adjacent';
+  adjacent.setAttribute('aria-label', 'Adjacent demos');
+  document.querySelector('.demo-publication, .demo-paper-links').after(adjacent);
+  const heading = document.querySelector('#demo-name');
+  heading.tabIndex = -1;
+
+  function showNeighbors(work) {
+    const position = researchDemos.indexOf(work);
+    adjacent.replaceChildren();
+    for (const step of [-1, 1]) {
+      const neighbor = researchDemos[position + step];
+      if (!neighbor) continue;
+      const link = document.createElement('a');
+      link.href = '#' + neighbor.id;
+      link.rel = step < 0 ? 'prev' : 'next';
+      const arrow = document.createElement('img');
+      arrow.src = 'assets/icons/chevron-' + (step < 0 ? 'left' : 'right') + '.svg';
+      arrow.alt = '';
+      arrow.width = arrow.height = 18;
+      const name = document.createElement('strong');
+      name.textContent = neighbor.name;
+      const topic = document.createElement('span');
+      topic.textContent = neighbor.resourceSummary || neighbor.title;
+      link.setAttribute('aria-label', (step < 0 ? 'Previous' : 'Next') + ' demo: ' + neighbor.name + '. ' + topic.textContent);
+      link.append(arrow, name, topic);
+      adjacent.append(link);
+    }
+  }
   const chapters = document.querySelector('.chapter-list');
   const notes = document.querySelector('.chapter-detail');
   notes.className = 'chapter-notes';
@@ -114,10 +143,12 @@ function demoPosition(id, seconds) {
     const title = document.querySelector('.demo-detail').getBoundingClientRect().top;
     const end = fromLink ? bottom : chapters.getBoundingClientRect().bottom;
     let offset;
-    if (end - title + 16 <= room) offset = title - inset - 8;
+    const showTitle = end - title + 16 <= room;
+    if (showTitle) offset = title - inset - 8;
     else if (bottom - top + 16 <= room) offset = top - inset - 8;
     else offset = frame.top - inset - (room - frame.height) / 2;
     window.scrollBy({top: offset, behavior: 'instant'});
+    return showTitle ? heading : video;
   }
   // A stalled seek can leave the browser retrying without a media error.
   let waitTimer;
@@ -180,7 +211,13 @@ function demoPosition(id, seconds) {
       return;
     }
     if (visit && saved === visit) return;
-    if (visit) positions.set(visit, {work: current, time: pendingTime ?? video.currentTime});
+    const focus = document.activeElement;
+    const fromFooter = adjacent.contains(focus);
+    if (visit) {
+      // Neighbor links are rebuilt on every visit; remember the direction, not the node.
+      const returnFocus = fromFooter ? focus.rel : (focus === heading || focus === video ? focus.id : null);
+      positions.set(visit, {work: current, time: pendingTime ?? video.currentTime, returnFocus});
+    }
     if (previous) {
       visit = saved;
     } else {
@@ -188,6 +225,7 @@ function demoPosition(id, seconds) {
       markVisit();
     }
     const work = previous?.work || match || researchDemos[0];
+    const switching = current && current !== work && !previous;
     const linkedTime = match && extra === undefined && /^t=\d+(?:\.\d{1,3})?$/.test(param) ? Number(param.slice(2)) : 0;
     const time = previous?.time ?? linkedTime;
     token++;
@@ -208,6 +246,7 @@ function demoPosition(id, seconds) {
     if (time) watchBuffer();
     document.querySelector('#demo-source').href = work.source;
     updatePublication(work);
+    showNeighbors(work);
     const comparison = document.querySelector('.demo-comparison'); comparison.replaceChildren(); comparison.hidden = !work.comparison;
     work.comparison?.forEach((label) => { const span = document.createElement('span'); span.textContent = label; comparison.append(span); });
     chapters.replaceChildren();
@@ -225,7 +264,16 @@ function demoPosition(id, seconds) {
     [...index.children].forEach((link) => { if (link.hash === `#${work.id}`) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current'); });
     select.value = work.id; updateChapter();
     status.textContent = `${work.name} demonstration selected.`;
-    if (time && !previous) frameChapter(true);
+    if (switching || (time && !previous)) {
+      const target = frameChapter(true);
+      if (fromFooter) target.focus({preventScroll: true});
+    } else if (previous?.returnFocus) {
+      const key = previous.returnFocus;
+      const target = key === 'prev' || key === 'next'
+        ? adjacent.querySelector('a[rel="' + key + '"]')
+        : document.getElementById(key);
+      target?.focus({preventScroll: true});
+    }
   }
   video.addEventListener('loadedmetadata', () => {
     if (pendingTime !== null && pendingTime <= video.duration) video.currentTime = pendingTime;
