@@ -641,6 +641,25 @@ h3 {
 .resource-tools .search-clear { flex-basis: 44px; height: 42px; }
 #resource-count:not(:empty) { margin-bottom: 0.75rem; }
 
+.resource-alternative {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+}
+
+.resource-alternative a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.resource-alternative a:not(:only-child):first-child { flex: 1 1 15rem; }
+
 .resource-list {
   margin: 0;
   padding: 0;

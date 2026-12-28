@@ -61,6 +61,46 @@
       return {row, text, topic, summary: topic.textContent, title, heading, key: compact(heading)};
     });
 
+    // Only offer a direct paper for an unambiguous title or project name.
+    const paperKeys = new Map();
+    function indexPaper(label, id) {
+      const key = compact(normalize(label));
+      if (!key) return;
+      if (!paperKeys.has(key)) paperKeys.set(key, new Set());
+      paperKeys.get(key).add(id);
+    }
+    if (typeof citations !== 'undefined' && typeof citationTitle === 'function') {
+      for (const id of Object.keys(citations)) {
+        const title = citationTitle(id);
+        indexPaper(title, id);
+        const prefix = title.match(/^([\w+-]+):/);
+        if (prefix) indexPaper(prefix[1], id);
+      }
+      document.querySelectorAll('.news-list a[href^="publications.html#"], .research-papers a[href^="publications.html#"]').forEach(link => {
+        indexPaper(link.textContent, link.hash.slice(1));
+      });
+      researchDemos.forEach(work => indexPaper(work.name, work.key));
+    }
+
+    function showAlternative(key) {
+      const ids = paperKeys.get(key);
+      const id = ids?.size === 1 ? [...ids][0] : null;
+      const title = id && citationTitle(id);
+      const links = document.createElement('span');
+      links.className = 'resource-alternative';
+      if (title) {
+        status.textContent = 'Matching publication';
+        links.append(resourceLink(title, 'publications.html#' + id, title));
+        const demo = researchDemos.find(work => work.key === id);
+        if (demo) links.append(resourceLink('Demo', 'demos.html#' + demo.id, 'Demo for ' + demo.name));
+      } else {
+        status.textContent = 'No matching code or datasets.';
+        const params = new URLSearchParams({q: input.value.trim()});
+        links.append(resourceLink('Search publications', 'publications.html#filter?' + params, 'Search publications'));
+      }
+      status.append(links);
+    }
+
     function filter() {
       const query = normalize(input.value);
       const terms = query.split(' ').filter(Boolean);
@@ -89,7 +129,8 @@
       datasets.previousElementSibling.hidden = datasets.hidden;
       code.previousElementSibling.hidden = code.hidden && extra.hidden;
       clear.hidden = !input.value;
-      status.textContent = !terms.length ? '' : matches ? matches + ' of ' + rows.length + ' projects' : 'No matching projects.';
+      if (key && !matches) showAlternative(key);
+      else status.textContent = key ? matches + ' of ' + rows.length + ' projects' : '';
     }
 
     function remember(position) {
