@@ -592,8 +592,18 @@
       <section class="section" id="resources" aria-labelledby="resources-title">
         <div class="section-heading with-action">
           <h2 id="resources-title">Research Resources</h2>
-          <a class="text-link" href="demos.html">Research Demos</a>
+          <div class="heading-actions resource-tools">
+            <a class="text-link" href="demos.html">Research Demos</a>
+            <div class="publication-search" hidden>
+              <img src="assets/icons/search.svg" width="18" height="18" alt="" />
+              <input id="resource-query" type="search" aria-label="Search research resources" placeholder="Search" autocomplete="off" />
+              <button type="button" class="icon-button search-clear" aria-label="Clear resource search" title="Clear search" hidden>
+                <img src="assets/icons/x.svg" width="18" height="18" alt="" />
+              </button>
+            </div>
+          </div>
         </div>
+        <p id="resource-count" class="section-note" role="status"></p>
         <h3>Datasets &amp; Code</h3>
         <ul class="resource-list">
           <li>
@@ -607,7 +617,7 @@
             </div>
           </li>
           <li>
-            <a class="resource-name" href="publications.html#microg2026" aria-label="MicroG-4M publication">MicroG-4M</a>
+            <a class="resource-name" href="publications.html#microg2026" data-aliases="Go Beyond Earth" aria-label="MicroG-4M publication">MicroG-4M</a>
             <span>Human actions and scenes in microgravity</span>
             <div class="resource-links">
               <a href="https://huggingface.co/datasets/lei-qi-233/MicroG-4M" aria-label="Dataset for MicroG-4M">Dataset</a>
@@ -687,7 +697,7 @@
             </div>
           </li>
           <li>
-            <a class="resource-name" href="publications.html#gear8_2025" aria-label="Gear8 publication">Gear8</a>
+            <a class="resource-name" href="publications.html#gear8_2025" data-aliases="Snap Segment Deploy" aria-label="Gear8 publication">Gear8</a>
             <span>Part detection for wearable industrial assistants</span>
             <div class="resource-links">
               <a href="https://github.com/Kratos-Wen/Gear8" aria-label="Code for Gear8">Code</a>
@@ -757,7 +767,7 @@
               </div>
             </li>
             <li>
-              <a class="resource-name" href="publications.html#featfsda2023" aria-label="RelaMiX publication">RelaMiX</a>
+              <a class="resource-name" href="publications.html#featfsda2023" data-aliases="FeatFSDA FSDA-AR" aria-label="RelaMiX publication">RelaMiX</a>
               <span>Adapting action recognition to new domains with few examples</span>
               <div class="resource-links">
                 <a href="https://github.com/KPeng9510/RelaMiX" aria-label="Code for RelaMiX">Code</a>
