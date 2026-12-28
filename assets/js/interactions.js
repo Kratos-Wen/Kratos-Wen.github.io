@@ -601,6 +601,19 @@
             preview: 'Stand, hold and turn', text: 'The same person has three labels: stand, hold and turn.'}
         }
       },
+      refatomnet: {
+        label: 'RefAtomNet architecture',
+        previewHeight: 600,
+        overview: 'RefAtomNet predicts one bounding box and multiple action labels for the person described.',
+        regions: {
+          input: {label: 'Input', left: 13, top: 194, width: 274, height: 330,
+            text: 'The phrase "the girl on the left" tells the model which of the two people to follow.'},
+          fusion: {label: 'Fusion', left: 635, top: 361, width: 363, height: 175,
+            text: 'The red arrows show how the description and detected objects guide attention in the video stream.'},
+          output: {label: 'Output', left: 1039, top: 266, width: 161, height: 359,
+            text: 'The green box marks the girl. All three labels apply to her: standing, answering the phone and listening.'}
+        }
+      },
       gear8: {
         label: 'Gear8 training data',
         previewHeight: 540,

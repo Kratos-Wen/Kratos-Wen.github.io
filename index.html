@@ -538,18 +538,20 @@
             </div>
           </article>
 
-          <article class="publication">
-            <a class="paper-thumb" data-caption="RefAtomNet architecture" href="https://doi.org/10.1007/978-3-031-72655-2_10" aria-label="Open Referring Atomic Video Action Recognition paper">
-              <picture>
-                <source type="image/webp"
-                  srcset="assets/papers/refatomnet-360.webp 360w,
-                          assets/papers/refatomnet-540.webp 540w,
-                          assets/papers/refatomnet-720.webp 720w,
-                          assets/papers/refatomnet-1080.webp 1080w"
-                  sizes="(max-width: 383px) calc(100vw - 26px), (max-width: 860px) 358px, 258px" />
-                <img src="assets/papers/refatomnet.jpg" width="1200" height="900" loading="lazy" decoding="async" alt="Referring atomic video action recognition model overview" />
-              </picture>
-            </a>
+          <article class="publication" id="refatomnet">
+            <div class="region-preview">
+              <a class="paper-thumb" data-caption="RefAtomNet architecture" href="https://doi.org/10.1007/978-3-031-72655-2_10" aria-label="Open Referring Atomic Video Action Recognition paper">
+                <picture>
+                  <source type="image/webp"
+                    srcset="assets/papers/refatomnet-360.webp 360w,
+                            assets/papers/refatomnet-540.webp 540w,
+                            assets/papers/refatomnet-720.webp 720w,
+                            assets/papers/refatomnet-1080.webp 1080w"
+                    sizes="(max-width: 383px) calc(100vw - 26px), (max-width: 860px) 358px, 258px" />
+                  <img src="assets/papers/refatomnet.jpg" data-figure="refatomnet" width="1200" height="900" loading="lazy" decoding="async" alt="RefAtomNet links a text description to a person in a video and predicts multiple actions" />
+                </picture>
+              </a>
+            </div>
             <div class="paper-body">
               <p class="paper-venue">ECCV 2024</p>
               <h3><a href="https://doi.org/10.1007/978-3-031-72655-2_10">Referring Atomic Video Action Recognition</a></h3>
@@ -573,8 +575,8 @@
                 </ol>
               </details>
               <p>
-                Given a phrase like &ldquo;the man on the left wearing glasses,&rdquo; RefAtomNet locates
-                that person in the video and recognizes simultaneous actions such as standing and talking.
+                Given the phrase &ldquo;the girl on the left,&rdquo; RefAtomNet locates her in the video
+                and predicts three simultaneous actions: standing, answering the phone and listening.
               </p>
               <div class="paper-links">
                 <a href="https://doi.org/10.1007/978-3-031-72655-2_10">Paper</a>

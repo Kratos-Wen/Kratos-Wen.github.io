@@ -1740,6 +1740,7 @@ body.figure-open {
 
 .impact-timeline button:is(:hover, :focus-visible)::after { outline: 2px solid currentColor; }
 
+#refatomnet,
 #gear8,
 #mica,
 #microg4m { scroll-margin-top: max(80px, calc(30px + 2.8rem)); }
@@ -1778,9 +1779,11 @@ body.figure-open {
 .microg-examples span { color: var(--accent-dark); font-weight: 600; }
 .microg-examples img { width: 14px; height: 14px; }
 
-/* Show the central 540px of the 1200 x 900 Gear8 figure, including the test strip. */
+/* Trim only the blank margins. Keep these ratios in sync with previewHeight. */
 #gear8 picture { aspect-ratio: 1200 / 540; }
-#gear8 picture img { object-fit: cover; }
+#refatomnet picture { aspect-ratio: 1200 / 600; }
+#gear8 picture img,
+#refatomnet picture img { object-fit: cover; }
 
 .region-preview picture { position: relative; overflow: hidden; }
 
