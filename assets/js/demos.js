@@ -246,21 +246,31 @@ function demoPosition(id, seconds) {
       if (current === selected && !video.error) status.textContent = 'Playback is paused.';
     });
   }
-  // A visit, not a work, owns its playback position. Keep times only in this page.
+  // A visit, not a work, owns its playback position.
   const positions = new Map();
   let visit, nextVisit = 0;
-  function markVisit() {
+  function markVisit(resume) {
     try {
-      history.replaceState({...history.state, demoVisit: visit}, '');
+      const state = {...history.state, demoVisit: visit};
+      if (resume) state.demoResume = resume;
+      else delete state.demoResume;
+      history.replaceState(state, '');
     } catch {
       // Direct links still work when the browser restricts history changes.
     }
   }
+  // Back/Forward can rebuild the document instead of restoring it from cache.
+  window.addEventListener('pagehide', () => {
+    if (!current || video.ended || video.error || video.readyState < 1) return;
+    markVisit({id: current.id, time: video.currentTime});
+  });
   function render() {
     const [id, param, extra] = location.hash.slice(1).split('&');
     const match = researchDemos.find((entry) => entry.id === id);
     const saved = history.state?.demoVisit;
     const previous = positions.get(saved);
+    const resume = !current && performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
+      ? history.state?.demoResume : null;
     // In-page anchors such as Skip to content belong to the same demo.
     if (!match && id && current && !previous) {
       markVisit();
@@ -283,7 +293,8 @@ function demoPosition(id, seconds) {
     const work = previous?.work || match || researchDemos[0];
     const switching = current && current !== work && !previous;
     const linkedTime = match && extra === undefined && /^t=\d+(?:\.\d{1,3})?$/.test(param) ? Number(param.slice(2)) : 0;
-    const time = previous?.time ?? linkedTime;
+    const returning = resume?.id === work.id && Number.isFinite(resume.time) && resume.time >= 0;
+    const time = previous?.time ?? (returning ? resume.time : linkedTime);
     token++;
     clearFeedback();
     if (manual.open) manual.close();
@@ -325,7 +336,7 @@ function demoPosition(id, seconds) {
     picker.setAttribute('aria-label', 'Choose demo: ' + work.name);
     updateChapter();
     status.textContent = `${work.name} demonstration selected.`;
-    if (switching || (time && !previous)) {
+    if (switching || (time && !previous && !returning)) {
       const target = frameChapter(true);
       if (fromFooter) target.focus({preventScroll: true});
     } else if (previous?.returnFocus) {
