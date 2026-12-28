@@ -1,6 +1,7 @@
 const researchDemos = [
   {
     id: 'provia', key: 'provia2026', name: 'PROVIA', area: 'Procedural understanding',
+    task: 'Online mistake detection',
     title: 'Recognizing a step is not the same as accepting progress.',
     question: 'How can a model detect a procedural mistake online, without seeing what happens next?',
     method: 'PROVIA keeps the factual history of performed steps separate from accepted procedural progress. It updates a procedure-state posterior as the video arrives and turns accumulated mistake evidence into alarms.',
@@ -20,6 +21,7 @@ const researchDemos = [
   },
   {
     id: 'impact', key: 'impact2026', name: 'IMPACT', area: 'Procedural understanding',
+    task: 'Assembly actions and states',
     title: 'Actions, component states, and mistakes in one recording.',
     question: 'What must be annotated to understand an assembly beyond its action labels?',
     method: 'IMPACT connects synchronized views of industrial assembly with annotations at multiple temporal and semantic granularities, including hand actions, component states, and procedural anomalies.',
@@ -40,6 +42,7 @@ const researchDemos = [
   },
   {
     id: 'segment-to-act', key: 'segmenttoact2025', name: 'Segment-to-Act', area: 'Robust perception',
+    task: 'Action-guided segmentation',
     title: 'Segment the object involved in the action, despite imperfect supervision.',
     question: 'How do noisy language prompts and inaccurate training masks affect action-based video segmentation?',
     method: 'ActiSeg-NL evaluates textual, boundary, and mixed annotation noise. A Parallel Mask Head Mechanism addresses mask noise, alongside comparisons of noise-robust learning strategies.',
@@ -60,6 +63,7 @@ const researchDemos = [
   },
   {
     id: 'impact-scribe', key: 'impactScribe2026', name: 'IMPACT-Scribe', area: 'Human-in-the-loop learning',
+    task: 'Action boundary correction',
     title: 'A local correction should improve a coherent temporal annotation.',
     question: 'Where should an annotator spend effort when action boundaries are uncertain?',
     method: 'Boundary scribbles become local supervision. A cost-aware query planner proposes useful corrections, accepted edits constrain the full sequence, and correction history informs later interactions.',
@@ -81,6 +85,7 @@ const researchDemos = [
   },
   {
     id: 'impact-hoi', key: 'impactHoi2026', name: 'IMPACT-HOI', area: 'Human-in-the-loop learning',
+    task: 'Hand-object event labeling',
     title: 'Build an interaction event without overwriting what is already confirmed.',
     question: 'How can an annotation assistant help when only some fields of a hand-object event are known?',
     method: 'IMPACT-HOI maintains a partial event for each hand. It links onset, verb, noun, and object grounding while preserving confirmed fields and deciding when to ask for human input.',
@@ -102,6 +107,7 @@ const researchDemos = [
   },
   {
     id: 'impact-cycle', key: 'impactCycle2026', name: 'IMPACT-CYCLE', area: 'Human-in-the-loop learning',
+    task: 'Long-video claim verification',
     title: 'Treat video semantics as claims that can be checked and corrected.',
     question: 'How can a long-video semantic memory remain revisable rather than freezing its first predictions?',
     method: 'The framework represents semantic content as typed claims with dependencies and provenance. Local grounding, temporal consistency, and a global semantic audit provide complementary checks.',
@@ -122,6 +128,7 @@ const researchDemos = [
   },
   {
     id: 'coref-gs', key: 'corefgs2026', name: 'CoRef-GS', area: 'Embodied perception',
+    task: 'Multi-robot scene mapping',
     title: 'Ground a reference across maps built by different robots.',
     question: 'Can independently observed regions support a shared, language-grounded scene representation?',
     method: 'CoRef-GS aligns and integrates local semantic Gaussian maps while retaining referring information. Spatial relations are interpreted from the querying robot\'s viewpoint.',
@@ -141,6 +148,7 @@ const researchDemos = [
   },
   {
     id: 'interedit', key: 'interedit2026', name: 'InterEdit', area: 'Human motion',
+    task: 'Two-person motion editing',
     title: 'Edit the interaction, not just one person\'s motion.',
     question: 'Can a language instruction change a two-person activity coherently?',
     method: 'InterEdit studies text-guided dyadic motion editing. This example changes a handshake into a game of rock-paper-scissors, with both people participating in the edited interaction.',
@@ -161,6 +169,7 @@ const researchDemos = [
   },
   {
     id: 'rolo', key: 'rolo2026', name: 'ROLO', area: 'Embodied perception',
+    task: 'Panoramic object localization',
     title: 'Find the referred target in a panoramic observation.',
     question: 'How can a robot connect a language reference to a target in a full panoramic view?',
     method: 'ROLO studies open-vocabulary panoramic referring segmentation in the native equirectangular representation, with downstream embodied target acquisition and inspection.',

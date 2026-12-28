@@ -30,8 +30,11 @@
       <div class="section demo-workspace">
         <header class="demo-directory">
           <h1 id="demo-directory-title">Research Demos</h1>
-          <select id="demo-work" aria-labelledby="demo-directory-title" hidden></select>
-          <nav class="demo-index" aria-label="Research demos"></nav>
+          <button type="button" id="demo-work" aria-expanded="false" aria-controls="demo-index" hidden>
+            <span></span>
+            <img src="assets/icons/chevron-right.svg" width="16" height="16" alt="" />
+          </button>
+          <nav class="demo-index" id="demo-index" aria-label="Research demos"></nav>
         </header>
         <article class="demo-detail" aria-labelledby="demo-name">
           <div class="demo-title-row">

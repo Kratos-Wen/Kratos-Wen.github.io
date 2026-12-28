@@ -11,7 +11,7 @@ function demoPosition(id, seconds) {
 (() => {
   const video = document.querySelector('#demo-video');
   const index = document.querySelector('.demo-index');
-  const select = document.querySelector('#demo-work');
+  const picker = document.querySelector('#demo-work');
   const adjacent = document.createElement('nav');
   adjacent.className = 'demo-adjacent';
   adjacent.setAttribute('aria-label', 'Adjacent demos');
@@ -93,12 +93,54 @@ function demoPosition(id, seconds) {
   }
   researchDemos.forEach((work) => {
     const link = document.createElement('a');
-    link.href = `#${work.id}`; link.textContent = work.name; index.append(link);
-    select.add(new Option(work.name, work.id));
+    link.href = '#' + work.id;
+    const name = document.createElement('strong');
+    const task = document.createElement('span');
+    name.textContent = work.name;
+    task.textContent = work.task || work.resourceSummary || work.title;
+    link.append(name, task);
+    index.append(link);
   });
-  select.hidden = false;
+  picker.hidden = false;
   document.querySelector('.demo-actions').hidden = false;
-  select.addEventListener('change', () => { location.hash = select.value; });
+  function closeDirectory() {
+    picker.setAttribute('aria-expanded', 'false');
+  }
+  picker.addEventListener('click', () => {
+    picker.setAttribute('aria-expanded', picker.getAttribute('aria-expanded') !== 'true');
+  });
+  const directory = picker.parentElement;
+  directory.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && picker.getAttribute('aria-expanded') === 'true') {
+      closeDirectory();
+      picker.focus();
+    }
+  });
+  index.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (link.hasAttribute('aria-current')) event.preventDefault();
+    if (picker.getAttribute('aria-expanded') === 'true') {
+      closeDirectory();
+      picker.focus({preventScroll: true});
+      if (event.defaultPrevented) frameChapter(true);
+    }
+  });
+  matchMedia('(max-width: 860px)').addEventListener('change', closeDirectory);
+
+  const header = document.querySelector('.site-header');
+  function fitDirectory() {
+    const top = Math.max(96, header.offsetHeight + 16);
+    directory.style.setProperty('--directory-top', top + 'px');
+    directory.classList.toggle('fits', top + directory.offsetHeight + 12 <= innerHeight);
+  }
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(fitDirectory);
+    observer.observe(directory);
+    observer.observe(header);
+    window.addEventListener('resize', fitDirectory);
+  }
+
   function chapterNote(text, label) {
     const note = document.createElement('span');
     note.className = 'chapter-detail';
@@ -131,7 +173,6 @@ function demoPosition(id, seconds) {
     video.setAttribute('aria-describedby', note.id);
   }
   function frameChapter(fromLink = false) {
-    const header = document.querySelector('.site-header');
     const inset = getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
     const frame = video.getBoundingClientRect();
     const top = current.comparison ? document.querySelector('.demo-comparison').getBoundingClientRect().top : frame.top;
@@ -145,10 +186,10 @@ function demoPosition(id, seconds) {
     let offset;
     const showTitle = end - title + 16 <= room;
     // Keep the mobile work picker reachable when it fits above the video and note.
-    const picker = select.getBoundingClientRect();
-    if (fromLink && picker.height && bottom - picker.top + 16 <= room) {
-      if (picker.top < inset + 8 || bottom > innerHeight - 8) {
-        window.scrollBy({top: picker.top - inset - 8, behavior: 'instant'});
+    const pickerBox = picker.getBoundingClientRect();
+    if (fromLink && pickerBox.height && bottom - pickerBox.top + 16 <= room) {
+      if (pickerBox.top < inset + 8 || bottom > innerHeight - 8) {
+        window.scrollBy({top: pickerBox.top - inset - 8, behavior: 'instant'});
       }
       return heading;
     }
@@ -157,7 +198,7 @@ function demoPosition(id, seconds) {
     else offset = frame.top - inset - (room - frame.height) / 2;
     window.scrollBy({top: offset, behavior: 'instant'});
     const target = showTitle ? heading : video;
-    if (fromLink && document.activeElement === select) target.focus({preventScroll: true});
+    if (fromLink && document.activeElement === picker) target.focus({preventScroll: true});
     return target;
   }
   // A stalled seek can leave the browser retrying without a media error.
@@ -272,7 +313,11 @@ function demoPosition(id, seconds) {
     });
     document.querySelector('.demo-moments').hidden = work.chapters.length === 0;
     [...index.children].forEach((link) => { if (link.hash === `#${work.id}`) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current'); });
-    select.value = work.id; updateChapter();
+    closeDirectory();
+    picker.value = work.id;
+    picker.querySelector('span').textContent = work.name;
+    picker.setAttribute('aria-label', 'Choose demo: ' + work.name);
+    updateChapter();
     status.textContent = `${work.name} demonstration selected.`;
     if (switching || (time && !previous)) {
       const target = frameChapter(true);
