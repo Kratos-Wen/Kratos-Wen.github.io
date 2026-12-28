@@ -689,6 +689,25 @@ h3 {
   .resource-list span { line-height: 1.45; }
 }
 
+@media (width < 35em) {
+  .resource-list li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 12px;
+    padding: 4px 0 12px;
+  }
+
+  .resource-list span {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .resource-links { column-gap: 12px; }
+  .resource-links a { justify-content: center; }
+  .resource-links a:last-child { justify-content: flex-end; }
+}
+
 @media (min-width: 35em) and (max-width: 53.75em) {
   .resource-list li {
     grid-template-columns: minmax(0, 1fr) auto;
