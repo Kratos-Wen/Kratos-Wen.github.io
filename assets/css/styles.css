@@ -933,7 +933,53 @@ h3 {
 .authors {
   color: var(--muted);
   font-size: 0.95rem;
+  margin-bottom: 0.55rem;
 }
+
+.authors summary {
+  scroll-margin-top: 84px;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  list-style: none;
+  cursor: pointer;
+}
+
+@media (pointer: coarse), (max-width: 860px) {
+  .authors summary {
+    min-height: 44px;
+    align-content: center;
+  }
+}
+
+.authors summary::-webkit-details-marker { display: none; }
+
+.authors summary > span {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 2px;
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
+.authors summary:hover > span { text-decoration: underline; }
+.authors[open] summary img { transform: rotate(90deg); }
+
+.authors ol {
+  margin: 0.5rem 0 0;
+  padding: 0.6rem 0;
+  border-block: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  gap: 0.25rem 0.75rem;
+  line-height: 1.45;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.authors li { margin-left: 1.8rem; }
+.authors li::marker { color: var(--muted); font-size: .875rem; }
+.authors li strong { color: var(--accent-dark); }
 
 .paper-links {
   display: flex;
