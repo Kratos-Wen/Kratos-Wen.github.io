@@ -57,20 +57,22 @@ function demoPosition(id, seconds) {
   const moment = document.querySelector('#copy-moment');
   const clock = moment.querySelector('span');
   const manual = document.querySelector('#manual-link');
-  const cite = document.querySelector('.demo-paper-links [data-cite-key]');
+  const cites = document.querySelectorAll('.demo-detail [data-cite-key]');
+  for (const cite of cites) cite.addEventListener('click', () => video.pause());
   function updatePublication(work) {
     const record = document.querySelector('#demo-citation');
     record.href = `publications.html#${work.key}`;
     record.textContent = work.paperTitle || 'Publication & Citation';
     for (const kind of ['paper', 'code', 'dataset']) {
-      const link = document.querySelector('#demo-' + kind);
-      if (!link) continue;
       const href = work[kind];
-      link.hidden = !href || href === record.getAttribute('href');
-      if (link.hidden) link.removeAttribute('href');
-      else link.href = href;
+      const selector = kind === 'paper' ? '#demo-paper, .demo-quick-paper' : '#demo-' + kind;
+      for (const link of document.querySelectorAll(selector)) {
+        link.hidden = !href || href === record.getAttribute('href');
+        if (link.hidden) link.removeAttribute('href');
+        else link.href = href;
+      }
     }
-    if (cite) {
+    for (const cite of cites) {
       cite.dataset.citeKey = work.key;
       cite.hidden = !cite.hasAttribute('aria-haspopup');
     }
