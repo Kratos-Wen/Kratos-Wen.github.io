@@ -387,7 +387,10 @@
     dialog.setAttribute('aria-labelledby', 'figure-title');
     dialog.innerHTML = `
       <div class="figure-tools">
-        <a class="figure-original" target="_blank" rel="noopener" aria-label="Open original image in a new tab" title="Open original image in a new tab"><span>Original</span>${icon('arrow-up-right')}</a>
+        <div class="figure-sources">
+          <a class="figure-paper" target="_blank" rel="noopener" aria-label="Open paper in a new tab" title="Open paper in a new tab">Paper${icon('arrow-up-right')}</a>
+          <a class="figure-original" target="_blank" rel="noopener" aria-label="Open original image in a new tab" title="Open original image in a new tab">Image${icon('arrow-up-right')}</a>
+        </div>
         <div class="figure-zoom" role="group" aria-label="Figure zoom">
           <button type="button" class="icon-button zoom-out" title="Zoom out" aria-label="Zoom out">${icon('zoom-out')}</button>
           <button type="button" class="icon-button zoom-fit" title="Fit to window" aria-label="Fit to window">
@@ -768,6 +771,11 @@
       const title = dialog.querySelector('#figure-title');
       title.textContent = heading.textContent;
       title.scrollTop = 0;
+      const paper = heading.querySelector('a') || [...heading.parentElement.querySelectorAll('.citation-actions a')]
+        .find(link => link.textContent.trim() === 'Paper');
+      const paperLink = dialog.querySelector('.figure-paper');
+      paperLink.hidden = !paper;
+      if (paper) paperLink.href = paper.href;
       dialog.querySelector('.figure-original').href = image.src;
       document.body.classList.add('figure-open');
       dialog.showModal();
