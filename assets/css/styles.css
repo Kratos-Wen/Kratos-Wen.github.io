@@ -1170,16 +1170,41 @@ h3 {
 
 .citation-list {
   margin: 0;
-  padding-left: 1.2rem;
+  padding-left: 1.45rem;
 }
 
 .citation-list li + li {
-  margin-top: 1.25rem;
+  margin-top: 1rem;
 }
 
 .citation-list li {
   padding-left: 0.25rem;
   overflow-wrap: anywhere;
+  text-wrap: pretty;
+  color: var(--muted);
+  font-size: .9375rem;
+  line-height: 1.45;
+}
+
+.citation-list li > strong:first-child {
+  display: block;
+  margin-bottom: 3px;
+  text-wrap: balance;
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.citation-list li > strong:not(:first-child) {
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.citation-list li > em { color: var(--text); }
+
+@media (max-width: 40em) {
+  /* Break before the venue, keeping its trailing year and punctuation inline. */
+  .citation-list li > em::before { content: "\A"; white-space: pre; }
 }
 
 .citation-list li::marker {
@@ -1214,13 +1239,11 @@ h3 {
 }
 
 .citation-actions {
-  display: inline-flex;
-  vertical-align: middle;
-  max-width: 100%;
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 8px;
-  margin-inline-start: 2px;
+  gap: 4px 8px;
+  margin: 3px 0 0 -6px;
 }
 
 .figure-actions {
@@ -1256,11 +1279,6 @@ h3 {
 }
 
 @media (pointer: coarse), (max-width: 860px) {
-  .citation-actions {
-    display: flex;
-    margin-inline-start: -6px;
-    row-gap: 4px;
-  }
   .citation-actions a,
   .citation-actions .cite-button { min-height: 44px; }
 }
