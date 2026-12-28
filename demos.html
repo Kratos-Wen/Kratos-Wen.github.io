@@ -46,6 +46,17 @@
             <video id="demo-video" controls playsinline preload="none" poster="assets/media/provia-poster.jpg" aria-label="PROVIA research demonstration"></video>
           </div>
           <p class="demo-error" role="status" hidden>The video could not be loaded. The original demonstration is available from the source below.</p>
+          <section class="demo-moments" aria-labelledby="moments-title" hidden>
+            <div class="moments-heading">
+              <h3 id="moments-title">Key Moments</h3>
+              <button type="button" id="copy-moment" hidden>
+                <img class="ui-icon" src="assets/icons/link.svg" alt="" width="15" height="15" />
+                Copy link at <span></span>
+              </button>
+            </div>
+            <div class="chapter-list"></div>
+            <p class="chapter-detail"></p>
+          </section>
           <div class="demo-media-meta">
             <p id="demo-provenance">Public CaptainCook4D replay; original timing retained.</p>
             <div class="demo-outlets">
@@ -58,17 +69,6 @@
               </button>
             </div>
           </div>
-          <section class="demo-moments" aria-labelledby="moments-title" hidden>
-            <div class="moments-heading">
-              <h3 id="moments-title">Key Moments</h3>
-              <button type="button" id="copy-moment" hidden>
-                <img class="ui-icon" src="assets/icons/link.svg" alt="" width="15" height="15" />
-                Copy link at <span></span>
-              </button>
-            </div>
-            <div class="chapter-list"></div>
-            <p class="chapter-detail"></p>
-          </section>
           <div class="demo-explanation">
             <section><h3>Research Question</h3><p id="demo-question">How can a model detect a procedural mistake online, without seeing what happens next?</p></section>
             <section><h3>Approach</h3><p id="demo-method">PROVIA separates the factual history of performed steps from accepted procedural progress.</p></section>
