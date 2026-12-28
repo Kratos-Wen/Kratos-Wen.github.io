@@ -1274,10 +1274,28 @@ h3 {
 .citation-list li > strong:first-child {
   display: block;
   margin-bottom: 3px;
+  scroll-margin-top: inherit;
   text-wrap: balance;
   color: var(--text);
   font-size: 1rem;
   line-height: 1.4;
+}
+
+.citation-list li > strong:first-child a {
+  display: block;
+  scroll-margin-top: inherit;
+  width: fit-content;
+  color: inherit;
+}
+
+.citation-list li > strong:first-child a:hover {
+  color: var(--accent-dark);
+  text-decoration: underline;
+}
+
+.citation-list li > strong:first-child a:focus-visible {
+  color: var(--accent-dark);
+  outline-offset: 0;
 }
 
 .citation-list li > strong:not(:first-child) {

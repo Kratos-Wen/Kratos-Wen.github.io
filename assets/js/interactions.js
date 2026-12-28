@@ -74,7 +74,8 @@
 
     function indexPaper(element) {
       const {authors, project, arxiv, doi} = element.dataset;
-      const heading = element.querySelector('strong').textContent;
+      const title = element.querySelector('strong');
+      const heading = title.textContent;
       const prefix = heading.match(/^([\w+-]+):/);
       const projects = new Map();
       const labels = project ? project.split(/\s+/) : [];
@@ -85,7 +86,16 @@
         projectNames.add(key);
       }
       const bylineNames = authors ? authors.split('; ').map(indexName) : [];
-      const links = [...element.querySelectorAll('a[href]')];
+      const links = [...element.querySelectorAll('.citation-actions a[href]')];
+      const paper = links.find(a => a.textContent.trim() === 'Paper') ||
+        links.find(a => a.textContent.trim() === 'PDF');
+      if (paper && !title.querySelector('a')) {
+        const link = document.createElement('a');
+        link.href = paper.href;
+        if (paper.hasAttribute('aria-label')) link.title = paper.getAttribute('aria-label');
+        link.append(...title.childNodes);
+        title.append(link);
+      }
       const ids = [...links.map(a => a.href), arxiv, doi].filter(Boolean).map(identifier).filter(Boolean);
       return {
         element, ids, projects,
