@@ -1,6 +1,28 @@
-.demo-media-meta { align-items: center; margin-top: 6px; gap: 0 18px; }
-.demo-media-meta #demo-provenance { max-width: none; }
-.demo-outlets { display: flex; flex: none; gap: 0 20px; align-items: center; flex-wrap: wrap; max-width: 100%; }
+.demo-media-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin-top: 10px;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+#demo-provenance {
+  flex: 1 1 20rem;
+  margin: 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.demo-outlets {
+  display: flex;
+  flex: 0 1 auto;
+  max-width: 100%;
+  gap: 0 20px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.demo-media-meta .ui-icon { width: 1em; height: 1em; }
 #discuss, .demo-outlets #demo-source {
   display: inline-flex;
   align-items: center;
@@ -9,7 +31,7 @@
   color: var(--accent-dark);
   line-height: 1.5;
   font-family: inherit;
-  font-size: 13px;
+  font-size: inherit;
   font-weight: 600;
 }
 #discuss {
@@ -19,9 +41,8 @@
   cursor: pointer;
 }
 #discuss:hover { text-decoration: underline; }
-@media (max-width: 720px) {
-  .demo-media-meta { display: block; margin-top: 10px; }
-  .demo-outlets { justify-content: space-between; }
+@media (max-width: 36em) {
+  .demo-outlets { flex-basis: 100%; justify-content: space-between; }
 }
 @media (max-width: 720px), (min-width: 861px) and (max-width: 1040px) {
   .demo-moments { margin-top: 12px; }
