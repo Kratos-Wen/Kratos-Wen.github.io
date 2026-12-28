@@ -910,6 +910,8 @@ const collaborationForm = inquiryTemplate?.content.querySelector("#collaboration
 
 if (collaborationForm && inquiryEmail) {
   const recipient = inquiryEmail.textContent.trim();
+  const includePaper = collaborationForm.elements.includePaper;
+  let paper;
   function draft() {
     const formData = new FormData(collaborationForm);
     const name = String(formData.get("name") || "").trim();
@@ -918,9 +920,10 @@ if (collaborationForm && inquiryEmail) {
     const topic = String(formData.get("topic") || "Research collaboration").trim();
     const message = String(formData.get("message") || "").trim();
 
-    const subject = `[Collaboration] ${topic}`;
+    const reference = includePaper?.checked ? paper : null;
+    const subject = `[Collaboration] ${topic}${reference ? ": " + reference.name : ""}`;
     const signature = [name, affiliation, email].filter(Boolean).join("\n");
-    const body = [message, signature].filter(Boolean).join("\n\n");
+    const body = [message, reference?.url, signature].filter(Boolean).join("\n\n");
     const text = [`To: ${recipient}\nSubject: ${subject}`, body].filter(Boolean).join("\n\n");
     return {subject, body, text};
   }
@@ -950,6 +953,29 @@ if (collaborationForm && inquiryEmail) {
       topic.dispatchEvent(new Event("input", {bubbles: true}));
       topic.dispatchEvent(new Event("change", {bubbles: true}));
     });
+  }
+
+  if (includePaper) {
+    const field = includePaper.closest("label");
+    const arrow = document.querySelector("#draft-link img");
+    for (const link of document.querySelectorAll(".inquiry-topics .research-papers a")) {
+      const name = link.textContent.trim();
+      const discuss = document.createElement("a");
+      discuss.className = "discuss-paper";
+      discuss.href = "#message";
+      discuss.setAttribute("aria-label", "Discuss " + name);
+      discuss.textContent = "Discuss";
+      if (arrow) discuss.append(arrow.cloneNode());
+      discuss.addEventListener("click", event => {
+        if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        paper = {name, url: "https://diwen.ai/publications.html" + link.hash};
+        field.querySelector("span").textContent = "Include " + name + " paper link";
+        field.hidden = false;
+        includePaper.checked = true;
+        includePaper.dispatchEvent(new Event("input", {bubbles: true}));
+      });
+      link.after(discuss);
+    }
   }
 
   const preview = collaborationForm.querySelector(".draft-preview");

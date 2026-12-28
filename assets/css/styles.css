@@ -1052,6 +1052,37 @@ h3 {
   color: var(--muted);
 }
 
+.research-papers .discuss-paper {
+  gap: 0.3rem;
+  margin-inline-start: auto;
+  text-decoration: none;
+}
+
+@container inquiries (34rem <= width < 51rem) {
+  .research-papers .discuss-paper { margin-inline-start: 0; }
+}
+
+.discuss-paper:hover { text-decoration: underline; }
+.discuss-paper img { transform: rotate(180deg); }
+
+.draft-paper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin: -0.75rem 0 0.75rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.draft-paper input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent-dark);
+}
+
 .section.inquiry-start {
   padding-bottom: 1.5rem;
   container: inquiry-start / inline-size;
