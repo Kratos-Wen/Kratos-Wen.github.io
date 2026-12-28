@@ -219,6 +219,7 @@ function demoPosition(id, seconds) {
     waitTimer = setTimeout(() => {
       if (video.error || video.readyState >= 3 || video.ended) return;
       retry.removeAttribute('aria-disabled');
+      if (viewer.open && video.seeking) viewer.close();
       message.textContent = 'Still loading video.';
       error.hidden = false;
     }, 8000);
@@ -378,6 +379,9 @@ function demoPosition(id, seconds) {
   const stage = viewer.querySelector('.figure-stage');
   const canvas = stage.querySelector('canvas');
   const frameNote = viewer.querySelector('.frame-note');
+  const framePrev = viewer.querySelector('.frame-prev');
+  const frameNext = viewer.querySelector('.frame-next');
+  const frameShare = viewer.querySelector('.frame-share');
   const zoomIn = viewer.querySelector('.frame-in');
   const zoomOut = viewer.querySelector('.frame-out');
   let magnification = 1;
@@ -385,7 +389,7 @@ function demoPosition(id, seconds) {
     if (!viewer.open) return;
     magnification = Math.max(1, Math.min(8, level));
     frameNote.tabIndex = frameNote.scrollHeight > frameNote.clientHeight ? 0 : -1;
-    const controlsHeight = viewer.querySelector('.frame-tools').offsetHeight + frameNote.offsetHeight;
+    const controlsHeight = viewer.querySelector('.frame-tools').offsetHeight + frameNote.parentElement.offsetHeight;
     const ratio = canvas.width / canvas.height;
     const width = Math.min(viewer.clientWidth, Math.max(1, window.innerHeight - controlsHeight - 16) * ratio);
     viewer.style.setProperty('--frame-controls', controlsHeight + 'px');
@@ -405,7 +409,8 @@ function demoPosition(id, seconds) {
   function scaleFrame(factor) {
     fitFrame(magnification * factor, ...frameCenter());
   }
-  viewer.querySelector('.frame-share').addEventListener('click', () => {
+  frameShare.addEventListener('click', () => {
+    if (frameShare.getAttribute('aria-disabled') === 'true') return;
     // Relative coordinates keep the focus point visible across viewport sizes.
     const center = frameCenter().map(value => Math.round(value * 1000));
     const time = Math.round(video.currentTime * 1000) / 1000;
@@ -459,8 +464,29 @@ function demoPosition(id, seconds) {
     } else inspectFrame();
   });
   video.addEventListener('emptied', () => video.removeEventListener('seeked', inspectFrame));
-  function inspectFrame() {
-    if (!video.paused || viewer.open || video.error) return;
+  function frameStep(index) {
+    // The opening note is a separate stop only when the first chapter starts later.
+    if (index === -1 && current.chapters[0].time > 0) return {time: 0, label: 'Introduction'};
+    return current.chapters[index];
+  }
+  function labelStep(button, direction, step) {
+    const target = step ? ': ' + step.label + ' (' + demoPosition(current.id, step.time).label + ')' : '';
+    button.title = direction + ' chapter' + target;
+    button.setAttribute('aria-label', button.title);
+    button.setAttribute('aria-disabled', String(!step));
+  }
+  function moveFrame(direction) {
+    const step = frameStep(activeChapter + direction);
+    if (!step || video.seeking || video.error) return;
+    token++;
+    clearFeedback();
+    frameFeedback.textContent = 'Loading...';
+    for (const button of [framePrev, frameNext, frameShare]) button.setAttribute('aria-disabled', 'true');
+    video.currentTime = step.time;
+  }
+  framePrev.addEventListener('click', () => moveFrame(-1));
+  frameNext.addEventListener('click', () => moveFrame(1));
+  function drawFrame() {
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     canvas.getContext('2d').drawImage(video, 0, 0);
@@ -470,6 +496,13 @@ function demoPosition(id, seconds) {
     const chapter = current.chapters[activeChapter];
     setNote(frameNote, chapter?.detail || current.reading, chapter?.label);
     frameNote.scrollTop = 0;
+    labelStep(framePrev, 'Previous', frameStep(activeChapter - 1));
+    labelStep(frameNext, 'Next', frameStep(activeChapter + 1));
+    frameShare.removeAttribute('aria-disabled');
+  }
+  function inspectFrame() {
+    if (!video.paused || viewer.open || video.error) return;
+    drawFrame();
     viewer.showModal();
     if (sharedFrame) {
       const [level, x, y] = sharedFrame;
@@ -492,13 +525,19 @@ function demoPosition(id, seconds) {
   video.addEventListener('timeupdate', updateChapter);
   video.addEventListener('seeked', () => {
     updateChapter();
-    if (sharedFrame && viewer.showModal && video.readyState >= 2) {
+    if (viewer.open && !video.seeking && video.readyState >= 2) {
+      const center = frameCenter();
+      clearFeedback();
+      drawFrame();
+      fitFrame(magnification, ...center);
+    } else if (sharedFrame && viewer.showModal && video.readyState >= 2) {
       inspectFrame();
     }
   });
   video.addEventListener('play', () => { sharedFrame = null; });
   video.addEventListener('error', () => {
     if (!video.error) return;
+    if (viewer.open) viewer.close();
     inspect.hidden = true;
     clearTimeout(waitTimer);
     pendingTime ??= video.currentTime;

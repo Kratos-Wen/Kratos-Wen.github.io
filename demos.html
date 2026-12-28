@@ -8,7 +8,7 @@
     <link rel="canonical" href="https://diwen.ai/demos.html" />
     <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="256x256" />
     <link rel="stylesheet" href="assets/css/styles.css" />
-    <link rel="stylesheet" href="assets/css/demos.css?v=294" />
+    <link rel="stylesheet" href="assets/css/demos.css?v=295" />
     <link rel="stylesheet" href="assets/css/discuss.css" />
   </head>
   <body class="demo-page">
@@ -122,7 +122,11 @@
       <div class="figure-stage" role="region" aria-label="Video frame" tabindex="0">
         <canvas role="img" aria-labelledby="frame-note"></canvas>
       </div>
-      <p class="frame-note" id="frame-note"></p>
+      <div class="frame-context">
+        <button type="button" class="icon-button frame-prev" aria-label="Previous chapter"><img src="assets/icons/chevron-left.svg" alt="" width="18" height="18" /></button>
+        <p class="frame-note" id="frame-note" aria-live="polite" aria-atomic="true"></p>
+        <button type="button" class="icon-button frame-next" aria-label="Next chapter"><img src="assets/icons/chevron-right.svg" alt="" width="18" height="18" /></button>
+      </div>
     </dialog>
     <dialog id="share-card" aria-labelledby="share-name" aria-describedby="share-position">
       <form method="dialog">
@@ -184,7 +188,7 @@
     <script src="assets/js/main.js"></script>
     <script src="assets/js/demo-data.js?v=294"></script>
     <script defer src="assets/js/qr-creator.min.js"></script>
-    <script src="assets/js/demos.js?v=294"></script>
+    <script src="assets/js/demos.js?v=295"></script>
     <script src="assets/js/discuss.js"></script>
   </body>
 </html>
