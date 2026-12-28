@@ -403,6 +403,11 @@
           <span role="status"></span>
         </div>
         <img class="figure-image" alt="" draggable="false">
+      </div>
+      <div class="figure-guide" role="group" aria-label="Left hand timeline (PPR-L)" hidden>
+        <span>Left hand (PPR-L)</span>
+        <button type="button" data-region="anomaly" aria-label="Anomaly: zoom to the left-hand spatial anomaly">Anomaly</button>
+        <button type="button" data-region="recovery" aria-label="Recovery: zoom to the left-hand recovery interval">Recovery</button>
       </div>`;
     document.body.append(dialog);
     const close = dialog.querySelector('.figure-close');
@@ -411,6 +416,8 @@
     const pending = stage.querySelector('.figure-pending');
     const preview = pending.querySelector('img');
     const status = pending.querySelector('span');
+    const guide = dialog.querySelector('.figure-guide');
+    let fallback = null;
     const zoomIn = dialog.querySelector('.zoom-in');
     const zoomOut = dialog.querySelector('.zoom-out');
     const fit = dialog.querySelector('.zoom-fit');
@@ -441,14 +448,28 @@
       zoom(next, (stage.scrollLeft + stage.clientWidth / 2) / stage.scrollWidth,
         (stage.scrollTop + stage.clientHeight / 2) / stage.scrollHeight);
     }
+    // Centers of the two labeled intervals in the 2370 x 900 IMPACT overview.
+    guide.addEventListener('click', event => {
+      const region = event.target.dataset.region;
+      if (!region) return;
+      const x = region === 'anomaly' ? 719 : 1534;
+      zoom(Math.min(2, stage.clientWidth / 215), x / 2370, 850 / 900);
+    });
     const reset = () => zoom(0);
     image.addEventListener('load', () => {
+      guide.hidden = !fallback || image.naturalWidth !== 2370 || image.naturalHeight !== 900;
       pending.hidden = true;
       image.hidden = false;
       fit.disabled = zoomIn.disabled = zoomOut.disabled = false;
       reset();
     });
     image.addEventListener('error', () => {
+      if (fallback) {
+        image.src = fallback;
+        dialog.querySelector('.figure-original').href = fallback;
+        fallback = null;
+        return;
+      }
       status.textContent = 'Full-size image unavailable.';
     });
     fit.addEventListener('click', reset);
@@ -531,7 +552,9 @@
         preview.hidden = !source.naturalWidth || source.currentSrc === source.src;
         if (!preview.hidden) preview.src = source.currentSrc;
         status.textContent = 'Loading full-size image…';
-        image.src = source.src;
+        guide.hidden = true;
+        fallback = source.dataset.impactDetail ? source.src : null;
+        image.src = source.dataset.impactDetail || source.src;
         image.alt = source.alt;
         const title = dialog.querySelector('#figure-title');
         title.textContent = thumbnail.closest('.publication').querySelector('h3').textContent;

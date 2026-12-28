@@ -1400,6 +1400,52 @@ body.figure-open {
   grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
 }
 
+.figure-guide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 16px;
+  flex-wrap: wrap;
+  padding: 4px 12px;
+  border-top: 1px solid var(--line);
+  font-size: .9375rem;
+  color: var(--muted);
+}
+
+.figure-guide button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--accent-dark);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.figure-guide button::before {
+  content: "";
+  width: 14px;
+  height: 9px;
+  background: #ffd9d9;
+  border: 1px solid #bf2323;
+}
+
+.figure-guide [data-region="recovery"]::before {
+  background: #c4e3f7;
+  border-color: #1274a6;
+}
+
+.figure-guide button:hover { text-decoration: underline; }
+
+@media (max-width: 24em) {
+  .figure-guide { gap: 0 16px; }
+  .figure-guide > span { width: 100%; text-align: center; }
+}
+
 .figure-dialog::backdrop { background: rgba(15, 30, 32, 0.72); }
 
 .figure-tools {
