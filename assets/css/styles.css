@@ -1335,6 +1335,7 @@ body.modal-open {
 }
 
 .cite-dialog {
+  container: citation / inline-size;
   width: min(760px, calc(100% - 32px));
   max-width: none;
   max-height: min(780px, calc(100vh - 32px));
@@ -1394,7 +1395,7 @@ body.modal-open {
   font-size: .875rem;
   line-height: 1.4;
 }
-.cite-copy, .cite-close, .cite-save, .cite-link {
+.cite-plain, .cite-copy, .cite-close, .cite-save, .cite-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1420,8 +1421,9 @@ body.modal-open {
 }
 .cite-close { width:44px; flex-shrink: 0; }
 .cite-copy { padding: 0 16px; color: white; background: var(--accent-dark); }
-.cite-close:hover, .cite-link:hover, .cite-save:hover { background: var(--accent-soft); text-decoration:none; }
-.cite-link[aria-disabled], .cite-copy[aria-disabled] { cursor: progress; }
+.cite-plain { border: 1px solid var(--line); background: white; color: var(--accent-dark); }
+.cite-plain:hover, .cite-close:hover, .cite-link:hover, .cite-save:hover { background: var(--accent-soft); text-decoration:none; }
+.cite-dialog [aria-disabled] { cursor: progress; }
 .cite-copy:hover { background: #004f4a; }
 @media (max-width: 560px), (max-height: 450px) {
   .cite-dialog-header { padding: 6px 6px 6px 14px; gap: 4px; }
@@ -1430,12 +1432,33 @@ body.modal-open {
   .cite-bibtex { padding: 10px; font-size: .8125rem; }
   .cite-actions { padding: 10px 14px; gap: 6px; }
   .cite-save { padding-inline: 6px; }
-  .cite-copy { padding-inline: 12px; }
+  .cite-plain, .cite-copy { padding-inline: 8px; }
 }
-@media (max-width: 480px) {
+@container citation (width < 36rem) {
   .cite-status:not(:empty) { flex-basis: 100%; }
-  .cite-save { margin-right: auto; }
+  .cite-save { margin-right: auto; min-width: 44px; }
   .cite-status:empty { display:none; }
+}
+@container citation (width < 21rem) {
+  .cite-save span { display: none; }
+  .cite-plain, .cite-copy { padding-inline: 5px; font-size: .875rem; line-height: 1.3; }
+}
+@container citation (width < 17rem) {
+  .cite-link span { display: none; }
+  .cite-link { width: 44px; flex-shrink: 0; }
+  .cite-dialog h2 { font-size: 1rem; }
+  .cite-actions {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .cite-status { grid-column: 1 / -1; }
+  .cite-plain, .cite-copy { align-self: stretch; }
+}
+@container citation (width < 13rem) {
+  .cite-actions { grid-template-columns: 44px minmax(0, 1fr); }
+  .cite-save { grid-row: span 2; }
 }
 
 .site-footer {

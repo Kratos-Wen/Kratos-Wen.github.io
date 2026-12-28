@@ -760,9 +760,9 @@ if (citeButtons.length) {
   dialog.innerHTML = `
     <div class="cite-dialog-header">
       <h2 id="cite-modal-title">Citation</h2>
-      <button class="cite-link" type="button" title="Copy link to this publication">
+      <button class="cite-link" type="button" aria-label="Copy link to this publication" title="Copy link to this publication">
         <img src="assets/icons/link.svg" alt="" width="17" height="17">
-        Copy link
+        <span>Copy link</span>
       </button>
       <button class="cite-close" type="button" aria-label="Close citation" title="Close citation" autofocus>
         <img src="assets/icons/x.svg" alt="" width="20" height="20">
@@ -777,8 +777,9 @@ if (citeButtons.length) {
       <span class="cite-status" role="status"></span>
       <a class="cite-save" aria-label="Download BibTeX file" title="Download BibTeX file">
         <img src="assets/icons/download.svg" alt="" width="18" height="18">
-        .bib
+        <span>.bib</span>
       </a>
+      <button class="cite-plain" type="button" title="Copy citation as plain text">Copy citation</button>
       <button class="cite-copy" type="button">Copy BibTeX</button>
     </div>`;
   document.body.append(dialog);
@@ -788,7 +789,9 @@ if (citeButtons.length) {
   const bib = dialog.querySelector(".cite-bibtex");
   const save = dialog.querySelector(".cite-save");
   const copy = dialog.querySelector(".cite-copy");
+  const plain = dialog.querySelector(".cite-plain");
   const link = dialog.querySelector(".cite-link");
+  const copyButtons = [plain, copy, link];
   const url = dialog.querySelector(".cite-url");
   const status = dialog.querySelector(".cite-status");
   let trigger, resetTimer;
@@ -804,8 +807,7 @@ if (citeButtons.length) {
       request++;
       clearTimeout(resetTimer);
       status.textContent = "";
-      copy.removeAttribute("aria-disabled");
-      link.removeAttribute("aria-disabled");
+      copyButtons.forEach(control => control.removeAttribute("aria-disabled"));
       url.hidden = true;
       url.value = "https://diwen.ai/publications.html#" + key;
       text.textContent = entry.citation;
@@ -832,28 +834,29 @@ if (citeButtons.length) {
     trigger?.focus({preventScroll: true});
   });
 
-  function selectBibTeX() {
+  function selectReference(source) {
     body.focus({preventScroll: true});
-    body.scrollTop += bib.getBoundingClientRect().top - body.getBoundingClientRect().top;
+    body.scrollTop = 0;
+    if (source === bib) body.scrollTop = bib.getBoundingClientRect().top - body.getBoundingClientRect().top;
     const selection = window.getSelection();
-    selection?.selectAllChildren(bib);
-    return selection?.toString() === bib.textContent;
+    selection?.selectAllChildren(source);
+    return selection?.toString() === source.textContent;
   }
 
   async function copyReference(event) {
     if (copy.hasAttribute("aria-disabled")) return;
     const isLink = event.currentTarget === link;
+    const source = event.currentTarget === plain ? text : bib;
     const id = ++request;
     clearTimeout(resetTimer);
-    copy.setAttribute("aria-disabled", "true");
-    link.setAttribute("aria-disabled", "true");
+    copyButtons.forEach(control => control.setAttribute("aria-disabled", "true"));
     status.textContent = "Copying...";
     let copied = false;
     try {
       if (navigator.clipboard?.writeText && window.isSecureContext) {
-        await navigator.clipboard.writeText(isLink ? url.value : bib.textContent);
+        await navigator.clipboard.writeText(isLink ? url.value : source.textContent);
         copied = true;
-      } else if (!isLink && selectBibTeX()) {
+      } else if (!isLink && selectReference(source)) {
         copied = document.execCommand?.("copy") === true;
       }
     } catch {
@@ -862,11 +865,10 @@ if (citeButtons.length) {
 
     // Do not announce a late response in another paper's dialog.
     if (!dialog.open || request !== id) return;
-    copy.removeAttribute("aria-disabled");
-    link.removeAttribute("aria-disabled");
+    copyButtons.forEach(control => control.removeAttribute("aria-disabled"));
     url.hidden = true;
     if (copied) {
-      status.textContent = isLink ? "Link copied" : "Copied";
+      status.textContent = isLink ? "Link copied" : source === text ? "Citation copied" : "BibTeX copied";
       resetTimer = setTimeout(() => { status.textContent = ""; }, 1800);
     } else if (isLink) {
       url.hidden = false;
@@ -874,12 +876,13 @@ if (citeButtons.length) {
       url.focus({preventScroll: true});
       url.select();
       status.textContent = "Copy failed. Link selected.";
+    } else if (source === text) {
+      status.textContent = selectReference(text) ? "Copy failed. Citation selected." : "Select the citation to copy it.";
     } else {
-      status.textContent = selectBibTeX() ? "Copy failed. BibTeX selected." : "Copy failed. Download the .bib file.";
+      status.textContent = selectReference(bib) ? "Copy failed. BibTeX selected." : "Copy failed. Download the .bib file.";
     }
   }
-  copy.addEventListener("click", copyReference);
-  link.addEventListener("click", copyReference);
+  copyButtons.forEach(control => control.addEventListener("click", copyReference));
 }
 
 const inquiryTemplate = document.querySelector("#inquiry-template");
