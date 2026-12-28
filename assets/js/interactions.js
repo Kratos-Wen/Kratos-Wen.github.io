@@ -130,7 +130,16 @@
       }
     }
     if (resource.length > 1) year.after(resource);
-    count.before(order);
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'publication-reset';
+    reset.textContent = 'Reset';
+    reset.setAttribute('aria-label', 'Reset all publication filters');
+    const results = document.createElement('div');
+    results.className = 'publication-summary';
+    count.before(order, results);
+    results.append(reset, count);
+    count.tabIndex = -1;
     const longestName = Math.max(0, ...[...names.keys()].map(name => name.split(' ').length));
     function terms(value) {
       const words = value.replace(/\b(arxiv|doi):\s+(?=\d)/g, '$1:').split(/\s+/).filter(Boolean);
@@ -301,11 +310,18 @@
         if (inYear) visible += countInYear;
         else if (countInYear) alternatives.push({year: group.year, size: countInYear});
       });
-      count.textContent = visible === total ? `${total} entries` : `${visible} of ${total} entries`;
+      count.textContent = visible === total ? `${total} entries` : `${visible} of ${total}`;
+      if (visible !== total) {
+        const unit = document.createElement('span');
+        unit.className = 'count-unit';
+        unit.textContent = ' entries';
+        count.append(unit);
+      }
       empty.hidden = visible > 0;
       if (!visible) showAlternatives(alternatives, sameYear, allYears, otherPositions);
       else empty.replaceChildren();
       clear.hidden = !query.value;
+      reset.disabled = !year.value && !resource.value && !firstAuthor.checked;
       // A stale fragment would undo the user's search when navigating back.
       const target = document.querySelector('.citation-list > li:target, .year-block:target');
       const dropTarget = !navigating && target?.hidden;
@@ -327,6 +343,14 @@
       query.value = '';
       filter();
       query.focus();
+    });
+    reset.addEventListener('click', () => {
+      query.value = '';
+      year.value = '';
+      resource.value = '';
+      firstAuthor.checked = false;
+      filter();
+      count.focus({preventScroll: true});
     });
     // A same-page publication link can point into a filtered-out year or search result.
     function revealLinkedPaper() {
