@@ -394,6 +394,7 @@
           </button>
           <button type="button" class="icon-button zoom-in" title="Zoom in" aria-label="Zoom in">${icon('zoom-in')}</button>
         </div>
+        <button type="button" class="compare-toggle" hidden>Compare corruptions</button>
         <button class="icon-button figure-close" type="button" aria-label="Close figure" title="Close figure" autofocus>${icon('x')}</button>
       </div>
       <h2 id="figure-title"></h2>
@@ -404,6 +405,7 @@
         </div>
         <div class="figure-frame"><img class="figure-image" alt="" draggable="false"></div>
       </div>
+      <div class="corruption-pair" hidden></div>
       <div class="figure-guide" role="group" aria-label="Left hand timeline (PPR-L)" hidden>
         <span>Left hand (PPR-L)</span>
         <button type="button" data-region="anomaly" aria-label="Anomaly: zoom to the left-hand spatial anomaly">Anomaly</button>
@@ -427,12 +429,60 @@
     const status = pending.querySelector('span');
     const guide = dialog.querySelector('.figure-guide');
     const tasks = dialog.querySelector('.task-guide');
+    const pair = dialog.querySelector('.corruption-pair');
+    const compare = dialog.querySelector('.compare-toggle');
+    const zoomTools = dialog.querySelector('.figure-zoom');
     const note = tasks.querySelector('p');
     let fallback = null;
     const zoomIn = dialog.querySelector('.zoom-in');
     const zoomOut = dialog.querySelector('.zoom-out');
     const fit = dialog.querySelector('.zoom-fit');
     let scale = 0, drag = null, moved = false;
+
+    // Row order and inner edges of the 20 samples in the RoHOI paper figure.
+    function buildPair() {
+      const names = [
+        'Salt-and-Pepper Noise', 'Motion Blur', 'Defocus Blur', 'Gaussian Blur', 'Glass Blur',
+        'JPEG Artifacts', 'Speckle Noise', 'Gaussian Noise', 'Shot Noise', 'Packet Loss',
+        'Moire Pattern', 'Exposure', 'Rainbow Effect', 'Occlusion', 'Vignette Effect',
+        'Screen Crack', 'Elastic Transform', 'Perspective Distortion', 'Pixelation', 'Zoom Blur'
+      ];
+      for (const [side, initial] of [['Left', 1], ['Right', 13]]) {
+        const sample = document.createElement('div');
+        sample.innerHTML = `
+          <div class="sample-view"><div><img></div></div>
+          <label><span></span>${icon('chevron-right')}
+            <select aria-label="${side} corruption" autocomplete="off"></select>
+          </label>`;
+        const crop = sample.querySelector('img');
+        crop.src = image.src;
+        const select = sample.querySelector('select');
+        names.forEach((name, i) => select.add(new Option(name, i)));
+        select.selectedIndex = initial;
+        function render() {
+          const i = select.selectedIndex;
+          const x = [82, 311, 539, 768, 997][i % 5];
+          const y = [81, 388, 688, 988][Math.floor(i / 5)];
+          crop.style.transform = `translate(${-100 * x / 1200}%, ${-100 * y / 1236}%)`;
+          crop.alt = `Snowboarder with ${names[i].toLowerCase()}`;
+          sample.querySelector('span').textContent = names[i];
+        }
+        select.addEventListener('change', render);
+        render();
+        pair.append(sample);
+      }
+    }
+
+    function compareSamples(active) {
+      if (active && !pair.childElementCount) buildPair();
+      pair.hidden = !active;
+      stage.hidden = zoomTools.hidden = active;
+      compare.textContent = active ? 'Full figure' : 'Compare corruptions';
+    }
+    compare.addEventListener('click', () => {
+      compareSamples(pair.hidden);
+      if (!pair.hidden) pair.querySelector('select').focus({preventScroll: true});
+    });
 
     // The three columns in the 1200 x 900 figure share the same vertical extent.
     const examples = {
@@ -453,7 +503,7 @@
       return Math.min(1, stage.offsetWidth / image.naturalWidth, stage.offsetHeight / image.naturalHeight);
     }
     function zoom(next, x = 0.5, y = 0.5) {
-      if (!dialog.open || image.hidden || !image.complete || !image.naturalWidth) return;
+      if (!dialog.open || stage.hidden || image.hidden || !image.complete || !image.naturalWidth) return;
       const base = minimum();
       scale = Math.max(base, Math.min(2, next));
       image.style.width = Math.floor(image.naturalWidth * scale) + 'px';
@@ -513,6 +563,8 @@
     image.addEventListener('load', () => {
       guide.hidden = !fallback || image.naturalWidth !== 2370 || image.naturalHeight !== 900;
       tasks.hidden = image.dataset.figure !== 'microg4m' || image.naturalWidth !== 1200 || image.naturalHeight !== 900;
+      compare.hidden = image.dataset.figure !== 'rohoi' || image.naturalWidth !== 1200 ||
+        image.naturalHeight !== 1236 || !CSS.supports('width', '1cqw');
       pending.hidden = true;
       image.hidden = false;
       fit.disabled = zoomIn.disabled = zoomOut.disabled = false;
@@ -534,7 +586,7 @@
       new ResizeObserver(() => zoom(0)).observe(stage, {box: 'border-box'});
     } else window.addEventListener('resize', () => zoom(0));
     dialog.addEventListener('keydown', (event) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (stage.hidden || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === '+' || event.key === '=') step(1);
       else if (event.key === '-') step(-1);
       else if (event.key === '0') reset();
@@ -613,7 +665,8 @@
         if (!preview.hidden) preview.src = source.currentSrc;
         status.textContent = 'Loading full-size image…';
         selectedTask = null;
-        guide.hidden = tasks.hidden = true;
+        compareSamples(false);
+        guide.hidden = tasks.hidden = compare.hidden = true;
         image.dataset.figure = source.dataset.figure || '';
         fallback = source.dataset.impactDetail ? source.src : null;
         image.src = source.dataset.impactDetail || source.src;
