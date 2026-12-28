@@ -608,6 +608,10 @@ h3 {
   padding-top: 40px;
 }
 
+#news-title {
+  scroll-margin-top: max(90px, calc(36px + 2.8rem));
+}
+
 .news-list {
   display: grid;
   gap: 0.7rem;
@@ -622,6 +626,16 @@ h3 {
   gap: 1rem;
   border-top: 1px solid var(--line);
   padding-top: 0.7rem;
+}
+
+.news-list span {
+  text-wrap: pretty;
+}
+
+.news-list a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
 .news-list time {
