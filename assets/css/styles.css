@@ -1681,6 +1681,7 @@ body.figure-open {
   .figure-guide > span { width: 100%; text-align: center; }
 }
 
+.mica-preview,
 .microg-preview,
 .impact-preview {
   width: min(100%, 360px);
@@ -1739,6 +1740,7 @@ body.figure-open {
 
 .impact-timeline button:is(:hover, :focus-visible)::after { outline: 2px solid currentColor; }
 
+#mica,
 #microg4m { scroll-margin-top: max(80px, calc(30px + 2.8rem)); }
 
 /* The frame strip is y=112..446 in the 1200 x 900 overview. */
@@ -1775,6 +1777,43 @@ body.figure-open {
 .microg-examples span { color: var(--accent-dark); font-weight: 600; }
 .microg-examples img { width: 14px; height: 14px; }
 
+.mica-preview picture { position: relative; overflow: hidden; }
+
+.mica-preview:has(.mica-regions button:is(:hover, :focus-visible)) picture::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  top: var(--region-top);
+  left: var(--region-left);
+  width: var(--region-width);
+  height: var(--region-height);
+  outline: 2px solid var(--accent-dark);
+  border-radius: 4px;
+  box-shadow: 0 0 0 400px rgb(255 255 255 / 65%);
+}
+
+.mica-regions {
+  display: flex;
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+.mica-regions button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  color: var(--accent-dark);
+  font: inherit;
+  font-size: min(.9rem, 18px);
+  font-weight: 600;
+  background: none;
+  border: none;
+  cursor: zoom-in;
+}
+
+.mica-regions button:hover { text-decoration: underline; }
+
 .task-guide {
   padding: 0 12px 10px;
   border-top: 1px solid var(--line);
@@ -1788,6 +1827,7 @@ body.figure-open {
 }
 
 .task-guide button {
+  min-width: 44px;
   padding: 0;
   min-height: 44px;
   background: none;
@@ -2484,6 +2524,7 @@ body.figure-open {
   .paper-thumb,
   .impact-preview,
   .microg-preview,
+  .mica-preview,
   .figure-expand { margin-inline: auto; }
 
   .form-grid {

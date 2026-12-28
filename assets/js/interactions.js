@@ -483,12 +483,8 @@
         <button type="button" data-region="anomaly" aria-label="Anomaly: zoom to the left-hand spatial anomaly">Anomaly</button>
         <button type="button" data-region="recovery" aria-label="Recovery: zoom to the left-hand recovery interval">Recovery</button>
       </div>
-      <div class="task-guide" role="group" aria-label="MicroG-4M examples" hidden>
-        <div>
-          <button type="button" data-region="caption">Caption</button>
-          <button type="button" data-region="qa">Video QA</button>
-          <button type="button" data-region="actions">Actions</button>
-        </div>
+      <div class="task-guide" role="group" hidden>
+        <div></div>
         <p role="status"></p>
       </div>`;
     document.body.append(dialog);
@@ -560,13 +556,43 @@
       if (!pair.hidden) pair.querySelector('select').focus({preventScroll: true});
     });
 
-    // The three columns in the 1200 x 900 figure share the same vertical extent.
-    const examples = {
-      caption: {left: 0, right: 400, preview: 'Drew catches the ball', text: 'Drew hits a ball, then catches it as it returns.'},
-      qa: {left: 400, right: 670, preview: 'What time of day?', text: 'The astronaut waves. The time of day is not given.'},
-      actions: {left: 670, right: 1200, preview: 'Stand, hold and turn', text: 'The same person has three labels: stand, hold and turn.'}
+    // Regions in the original 1200 x 900 figures, shared by preview and viewer.
+    const figureGuides = {
+      microg4m: {
+        label: 'MicroG-4M examples',
+        overview: 'MicroG-4M pairs real mission footage with scenes from films.',
+        regions: {
+          caption: {label: 'Caption', left: 0, top: 446, width: 400, height: 340,
+            preview: 'Drew catches the ball', text: 'Drew hits a ball, then catches it as it returns.'},
+          qa: {label: 'Video QA', left: 400, top: 446, width: 270, height: 340,
+            preview: 'What time of day?', text: 'The astronaut waves. The time of day is not given.'},
+          actions: {label: 'Actions', left: 670, top: 446, width: 530, height: 340,
+            preview: 'Stand, hold and turn', text: 'The same person has three labels: stand, hold and turn.'}
+        }
+      },
+      mica: {
+        label: 'MICA architecture',
+        overview: 'MICA combines visual evidence and a spoken question to guide an assembly worker.',
+        regions: {
+          step: {label: 'Step', left: 242, top: 130, width: 495, height: 289,
+            text: 'Adaptive Step Fusion combines a state graph with image retrieval to estimate the assembly step.'},
+          context: {label: 'Context', left: 759, top: 135, width: 386, height: 308,
+            text: 'The question is paired with the step estimate, object labels, bounding boxes and depth.'},
+          agents: {label: 'Agents', left: 736, top: 474, width: 415, height: 392,
+            text: 'A router selects one of five agents. A safety checker reviews the response before speech output.'}
+        }
+      }
     };
-    const taskTop = 446, taskHeight = 340;
+    function regionButtons(guide) {
+      return Object.entries(guide.regions).map(([key, region]) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.region = key;
+        button.textContent = region.label;
+        return button;
+      });
+    }
+    let activeGuide;
     let selectedTask, interval, opener, openerPosition, linkedView;
     let copyRequest = 0, copyTimer;
     function clearCopy() {
@@ -608,10 +634,10 @@
 
     // Use the full stage before scrollbars appear. Anchor zoom to a point in the image.
     function minimum() {
-      const example = examples[selectedTask];
+      const example = activeGuide?.regions[selectedTask];
       if (example) {
-        return Math.min(2, (stage.offsetWidth - 18) / (example.right - example.left),
-          (stage.offsetHeight - 18) / taskHeight);
+        return Math.min(2, (stage.offsetWidth - 18) / example.width,
+          (stage.offsetHeight - 18) / example.height);
       }
       return Math.min(1, stage.offsetWidth / image.naturalWidth, stage.offsetHeight / image.naturalHeight);
     }
@@ -620,12 +646,12 @@
       const base = minimum();
       scale = Math.max(base, Math.min(2, next));
       image.style.width = Math.floor(image.naturalWidth * scale) + 'px';
-      const example = examples[selectedTask];
+      const example = activeGuide?.regions[selectedTask];
       if (example) {
         const ratio = image.offsetWidth / image.naturalWidth;
-        frame.style.width = Math.round((example.right - example.left) * ratio) + 'px';
-        frame.style.height = Math.round(taskHeight * ratio) + 'px';
-        image.style.transform = `translate(${-example.left * ratio}px, ${-taskTop * ratio}px)`;
+        frame.style.width = Math.round(example.width * ratio) + 'px';
+        frame.style.height = Math.round(example.height * ratio) + 'px';
+        image.style.transform = `translate(${-example.left * ratio}px, ${-example.top * ratio}px)`;
       } else {
         frame.style.removeProperty('width');
         frame.style.removeProperty('height');
@@ -659,11 +685,11 @@
     });
     function selectTask(key) {
       selectedTask = key;
-      const example = examples[key];
+      const example = activeGuide.regions[key];
       for (const button of tasks.querySelectorAll('button')) {
         button.setAttribute('aria-pressed', String(button.dataset.region === key));
       }
-      note.textContent = example?.text || 'MicroG-4M pairs real mission footage with scenes from films.';
+      note.textContent = example?.text || activeGuide.overview;
       zoom(0);
     }
     tasks.addEventListener('click', event => {
@@ -679,7 +705,12 @@
     }
     image.addEventListener('load', () => {
       guide.hidden = !fallback || image.naturalWidth !== 2370 || image.naturalHeight !== 900;
-      tasks.hidden = image.dataset.figure !== 'microg4m' || image.naturalWidth !== 1200 || image.naturalHeight !== 900;
+      activeGuide = figureGuides[image.dataset.figure];
+      tasks.hidden = !activeGuide || image.naturalWidth !== 1200 || image.naturalHeight !== 900;
+      if (!tasks.hidden) {
+        tasks.setAttribute('aria-label', activeGuide.label);
+        tasks.querySelector('div').replaceChildren(...regionButtons(activeGuide));
+      }
       compare.hidden = image.dataset.figure !== 'rohoi' || image.naturalWidth !== 1200 ||
         image.naturalHeight !== 1236 || !CSS.supports('width', '1cqw');
       pending.hidden = true;
@@ -687,7 +718,7 @@
       fit.disabled = zoomIn.disabled = zoomOut.disabled = false;
       reset();
       share.disabled = false;
-      if (!tasks.hidden && Object.hasOwn(examples, linkedView)) selectTask(linkedView);
+      if (!tasks.hidden && Object.hasOwn(activeGuide.regions, linkedView)) selectTask(linkedView);
       if (!guide.hidden && ['anomaly', 'recovery'].includes(linkedView)) focusInterval(linkedView);
       if (!compare.hidden && linkedView !== 'full') {
         compareSamples(true);
@@ -793,19 +824,37 @@
         shortcuts = guide.cloneNode(true);
         shortcuts.classList.add('impact-timeline');
         shortcuts.querySelector('span').textContent = 'Left-hand timeline';
-      } else if (source.dataset.figure === 'microg4m') {
-        shortcuts = tasks.querySelector('div').cloneNode(true);
-        shortcuts.className = 'microg-examples';
+      } else {
+        const config = figureGuides[source.dataset.figure];
+        if (!config) return;
+        shortcuts = document.createElement('div');
         shortcuts.setAttribute('role', 'group');
-        shortcuts.setAttribute('aria-label', tasks.getAttribute('aria-label'));
-        for (const button of shortcuts.querySelectorAll('button')) {
-          const label = document.createElement('span');
-          label.textContent = button.textContent;
-          button.replaceChildren(label, examples[button.dataset.region].preview);
-          button.insertAdjacentHTML('beforeend', icon('chevron-right'));
+        shortcuts.setAttribute('aria-label', config.label);
+        shortcuts.className = source.dataset.figure === 'mica' ? 'mica-regions' : 'microg-examples';
+        for (const button of regionButtons(config)) {
+          const region = config.regions[button.dataset.region];
+          if (region.preview) {
+            const label = document.createElement('span');
+            label.textContent = region.label;
+            button.replaceChildren(label, region.preview);
+            button.insertAdjacentHTML('beforeend', icon('chevron-right'));
+          }
+          shortcuts.append(button);
+        }
+        if (source.dataset.figure === 'mica') {
+          const highlight = (button) => {
+            const region = config.regions[button?.dataset.region];
+            if (!region) return;
+            picture.style.setProperty('--region-top', region.top / 9 + '%');
+            picture.style.setProperty('--region-left', region.left / 12 + '%');
+            picture.style.setProperty('--region-width', region.width / 12 + '%');
+            picture.style.setProperty('--region-height', region.height / 9 + '%');
+          };
+          shortcuts.addEventListener('focusin', event => highlight(event.target));
+          shortcuts.addEventListener('pointerover', event => highlight(event.target));
+          shortcuts.addEventListener('pointerout', () => highlight(document.activeElement));
         }
       }
-      if (!shortcuts) return;
       shortcuts.hidden = false;
       for (const button of shortcuts.querySelectorAll('button')) {
         button.setAttribute('aria-haspopup', 'dialog');
