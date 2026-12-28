@@ -601,6 +601,19 @@
             preview: 'Stand, hold and turn', text: 'The same person has three labels: stand, hold and turn.'}
         }
       },
+      gear8: {
+        label: 'Gear8 training data',
+        previewHeight: 540,
+        overview: 'The top two rows show how we build training images. The bottom row shows test images only.',
+        regions: {
+          masks: {label: 'Masks', left: 606, top: 190, width: 277, height: 165,
+            text: 'We mark the center of each part so SAM 2 can separate it from the rest of the video frame.'},
+          scenes: {label: 'Scenes', left: 619, top: 357, width: 260, height: 178,
+            text: 'We use 12 publicly available photos of industrial settings as backgrounds.'},
+          composite: {label: 'Composite', left: 919, top: 232, width: 279, height: 242,
+            text: 'We rotate and resize three to five parts, then paste them into each scene to train the detector.'}
+        }
+      },
       mica: {
         label: 'MICA architecture',
         overview: 'MICA combines visual evidence and a spoken question to guide an assembly worker.',
@@ -867,7 +880,8 @@
         shortcuts = document.createElement('div');
         shortcuts.setAttribute('role', 'group');
         shortcuts.setAttribute('aria-label', config.label);
-        shortcuts.className = source.dataset.figure === 'mica' ? 'mica-regions' : 'microg-examples';
+        const showRegions = !!expand.closest('.region-preview');
+        shortcuts.className = showRegions ? 'figure-regions' : 'microg-examples';
         for (const button of regionButtons(config)) {
           const region = config.regions[button.dataset.region];
           if (region.preview) {
@@ -878,14 +892,16 @@
           }
           shortcuts.append(button);
         }
-        if (source.dataset.figure === 'mica') {
+        if (showRegions) {
           const highlight = (button) => {
             const region = config.regions[button?.dataset.region];
             if (!region) return;
-            picture.style.setProperty('--region-top', region.top / 9 + '%');
+            const height = config.previewHeight || 900;
+            const offset = (900 - height) / 2;
+            picture.style.setProperty('--region-top', (region.top - offset) / height * 100 + '%');
             picture.style.setProperty('--region-left', region.left / 12 + '%');
             picture.style.setProperty('--region-width', region.width / 12 + '%');
-            picture.style.setProperty('--region-height', region.height / 9 + '%');
+            picture.style.setProperty('--region-height', region.height / height * 100 + '%');
           };
           shortcuts.addEventListener('focusin', event => highlight(event.target));
           shortcuts.addEventListener('pointerover', event => highlight(event.target));
