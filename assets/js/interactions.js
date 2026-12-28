@@ -89,6 +89,12 @@
     if (byline?.showModal) {
       const body = byline.querySelector('.byline-body');
       const list = body.querySelector('ol');
+      const authorCounts = new Map();
+      for (const {authors} of papers) {
+        for (const name of new Set(authors.map(author => author.display))) {
+          authorCounts.set(name, (authorCounts.get(name) || 0) + 1);
+        }
+      }
       for (const {element, authors} of papers) {
         const more = element.querySelector('.byline-more');
         if (!more || !authors.length) continue;
@@ -106,8 +112,25 @@
           body.querySelector('p').textContent = title;
           list.replaceChildren(...authors.map(({display}) => {
             const item = document.createElement('li');
-            item.textContent = display;
-            if (display === 'Di Wen') item.className = 'byline-self';
+            const size = authorCounts.get(display);
+            if (display === 'Di Wen' || size === 1) {
+              item.textContent = display;
+              if (display === 'Di Wen') item.className = 'byline-self';
+              return item;
+            }
+            const find = document.createElement('button');
+            find.type = 'button';
+            find.className = 'byline-search';
+            find.title = `Show all ${size} papers with ${display} in this archive`;
+            find.setAttribute('aria-label', find.title);
+            const number = document.createElement('span');
+            number.textContent = size + ' papers';
+            find.append(display + ' ', number);
+            find.addEventListener('click', () => {
+              byline.close();
+              searchAuthor(display, element);
+            });
+            item.append(find);
             return item;
           }));
           byline.showModal();
@@ -344,14 +367,28 @@
       filter();
       query.focus();
     });
-    reset.addEventListener('click', () => {
-      query.value = '';
+    function searchAuthor(display, paper) {
+      // An existing fragment can otherwise restore an unrelated paper on Back.
+      try {
+        const {bylineReturn, ...state} = history.state || {};
+        const position = {id: paper.id, top: paper.getBoundingClientRect().top};
+        history.replaceState({...state, bylineReturn: position}, '');
+        history.pushState(state, '', location.href.split('#')[0]);
+      } catch {
+        // Local previews can restrict history updates.
+      }
+      setSearch(display);
+      window.scrollTo({top: 0, behavior: 'instant'});
+    }
+    reset.addEventListener('click', () => setSearch(''));
+    function setSearch(value) {
+      query.value = value;
       year.value = '';
       resource.value = '';
       firstAuthor.checked = false;
       filter();
       count.focus({preventScroll: true});
-    });
+    }
     // A same-page publication link can point into a filtered-out year or search result.
     function revealLinkedPaper() {
       const paper = document.querySelector('.citation-list > li:target');
@@ -372,9 +409,15 @@
     tools.hidden = false;
     restoreFilters();
     filter(true);
-    window.addEventListener('popstate', () => {
+    window.addEventListener('popstate', event => {
       restoreFilters();
       filter(true);
+      const position = event.state?.bylineReturn;
+      if (position) requestAnimationFrame(() => {
+        const paper = document.getElementById(position.id);
+        if (!paper || paper.hidden) return;
+        window.scrollBy({top: paper.getBoundingClientRect().top - position.top, behavior: 'instant'});
+      });
     });
     window.addEventListener('hashchange', revealLinkedPaper);
   }
