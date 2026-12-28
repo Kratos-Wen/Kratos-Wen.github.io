@@ -2542,18 +2542,17 @@ body.figure-open {
 
   .nav-links {
     position: absolute;
-    inset: 100% 16px auto;
+    inset: 100% 0 auto;
     max-height: calc(100dvh - 100%);
     overflow-y: auto;
     overscroll-behavior: contain;
     display: none;
     grid-template-columns: minmax(0, 1fr);
-    gap: 4px 1rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
+    gap: 4px 8px;
+    border-block: 1px solid var(--line);
     background: var(--surface);
     box-shadow: var(--shadow);
-    padding: 8px 12px;
+    padding: 8px max(12px, (100% - 1080px) / 2);
   }
 
   .nav-links.is-open {
@@ -2564,12 +2563,23 @@ body.figure-open {
     display: flex;
     align-items: center;
     min-height: 44px;
-    padding: 0.4rem 0.5rem;
+    padding: 0.4rem 0.625rem;
     overflow-wrap: anywhere;
+    border-bottom: 0;
+    border-radius: 4px;
   }
+
+  .nav-links a:hover { background: var(--surface-muted); }
+
+  .nav-links a[aria-current] {
+    background: var(--accent-soft);
+    font-weight: 700;
+  }
+
+  .nav-links a:focus-visible { outline-offset: -2px; }
 }
 
-@media (min-width: 32em) {
+@media (min-width: 20em) {
   .nav-links.is-open { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
