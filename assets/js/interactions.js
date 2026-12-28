@@ -23,7 +23,8 @@
     const normalize = value => value.normalize('NFKD').toLowerCase()
       .replace(/[\u0300-\u036f\u00ad\u200b]/g, '').replace(/\u00df/g, 'ss')
       .replace(/[\u2010-\u2015\u2212]/g, '-');
-    const titleKey = value => value.replace(/\s+/g, '').replace(/\.$/, '');
+    // Ignore PDF line breaks and citation punctuation, but keep project suffixes like ++.
+    const titleKey = value => value.replace(/[^\p{L}\p{N}+]/gu, '');
 
     // Search within a single byline name, not a combination of different people.
     const names = new Map();
@@ -106,7 +107,7 @@
         element, ids, projects,
         resources: new Set(links.map(a => a.textContent.trim())),
         text: normalize(element.textContent),
-        title: titleKey(normalize(heading)),
+        heading, title: titleKey(normalize(heading)),
         listedFirst: bylineNames[0]?.display === 'Di Wen',
         authors: bylineNames,
       };
@@ -123,6 +124,21 @@
       };
     });
     const papers = groups.flatMap(group => group.entries);
+    // A reference can contain both an extended title and the title of its earlier paper.
+    const byTitle = [...papers].sort((a, b) => b.title.length - a.title.length);
+    function referenceTitle(input) {
+      // In BibTeX, a note or book title may mention a different publication.
+      const bib = /^@\w+\s*[{(]/.test(input);
+      if (bib) {
+        const field = input.match(/,\s*title\s*=\s*[{"](.+?)[}"]\s*(?=,\s*\w+\s*=|[,\s]*[})]$)/);
+        const key = titleKey(field?.[1] || '');
+        return byTitle.find(paper => paper.title === key);
+      }
+      const key = titleKey(input);
+      const citation = /\b(?:19|20)\d{2}\b/.test(input);
+      return byTitle.find(paper => key === paper.title || (citation && key.includes(paper.title)));
+    }
+
     const byline = document.querySelector('#paper-authors');
     if (byline?.showModal) {
       const body = byline.querySelector('.byline-body');
@@ -221,7 +237,9 @@
     share.addEventListener('click', async () => {
       const version = ++shareVersion;
       const params = new URLSearchParams();
-      if (query.value.trim()) params.set('q', query.value.trim());
+      // Share the matched title, not a pasted bibliography entry with private notes.
+      const input = query.value.trim();
+      if (input) params.set('q', referenceTitle(normalize(input))?.heading || input);
       if (year.value) params.set('year', year.value);
       if (resource.value) params.set('with', resource.value);
       if (firstAuthor.checked) params.set('first', '1');
@@ -421,10 +439,9 @@
 
     const filter = (navigating = false) => {
       const input = normalize(query.value).trim();
-      const words = terms(input);
+      const reference = referenceTitle(input);
+      const words = reference ? [] : terms(input);
       const project = words.length === 1 && words[0].word ? projectKey(words[0].word) : '';
-      // A PDF title may lose spaces when its line breaks are pasted into a search box.
-      const title = titleKey(input);
       const alternatives = [];
       let otherPositions;
       visible = 0;
@@ -435,7 +452,7 @@
         group.entries.forEach(paper => {
           const {element} = paper;
           const hints = new Set();
-          const found = title === paper.title || words.every(term => matches(paper, term, hints));
+          const found = reference ? paper.title === reference.title : words.every(term => matches(paper, term, hints));
           if (firstAuthor.checked && !paper.listedFirst) {
             element.hidden = true;
             element.querySelector('.search-match')?.remove();
