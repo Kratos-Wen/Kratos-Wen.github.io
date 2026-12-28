@@ -52,9 +52,7 @@
       const name = row.querySelector('.resource-name');
       const topic = row.querySelector('span');
       const aliases = name.dataset.aliases || '';
-      // The site's BibTeX templates use either one or two pairs of braces for titles.
-      const entry = typeof citations !== 'undefined' && citations[name.hash.slice(1)];
-      const title = entry?.bibtex?.match(/^\s*title=\{+(.+?)\}+,/m)?.[1] || '';
+      const title = typeof citationTitle === 'function' ? citationTitle(name.hash.slice(1)) : '';
       const heading = normalize(title);
       const code = row.querySelector('a[href^="https://github.com/"][aria-label^="Code"]');
       const repo = code ? code.pathname.split('/').pop() : '';

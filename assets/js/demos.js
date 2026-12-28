@@ -76,6 +76,7 @@ function demoPosition(id, seconds) {
     }
     for (const cite of cites) {
       cite.dataset.citeKey = work.key;
+      cite.setAttribute('aria-label', 'Cite ' + (work.paperTitle || work.name));
       cite.hidden = !cite.hasAttribute('aria-haspopup');
     }
   }

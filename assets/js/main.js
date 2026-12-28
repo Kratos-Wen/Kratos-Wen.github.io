@@ -752,6 +752,11 @@ const citations = {
   },
 };
 
+// The site's BibTeX templates use either one or two pairs of braces for titles.
+function citationTitle(key) {
+  return citations[key]?.bibtex.match(/^\s*title=\{+(.+?)\}+,/m)?.[1] || "";
+}
+
 const citeButtons = document.querySelectorAll("[data-cite-key]");
 
 if (citeButtons.length) {
@@ -799,6 +804,8 @@ if (citeButtons.length) {
   let request = 0;
 
   citeButtons.forEach(button => {
+    const title = citationTitle(button.dataset.citeKey);
+    if (title) button.setAttribute("aria-label", "Cite " + title);
     button.setAttribute("aria-haspopup", "dialog");
     button.addEventListener("click", () => {
       const key = button.dataset.citeKey;
@@ -811,7 +818,18 @@ if (citeButtons.length) {
       copyButtons.forEach(control => control.removeAttribute("aria-disabled"));
       url.hidden = true;
       url.value = "https://diwen.ai/publications.html#" + key;
-      text.textContent = entry.citation;
+      const paper = citationTitle(key);
+      const start = paper ? entry.citation.indexOf(paper) : -1;
+      if (start >= 0) {
+        const heading = document.createElement("strong");
+        heading.id = "cite-paper-title";
+        heading.textContent = paper;
+        text.replaceChildren(entry.citation.slice(0, start), heading, entry.citation.slice(start + paper.length));
+        dialog.setAttribute("aria-describedby", heading.id);
+      } else {
+        text.textContent = entry.citation;
+        dialog.removeAttribute("aria-describedby");
+      }
       bib.textContent = entry.bibtex;
       save.href = "data:application/x-bibtex;charset=utf-8," + encodeURIComponent(entry.bibtex);
       save.download = key + ".bib";
