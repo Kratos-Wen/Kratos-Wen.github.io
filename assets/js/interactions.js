@@ -68,16 +68,30 @@
       return doi ? 'doi:' + doi[1] : null;
     }
 
+    // Single-token title prefixes and explicit aliases are the only names we can join across spaces.
+    const projectNames = new Set();
+    const projectKey = word => word.replaceAll('-', '');
+
     function indexPaper(element) {
       const {authors, project, arxiv, doi} = element.dataset;
+      const heading = element.querySelector('strong').textContent;
+      const prefix = heading.match(/^([\w+-]+):/);
+      const projects = new Map();
+      const labels = project ? project.split(/\s+/) : [];
+      if (prefix) labels.push(prefix[1]);
+      for (const label of labels) {
+        const key = projectKey(normalize(label));
+        projects.set(key, label);
+        projectNames.add(key);
+      }
       const bylineNames = authors ? authors.split('; ').map(indexName) : [];
       const links = [...element.querySelectorAll('a[href]')];
       const ids = [...links.map(a => a.href), arxiv, doi].filter(Boolean).map(identifier).filter(Boolean);
       return {
-        element, ids, project,
+        element, ids, projects,
         resources: new Set(links.map(a => a.textContent.trim())),
         text: normalize(element.textContent),
-        title: titleKey(normalize(element.querySelector('strong').textContent)),
+        title: titleKey(normalize(heading)),
         listedFirst: bylineNames[0]?.display === 'Di Wen',
         authors: bylineNames,
       };
@@ -178,6 +192,15 @@
       const words = value.replace(/\b(arxiv|doi):\s+(?=\d)/g, '$1:')
         .replace(/(?:^|\s)(?:[a-z]\.)+(?=[a-z])/g, initials => initials.replaceAll('.', '. '))
         .split(/\s+/).filter(Boolean);
+      // Prefer "IMPACT HOI" to separate matches for "IMPACT" and "HOI".
+      for (let i = 0; i < words.length - 1; i++) {
+        for (let end = Math.min(words.length, i + 4); end > i + 1; end--) {
+          const joined = words.slice(i, end).join('');
+          if (!projectNames.has(projectKey(joined))) continue;
+          words.splice(i, end - i, joined);
+          break;
+        }
+      }
       // A given name and surname must belong to one person. Two surnames can be separate filters.
       if (words.length === 2) {
         const [first, last] = words.map(word => word.replace(/,$/, ''));
@@ -224,8 +247,9 @@
         hints.add(id.replace('arxiv:', 'arXiv:').replace('doi:', 'DOI: '));
         return true;
       }
-      if (paper.project && normalize(paper.project).replaceAll('-', '') === word.replaceAll('-', '')) {
-        hints.add(paper.project);
+      const project = paper.projects.get(projectKey(word));
+      if (project) {
+        hints.add(project);
         return true;
       }
       const author = paper.authors.find(a => a.family === word);
