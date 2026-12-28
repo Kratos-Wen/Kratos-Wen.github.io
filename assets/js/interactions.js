@@ -1033,21 +1033,62 @@
     }
   }
 
-  const sectionLinks = [...document.querySelectorAll('.nav-links a[href^="#"]')];
-  if (sectionLinks.length && 'IntersectionObserver' in window) {
-    const visible = new Map();
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => visible.set(entry.target.id, entry.isIntersecting));
-      const current = sectionLinks.find((link) => visible.get(link.hash.slice(1)));
-      sectionLinks.forEach((link) => {
-        if (link === current) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      });
-    }, {rootMargin: '-80px 0px -35% 0px'});
-    sectionLinks.forEach((link) => {
-      const section = document.querySelector(link.hash);
-      if (section) observer.observe(section);
-    });
+  const sections = [...document.querySelectorAll('.nav-links a[href^="#"]')]
+    .map(link => ({link, section: document.getElementById(link.hash.slice(1))}))
+    .filter(item => item.section);
+  if (sections.length) {
+    const query = document.querySelector('#resource-query');
+    const resources = sections.find(item => item.link.hash === '#resources');
+    let current;
+    let endTarget = location.hash;
+    let pending = false;
+    function updateLocation() {
+      pending = false;
+      const atEnd = document.documentElement.scrollHeight - scrollY <= innerHeight + 1;
+      let next = atEnd ? sections.at(-1).link : null;
+      for (const {link, section} of sections) {
+        // Use the same offset as native fragment navigation, including subpixel rounding.
+        const margin = parseFloat(getComputedStyle(section).scrollMarginTop);
+        const top = section.getBoundingClientRect().top;
+        if (!atEnd && top <= margin + 1) next = link;
+        // A short result list and Contact can share the last possible scroll position.
+        if (atEnd && top >= margin - 1 && link.hash === endTarget) {
+          next = link;
+          break;
+        }
+      }
+      if (query && resources && document.activeElement === query) {
+        const box = query.getBoundingClientRect();
+        if (box.top >= 0 && box.bottom <= innerHeight) next = resources.link;
+      }
+      if (next === current) return;
+      current?.removeAttribute('aria-current');
+      next?.setAttribute('aria-current', 'location');
+      current = next;
+    }
+    function scheduleLocation() {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(updateLocation);
+    }
+    window.addEventListener('scroll', scheduleLocation, {passive: true});
+    window.addEventListener('resize', scheduleLocation);
+    function selectTarget(hash) {
+      endTarget = hash;
+      scheduleLocation();
+    }
+    window.addEventListener('hashchange', () => selectTarget(location.hash));
+    window.addEventListener('pageshow', scheduleLocation);
+    // Re-selecting the same fragment fires no hashchange.
+    sections.forEach(({link}) => link.addEventListener('click', () => selectTarget(link.hash)));
+    query?.addEventListener('focus', scheduleLocation);
+    query?.addEventListener('blur', scheduleLocation);
+    query?.addEventListener('input', () => selectTarget('#resources'));
+    if ('ResizeObserver' in window) {
+      const observer = new ResizeObserver(scheduleLocation);
+      sections.forEach(({section}) => observer.observe(section));
+    }
+    updateLocation();
   }
 
   const card = document.querySelector('#share-card');
