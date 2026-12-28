@@ -386,6 +386,21 @@
       if (resource.selectedIndex < 0) resource.value = '';
     }
 
+    // Promote an exact project within its year in both reading and tab order.
+    function prioritizeProject(group, key) {
+      const entries = group.entries;
+      const match = key && entries.find(paper => !paper.element.hidden && paper.projects.has(key));
+      const first = match && entries.find(paper => !paper.element.hidden);
+      const next = match !== first ? match : undefined;
+      if (group.promoted === next && (!next || next.element.nextElementSibling === first.element)) return;
+      if (group.promoted) {
+        const previous = entries[entries.indexOf(group.promoted) - 1];
+        previous.element.after(group.promoted.element);
+      }
+      if (next) first.element.before(next.element);
+      group.promoted = next;
+    }
+
     let visible;
     function updateCount() {
       count.textContent = visible === total ? `${total} entries` : `${visible} of ${total}`;
@@ -400,6 +415,7 @@
     const filter = (navigating = false) => {
       const input = normalize(query.value).trim();
       const words = terms(input);
+      const project = words.length === 1 && words[0].word ? projectKey(words[0].word) : '';
       // A PDF title may lose spaces when its line breaks are pasted into a search box.
       const title = titleKey(input);
       const alternatives = [];
@@ -445,6 +461,7 @@
         });
         group.block.hidden = !inYear || countInYear === 0;
         if (group.link) group.link.hidden = group.block.hidden;
+        prioritizeProject(group, group.block.hidden || countInYear < 2 ? '' : project);
         if (inYear) visible += countInYear;
         else if (countInYear) alternatives.push({year: group.year, size: countInYear});
       });
