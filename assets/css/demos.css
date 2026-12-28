@@ -57,7 +57,7 @@
 .moments-heading { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 10px; }
 .moments-heading h3 { margin: 0; font-size: .9375rem; }
 .moment-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; }
-#show-moment { width: 44px; height: 44px; flex-basis: 44px; border: 0; }
+#inspect-frame, #show-moment { width: 44px; height: 44px; flex-basis: 44px; border: 0; }
 .moment-actions :focus-visible { outline-offset: -2px; }
 .share-codes canvas { display: block; width: 100%; height: auto; }
 #share-card { overflow-wrap: anywhere; }
@@ -66,8 +66,9 @@
   #share-name { font-size: min(1.65rem, 26px); }
   #share-position { font-size: min(.9375rem, 20px); }
 }
-@media (max-width: 360px) {
-  #copy-moment .ui-icon { display: none; }
+@media (max-width: 399px), (max-width: 25em) {
+  #copy-moment .moment-label { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+  .moment-actions { gap: 0; }
 }
 #copy-moment:not([hidden]) {
   display: inline-flex;
@@ -84,7 +85,43 @@
   cursor: pointer;
 }
 #copy-moment:hover { text-decoration: underline; }
-#copy-moment span { min-width: 6ch; text-align: left; font-variant-numeric: tabular-nums; }
+#copy-moment .moment-time { min-width: 6ch; text-align: left; font-variant-numeric: tabular-nums; }
+body:has(#frame-viewer[open]) { overflow: hidden; }
+#frame-viewer {
+  width: min(1440px, 100% - 16px);
+  max-width: none;
+  max-height: calc(100dvh - 16px);
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  color: var(--text);
+}
+#frame-viewer::backdrop { background: rgb(15 30 32 / 78%); }
+.frame-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.frame-tools .icon-button { width: 44px; height: 44px; flex-basis: 44px; border: 0; }
+.frame-tools [aria-disabled="true"] { opacity: .4; cursor: default; }
+.frame-tools :focus-visible { outline-offset: -3px; }
+#frame-label {
+  flex: 1 1 106px;
+  padding-inline: 6px;
+  font-size: min(.9375rem, 19px);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+#frame-viewer .figure-stage { height: min(var(--frame-height), calc(100dvh - var(--frame-header) - 16px)); }
+#frame-viewer canvas { flex: none; margin: auto; cursor: zoom-in; }
+#frame-viewer canvas.enlarged { cursor: grab; }
+#frame-viewer canvas.enlarged:active { cursor: grabbing; }
+@media (width < 300px) {
+  #frame-label { flex-basis: 100%; }
+  .frame-close { margin-left: auto; }
+}
 #manual-link textarea { width: 100%; margin-top: 12px; font: inherit; resize: none; padding: 8px; }
 #demo-status.copied {
   position: fixed;

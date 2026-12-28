@@ -57,7 +57,7 @@ function demoPosition(id, seconds) {
   error.replaceChildren(message, retry);
   const share = document.querySelector('.demo-share');
   const moment = document.querySelector('#copy-moment');
-  const clock = moment.querySelector('span');
+  const clock = moment.querySelector('.moment-time');
   const manual = document.querySelector('#manual-link');
   const qrButton = document.querySelector('#show-moment');
   const card = document.querySelector('#share-card');
@@ -300,6 +300,8 @@ function demoPosition(id, seconds) {
     token++;
     clearFeedback();
     if (manual.open) manual.close();
+    if (viewer.open) viewer.close();
+    inspect.hidden = true;
     if (card.open) card.close();
     document.querySelector('.cite-dialog[open]')?.close();
     moment.hidden = qrButton.hidden = true;
@@ -361,6 +363,87 @@ function demoPosition(id, seconds) {
       target?.focus({preventScroll: true});
     }
   }
+  // Inspect the decoded frame without the browser's playback overlay or a second media request.
+  const inspect = document.querySelector('#inspect-frame');
+  const viewer = document.querySelector('#frame-viewer');
+  const stage = viewer.querySelector('.figure-stage');
+  const canvas = stage.querySelector('canvas');
+  const zoomIn = viewer.querySelector('.frame-in');
+  const zoomOut = viewer.querySelector('.frame-out');
+  let magnification = 1;
+  function fitFrame(level = 1, x = .5, y = .5) {
+    if (!viewer.open) return;
+    magnification = Math.max(1, Math.min(8, level));
+    const header = viewer.querySelector('.frame-tools').offsetHeight;
+    const ratio = canvas.width / canvas.height;
+    const width = Math.min(viewer.clientWidth, Math.max(1, window.innerHeight - header - 16) * ratio);
+    viewer.style.setProperty('--frame-header', header + 'px');
+    viewer.style.setProperty('--frame-height', Math.floor(width * magnification / ratio) + 'px');
+    canvas.style.width = Math.floor(width * magnification) + 'px';
+    canvas.style.height = Math.floor(width * magnification / ratio) + 'px';
+    canvas.classList.toggle('enlarged', magnification > 1);
+    stage.scrollLeft = canvas.offsetWidth * x - stage.clientWidth / 2;
+    stage.scrollTop = canvas.offsetHeight * y - stage.clientHeight / 2;
+    zoomIn.setAttribute('aria-disabled', String(magnification === 8));
+    zoomOut.setAttribute('aria-disabled', String(magnification === 1));
+  }
+  function scaleFrame(factor) {
+    fitFrame(magnification * factor, (stage.scrollLeft + stage.clientWidth / 2) / stage.scrollWidth,
+      (stage.scrollTop + stage.clientHeight / 2) / stage.scrollHeight);
+  }
+  zoomIn.addEventListener('click', () => scaleFrame(2));
+  zoomOut.addEventListener('click', () => scaleFrame(.5));
+  viewer.querySelector('.frame-fit').addEventListener('click', () => fitFrame());
+  canvas.addEventListener('click', event => {
+    if (magnification > 1) return;
+    const rect = canvas.getBoundingClientRect();
+    fitFrame(2, (event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
+  });
+  // Touch and keyboard use native scrolling. Allow mouse drag on the enlarged frame.
+  canvas.addEventListener('pointerdown', event => {
+    if (magnification > 1 && event.pointerType === 'mouse' && event.button === 0) {
+      canvas.setPointerCapture(event.pointerId);
+    }
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (event.pointerType === 'mouse' && canvas.hasPointerCapture(event.pointerId)) {
+      stage.scrollLeft -= event.movementX;
+      stage.scrollTop -= event.movementY;
+    }
+  });
+  window.addEventListener('resize', () => fitFrame());
+  viewer.querySelector('.frame-close').addEventListener('click', () => viewer.close());
+  viewer.addEventListener('click', event => {
+    if (event.target === viewer) viewer.close();
+  });
+  viewer.addEventListener('close', () => {
+    if (!viewer.open) canvas.width = canvas.height = 0;
+  });
+  video.addEventListener('loadeddata', () => {
+    inspect.hidden = !viewer.showModal || !video.videoWidth;
+  });
+  inspect.addEventListener('click', () => {
+    if (video.readyState < 2 || video.seeking || video.error) return;
+    video.pause();
+    // With a poster, loadeddata can fire before the first frame is presented.
+    if (!video.currentTime) {
+      video.addEventListener('seeked', inspectFrame, {once: true});
+      video.currentTime = 0;
+    } else inspectFrame();
+  });
+  video.addEventListener('emptied', () => video.removeEventListener('seeked', inspectFrame));
+  function inspectFrame() {
+    if (!video.paused || viewer.open || video.error) return;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    updateChapter();
+    const {label} = demoPosition(current.id, video.currentTime);
+    viewer.querySelector('#frame-label').textContent = current.name + ' · ' + label;
+    canvas.setAttribute('aria-label', notes.querySelector(':not([hidden]).chapter-detail').textContent);
+    viewer.showModal();
+    fitFrame();
+  }
   video.addEventListener('loadedmetadata', () => {
     if (pendingTime !== null && pendingTime <= video.duration) video.currentTime = pendingTime;
     pendingTime = null;
@@ -376,6 +459,7 @@ function demoPosition(id, seconds) {
   video.addEventListener('seeked', updateChapter);
   video.addEventListener('error', () => {
     if (!video.error) return;
+    inspect.hidden = true;
     clearTimeout(waitTimer);
     pendingTime ??= video.currentTime;
     moment.hidden = qrButton.hidden = true;
