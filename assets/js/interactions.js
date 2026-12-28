@@ -402,29 +402,54 @@
           <img alt="">
           <span role="status"></span>
         </div>
-        <img class="figure-image" alt="" draggable="false">
+        <div class="figure-frame"><img class="figure-image" alt="" draggable="false"></div>
       </div>
       <div class="figure-guide" role="group" aria-label="Left hand timeline (PPR-L)" hidden>
         <span>Left hand (PPR-L)</span>
         <button type="button" data-region="anomaly" aria-label="Anomaly: zoom to the left-hand spatial anomaly">Anomaly</button>
         <button type="button" data-region="recovery" aria-label="Recovery: zoom to the left-hand recovery interval">Recovery</button>
+      </div>
+      <div class="task-guide" role="group" aria-label="MicroG-4M examples" hidden>
+        <div>
+          <button type="button" data-region="caption">Caption</button>
+          <button type="button" data-region="qa">Video QA</button>
+          <button type="button" data-region="actions">Actions</button>
+        </div>
+        <p role="status"></p>
       </div>`;
     document.body.append(dialog);
     const close = dialog.querySelector('.figure-close');
     const stage = dialog.querySelector('.figure-stage');
     const image = stage.querySelector('.figure-image');
+    const frame = image.parentElement;
     const pending = stage.querySelector('.figure-pending');
     const preview = pending.querySelector('img');
     const status = pending.querySelector('span');
     const guide = dialog.querySelector('.figure-guide');
+    const tasks = dialog.querySelector('.task-guide');
+    const note = tasks.querySelector('p');
     let fallback = null;
     const zoomIn = dialog.querySelector('.zoom-in');
     const zoomOut = dialog.querySelector('.zoom-out');
     const fit = dialog.querySelector('.zoom-fit');
     let scale = 0, drag = null, moved = false;
 
+    // The three columns in the 1200 x 900 figure share the same vertical extent.
+    const examples = {
+      caption: {left: 0, right: 400, text: 'Drew hits a ball, then catches it as it returns.'},
+      qa: {left: 400, right: 670, text: 'The astronaut waves. The time of day is not given.'},
+      actions: {left: 670, right: 1200, text: 'The same person has three labels: stand, hold and turn.'}
+    };
+    let selectedTask, opener, openerPosition;
+    const taskTop = 446, taskHeight = 340;
+
     // Use the full stage before scrollbars appear. Anchor zoom to a point in the image.
     function minimum() {
+      const example = examples[selectedTask];
+      if (example) {
+        return Math.min(2, (stage.offsetWidth - 18) / (example.right - example.left),
+          (stage.offsetHeight - 18) / taskHeight);
+      }
       return Math.min(1, stage.offsetWidth / image.naturalWidth, stage.offsetHeight / image.naturalHeight);
     }
     function zoom(next, x = 0.5, y = 0.5) {
@@ -432,8 +457,19 @@
       const base = minimum();
       scale = Math.max(base, Math.min(2, next));
       image.style.width = Math.floor(image.naturalWidth * scale) + 'px';
-      stage.scrollLeft = x * image.offsetWidth - stage.clientWidth / 2;
-      stage.scrollTop = y * image.offsetHeight - stage.clientHeight / 2;
+      const example = examples[selectedTask];
+      if (example) {
+        const ratio = image.offsetWidth / image.naturalWidth;
+        frame.style.width = Math.round((example.right - example.left) * ratio) + 'px';
+        frame.style.height = Math.round(taskHeight * ratio) + 'px';
+        image.style.transform = `translate(${-example.left * ratio}px, ${-taskTop * ratio}px)`;
+      } else {
+        frame.style.removeProperty('width');
+        frame.style.removeProperty('height');
+        image.style.removeProperty('transform');
+      }
+      stage.scrollLeft = x * frame.offsetWidth - stage.clientWidth / 2;
+      stage.scrollTop = y * frame.offsetHeight - stage.clientHeight / 2;
       stage.classList.toggle('magnified', scale > base);
       fit.querySelector('span').textContent = Math.round(scale * 100) + '%';
       zoomOut.setAttribute('aria-disabled', String(scale === base));
@@ -455,9 +491,28 @@
       const x = region === 'anomaly' ? 719 : 1534;
       zoom(Math.min(2, stage.clientWidth / 215), x / 2370, 850 / 900);
     });
-    const reset = () => zoom(0);
+    function selectTask(key) {
+      selectedTask = key;
+      const example = examples[key];
+      for (const button of tasks.querySelectorAll('button')) {
+        button.setAttribute('aria-pressed', String(button.dataset.region === key));
+      }
+      note.textContent = example?.text || 'MicroG-4M pairs real mission footage with scenes from films.';
+      zoom(0);
+    }
+    tasks.addEventListener('click', event => {
+      const key = event.target.dataset.region;
+      if (!key) return;
+      if (key === selectedTask) reset();
+      else selectTask(key);
+    });
+    function reset() {
+      if (tasks.hidden) zoom(0);
+      else selectTask(null);
+    }
     image.addEventListener('load', () => {
       guide.hidden = !fallback || image.naturalWidth !== 2370 || image.naturalHeight !== 900;
+      tasks.hidden = image.dataset.figure !== 'microg4m' || image.naturalWidth !== 1200 || image.naturalHeight !== 900;
       pending.hidden = true;
       image.hidden = false;
       fit.disabled = zoomIn.disabled = zoomOut.disabled = false;
@@ -476,8 +531,8 @@
     zoomIn.addEventListener('click', () => step(1));
     zoomOut.addEventListener('click', () => step(-1));
     if ('ResizeObserver' in window) {
-      new ResizeObserver(reset).observe(stage, {box: 'border-box'});
-    } else window.addEventListener('resize', reset);
+      new ResizeObserver(() => zoom(0)).observe(stage, {box: 'border-box'});
+    } else window.addEventListener('resize', () => zoom(0));
     dialog.addEventListener('keydown', (event) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === '+' || event.key === '=') step(1);
@@ -505,7 +560,7 @@
     image.addEventListener('lostpointercapture', () => { drag = null; });
     image.addEventListener('click', (event) => {
       if (moved) return;
-      if (scale > minimum()) return reset();
+      if (selectedTask || scale > minimum()) return reset();
       const rect = image.getBoundingClientRect();
       zoom(scale < 0.75 ? 1 : 1.5, (event.clientX - rect.left) / rect.width,
         (event.clientY - rect.top) / rect.height);
@@ -521,6 +576,9 @@
       document.body.classList.remove('figure-open');
       drag = null;
       image.style.removeProperty('width');
+      // Keep the same figure in view when rotation reflows the paper list.
+      const offset = opener.getBoundingClientRect().top - openerPosition * innerHeight;
+      if (Math.abs(offset) >= 1) window.scrollBy({top: offset, behavior: 'instant'});
     });
     thumbnails.forEach((thumbnail) => {
       const source = thumbnail.querySelector('img');
@@ -543,6 +601,8 @@
       expand.innerHTML = icon('expand');
       media.append(expand);
       expand.addEventListener('click', () => {
+        opener = expand;
+        openerPosition = expand.getBoundingClientRect().top / innerHeight;
         expand.focus({preventScroll: true});
         // currentSrc is the thumbnail; only the full-resolution image supports zoom.
         image.hidden = true;
@@ -552,7 +612,9 @@
         preview.hidden = !source.naturalWidth || source.currentSrc === source.src;
         if (!preview.hidden) preview.src = source.currentSrc;
         status.textContent = 'Loading full-size image…';
-        guide.hidden = true;
+        selectedTask = null;
+        guide.hidden = tasks.hidden = true;
+        image.dataset.figure = source.dataset.figure || '';
         fallback = source.dataset.impactDetail ? source.src : null;
         image.src = source.dataset.impactDetail || source.src;
         image.alt = source.alt;

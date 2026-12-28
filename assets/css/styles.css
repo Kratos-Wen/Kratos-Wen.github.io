@@ -1446,6 +1446,66 @@ body.figure-open {
   .figure-guide > span { width: 100%; text-align: center; }
 }
 
+.task-guide {
+  padding: 0 12px 10px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+.task-guide > div {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.task-guide button {
+  padding: 0;
+  min-height: 44px;
+  background: none;
+  border: none;
+  color: var(--accent-dark);
+  font: inherit;
+  font-size: min(.9375rem, 18px);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.task-guide button:hover,
+.task-guide button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
+}
+
+.task-guide p {
+  margin: 0;
+  color: var(--muted);
+  font-size: min(.9375rem, 17px);
+  line-height: 1.4;
+  min-height: 2.8em;
+}
+
+@media (min-width: 700px) {
+  .task-guide p { min-height: 1.4em; }
+}
+
+@media (min-width: 500px) and (max-height: 540px) {
+  .figure-dialog[open]:has(.task-guide:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) 175px;
+  }
+
+  .figure-tools { grid-column: 1 / -1; }
+  .task-guide {
+    min-height: 0;
+    overflow: auto;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    text-align: left;
+  }
+  .task-guide > div { flex-direction: column; gap: 0; }
+  .task-guide button { text-align: left; }
+}
+
 .figure-dialog::backdrop { background: rgba(15, 30, 32, 0.72); }
 
 .figure-tools {
@@ -1526,9 +1586,16 @@ body.figure-open {
 
 .figure-stage:focus-visible { outline-offset: -3px; }
 
-.figure-image {
+.figure-frame {
   flex: none;
   margin: auto;
+  overflow: clip;
+}
+
+.figure-frame:has([hidden]) { display: none; }
+.figure-dialog:has(.task-guide:not([hidden]) [aria-pressed="true"]) .figure-stage:not(.magnified) img { cursor: zoom-out; }
+
+.figure-image {
   max-width: none;
   user-select: none;
   cursor: zoom-in;
