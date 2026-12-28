@@ -786,9 +786,19 @@
       label.append(caption);
       thumbnail.replaceWith(expand);
       expand.append(picture, label);
-      expand.addEventListener('click', () => {
-        openFigure(expand, expand.closest('.publication').querySelector('h3'), source);
-      });
+      const heading = expand.closest('.publication').querySelector('h3');
+      expand.addEventListener('click', () => openFigure(expand, heading, source));
+      if (source.dataset.impactDetail) {
+        const timeline = guide.cloneNode(true);
+        timeline.classList.add('impact-timeline');
+        timeline.hidden = false;
+        timeline.querySelector('span').textContent = 'Left-hand timeline';
+        for (const button of timeline.querySelectorAll('button')) {
+          button.setAttribute('aria-haspopup', 'dialog');
+          button.addEventListener('click', () => openFigure(button, heading, source, button.dataset.region));
+        }
+        expand.after(timeline);
+      }
     });
 
     figureLinks.forEach(link => {

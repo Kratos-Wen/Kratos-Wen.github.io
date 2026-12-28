@@ -1681,6 +1681,63 @@ body.figure-open {
   .figure-guide > span { width: 100%; text-align: center; }
 }
 
+.impact-preview {
+  width: min(100%, 360px);
+  min-width: 0;
+}
+
+.impact-preview .figure-expand picture,
+.impact-preview .paper-thumb picture {
+  aspect-ratio: 2.5;
+  overflow: hidden;
+}
+
+.impact-preview picture img {
+  object-fit: cover;
+}
+
+.impact-timeline {
+  border: none;
+  padding: 6px 0 0;
+  gap: 0;
+  font-size: min(.875rem, 19px);
+}
+
+.impact-timeline > span {
+  width: 100%;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.impact-timeline button {
+  position: relative;
+  width: 50%;
+  justify-content: center;
+  padding-top: 10px;
+  min-height: 48px;
+  background: linear-gradient(#b3edd3, #b3edd3) top / 100% 10px no-repeat;
+  outline-offset: -2px;
+}
+
+/* Each button spans half of the PPR-L track (x=140..2370 in the overview). */
+.impact-timeline button::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  height: 10px;
+  left: 45.56%;
+  width: 12.74%;
+  background: #d54b4b;
+}
+
+.impact-timeline [data-region="recovery"]::after {
+  left: 16.77%;
+  width: 16.59%;
+  background: #248fc5;
+}
+
+.impact-timeline button:is(:hover, :focus-visible)::after { outline: 2px solid currentColor; }
+
 .task-guide {
   padding: 0 12px 10px;
   border-top: 1px solid var(--line);
@@ -2388,6 +2445,7 @@ body.figure-open {
   }
 
   .paper-thumb,
+  .impact-preview,
   .figure-expand { margin-inline: auto; }
 
   .form-grid {
