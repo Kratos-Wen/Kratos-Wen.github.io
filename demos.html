@@ -54,10 +54,16 @@
           <section class="demo-moments" aria-labelledby="moments-title" hidden>
             <div class="moments-heading">
               <h3 id="moments-title">Key Moments</h3>
-              <button type="button" id="copy-moment" hidden>
-                <img class="ui-icon" src="assets/icons/link.svg" alt="" width="15" height="15" />
-                Copy link at <span></span>
-              </button>
+              <div class="moment-actions">
+                <button type="button" id="copy-moment" hidden>
+                  <img class="ui-icon" src="assets/icons/link.svg" alt="" width="15" height="15" />
+                  Copy link at <span></span>
+                </button>
+                <button type="button" id="show-moment" class="icon-button" aria-haspopup="dialog" aria-controls="share-card"
+                        aria-label="Show QR code for this moment" title="Show QR code for this moment" hidden>
+                  <img src="assets/icons/qr-code.svg" width="21" height="21" alt="" />
+                </button>
+              </div>
             </div>
             <div class="chapter-list"></div>
             <p class="chapter-detail"></p>
@@ -96,6 +102,25 @@
       </div>
     </main>
     <footer class="site-footer"><p>© <span id="year"></span> Di Wen.</p></footer>
+    <dialog id="share-card" aria-labelledby="share-name" aria-describedby="share-position">
+      <form method="dialog">
+        <button type="submit" class="icon-button" aria-label="Close" title="Close" autofocus>
+          <img src="assets/icons/x.svg" alt="" width="18" height="18" />
+        </button>
+      </form>
+      <div class="share-identity">
+        <h2 id="share-name"></h2>
+        <p id="share-position" aria-live="polite"></p>
+        <div class="qr-options" role="radiogroup" aria-label="Start playback at">
+          <label><input type="radio" name="start" value="moment" /><span></span></label>
+          <label><input type="radio" name="start" value="beginning" />Start</label>
+        </div>
+      </div>
+      <div class="share-codes">
+        <canvas width="820" height="820" role="img" aria-label="Demo QR code"></canvas>
+      </div>
+      <div class="share-details"><a></a></div>
+    </dialog>
     <dialog id="manual-link" aria-labelledby="link-heading">
       <form method="dialog">
         <div class="discussion-heading">
@@ -130,6 +155,7 @@
     </dialog>
     <script src="assets/js/main.js"></script>
     <script src="assets/js/demo-data.js"></script>
+    <script defer src="assets/js/qr-creator.min.js"></script>
     <script src="assets/js/demos.js"></script>
     <script src="assets/js/discuss.js"></script>
   </body>

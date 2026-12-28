@@ -56,6 +56,19 @@
 .demo-detail h3 { font-size: 13px; margin: 0 0 10px; }
 .moments-heading { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 10px; }
 .moments-heading h3 { margin: 0; font-size: .9375rem; }
+.moment-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; }
+#show-moment { width: 44px; height: 44px; flex-basis: 44px; border: 0; }
+.moment-actions :focus-visible { outline-offset: -2px; }
+.share-codes canvas { display: block; width: 100%; height: auto; }
+#share-card { overflow-wrap: anywhere; }
+#share-card .share-details a { font-size: min(.875rem, 20px); line-height: 1.4; }
+@media (max-width: 360px), (max-height: 360px) {
+  #share-name { font-size: min(1.65rem, 26px); }
+  #share-position { font-size: min(.9375rem, 20px); }
+}
+@media (max-width: 360px) {
+  #copy-moment .ui-icon { display: none; }
+}
 #copy-moment:not([hidden]) {
   display: inline-flex;
   align-items: center;

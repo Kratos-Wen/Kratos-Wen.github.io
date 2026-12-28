@@ -57,6 +57,8 @@ function demoPosition(id, seconds) {
   const moment = document.querySelector('#copy-moment');
   const clock = moment.querySelector('span');
   const manual = document.querySelector('#manual-link');
+  const qrButton = document.querySelector('#show-moment');
+  const card = document.querySelector('#share-card');
   const cites = document.querySelectorAll('.demo-detail [data-cite-key]');
   for (const cite of cites) cite.addEventListener('click', () => video.pause());
   function updatePublication(work) {
@@ -284,8 +286,9 @@ function demoPosition(id, seconds) {
     token++;
     clearFeedback();
     if (manual.open) manual.close();
+    if (card.open) card.close();
     document.querySelector('.cite-dialog[open]')?.close();
-    moment.hidden = true;
+    moment.hidden = qrButton.hidden = true;
     pendingTime = time || null;
     activeChapter = -2; video.pause(); current = work;
     const fields = {name: work.name, area: work.area, thesis: work.title, question: work.question, method: work.method, reading: work.reading, caveat: work.caveat, provenance: work.provenance};
@@ -336,6 +339,7 @@ function demoPosition(id, seconds) {
     if (pendingTime !== null && pendingTime <= video.duration) video.currentTime = pendingTime;
     pendingTime = null;
     moment.hidden = false;
+    updateQrButton();
     updateChapter();
   });
   video.addEventListener('waiting', watchBuffer);
@@ -348,7 +352,7 @@ function demoPosition(id, seconds) {
     if (!video.error) return;
     clearTimeout(waitTimer);
     pendingTime ??= video.currentTime;
-    moment.hidden = true;
+    moment.hidden = qrButton.hidden = true;
     retry.removeAttribute('aria-disabled');
     message.textContent = 'Video unavailable.';
     error.hidden = false;
@@ -381,6 +385,42 @@ function demoPosition(id, seconds) {
       field.select();
     }
   }
+  function updateQrButton() {
+    qrButton.hidden = moment.hidden || !card.showModal || !window.QrCreator;
+  }
+  document.addEventListener('DOMContentLoaded', updateQrButton);
+  qrButton.addEventListener('click', () => {
+    video.pause();
+    const seconds = pendingTime ?? video.currentTime;
+    const position = demoPosition(current.id, seconds);
+    const chapter = current.chapters.findLast(item => item.time <= seconds);
+    const option = card.querySelector('[value="moment"]');
+    const link = card.querySelector('a');
+    card.querySelector('#share-name').textContent = current.name;
+    card.querySelector('.qr-options').hidden = position.timed === position.url;
+    option.checked = true;
+    option.nextElementSibling.textContent = position.label;
+    function draw() {
+      const timed = option.checked && position.timed !== position.url;
+      const url = timed ? position.timed : position.url;
+      card.querySelector('#share-position').textContent = timed && chapter ? chapter.label : current.task;
+      link.textContent = url.replace('https://', '');
+      link.href = url;
+      QrCreator.render({text: url, size: 820, quiet: 4, radius: 0, ecLevel: 'M', background: '#fff'}, card.querySelector('canvas'));
+    }
+    card.onchange = draw;
+    draw();
+    card.showModal();
+  });
+  card.addEventListener('close', () => {
+    if (!qrButton.hidden) qrButton.focus({preventScroll: true});
+  });
+  card.addEventListener('click', event => {
+    if (event.target !== card) return;
+    const box = card.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) card.close();
+  });
   share.addEventListener('click', () => copyLink(false));
   moment.addEventListener('click', () => copyLink(true));
   render();
