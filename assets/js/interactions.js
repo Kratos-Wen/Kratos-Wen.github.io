@@ -462,6 +462,10 @@
           </button>
           <button type="button" class="icon-button zoom-in" title="Zoom in" aria-label="Zoom in">${icon('zoom-in')}</button>
         </div>
+        <div class="comparison-mode" role="radiogroup" aria-label="Comparison layout" hidden>
+          <label><input type="radio" name="comparison" value="pair" checked autocomplete="off">Pair</label>
+          <label><input type="radio" name="comparison" value="split" autocomplete="off">Split</label>
+        </div>
         <button type="button" class="compare-toggle" hidden>Compare corruptions</button>
         <button class="icon-button figure-share" type="button" aria-label="Copy figure link" title="Copy figure link" disabled>
           ${icon('link')}<span role="status"></span>
@@ -502,6 +506,7 @@
     const tasks = dialog.querySelector('.task-guide');
     const pair = dialog.querySelector('.corruption-pair');
     const compare = dialog.querySelector('.compare-toggle');
+    const modes = dialog.querySelector('.comparison-mode');
     const zoomTools = dialog.querySelector('.figure-zoom');
     const note = tasks.querySelector('p');
     let fallback = null;
@@ -539,15 +544,41 @@
           crop.alt = `Snowboarder with ${corruptions[i].toLowerCase()}`;
           sample.querySelector('span').textContent = corruptions[i];
         }
-        select.addEventListener('change', render);
+        select.addEventListener('change', () => {
+          render();
+          updateDivider();
+        });
         render();
         pair.append(sample);
       }
+      pair.insertAdjacentHTML('beforeend', `
+        <div class="split-control" hidden>
+          <div>
+            <input type="range" class="split-range" aria-label="Image divider" min="0" max="100" value="50" autocomplete="off">
+            <span aria-hidden="true">${icon('chevron-left')}${icon('chevron-right')}</span>
+          </div>
+        </div>`);
+      pair.querySelector('.split-range').addEventListener('input', updateDivider);
+
+      modes.addEventListener('change', updateDivider);
+      updateDivider();
+    }
+
+    function updateDivider() {
+      const split = modes.querySelector('[value="split"]').checked;
+      const slider = pair.querySelector('.split-range');
+      const [left, right] = pair.querySelectorAll('select');
+      pair.classList.toggle('split', split);
+      pair.querySelector('.split-control').hidden = !split;
+      pair.style.setProperty('--divider', slider.value + '%');
+      slider.setAttribute('aria-valuetext',
+        `${corruptions[left.selectedIndex]} ${slider.value}%, ${corruptions[right.selectedIndex]} ${100 - slider.value}%`);
+      clearCopy();
     }
 
     function compareSamples(active) {
       if (active && !pair.childElementCount) buildPair();
-      pair.hidden = !active;
+      modes.hidden = pair.hidden = !active;
       stage.hidden = zoomTools.hidden = active;
       compare.textContent = active ? 'Full figure' : 'Compare corruptions';
     }
@@ -602,10 +633,12 @@
       field.hidden = true;
     }
 
-    // Share named examples, never a reader's query, screen coordinates or zoom level.
+    // Share the selected examples and divider percentage, never the reader's search or screen coordinates.
     function currentView() {
       if (!pair.hidden) {
-        return [...pair.querySelectorAll('select')].map(s => slugs[s.selectedIndex]).join(',');
+        const views = [...pair.querySelectorAll('select')].map(s => slugs[s.selectedIndex]);
+        if (pair.classList.contains('split')) views.push(pair.querySelector('.split-range').value);
+        return views.join(',');
       }
       return selectedTask || interval || 'full';
     }
@@ -722,8 +755,12 @@
       if (!guide.hidden && ['anomaly', 'recovery'].includes(linkedView)) focusInterval(linkedView);
       if (!compare.hidden && linkedView !== 'full') {
         compareSamples(true);
-        const indices = linkedView?.split(',').map(name => slugs.indexOf(name));
-        if (indices?.length === 2 && !indices.includes(-1)) {
+        const parts = linkedView?.split(',') || [];
+        const indices = parts.slice(0, 2).map(name => slugs.indexOf(name));
+        const split = parts.length === 3 && /^(?:100|[1-9]?\d)$/.test(parts[2]);
+        if ((parts.length === 2 || split) && !indices.includes(-1)) {
+          modes.querySelector(split ? '[value="split"]' : '[value="pair"]').checked = true;
+          pair.querySelector('.split-range').value = split ? parts[2] : 50;
           pair.querySelectorAll('select').forEach((select, i) => {
             select.selectedIndex = indices[i];
             select.dispatchEvent(new Event('change'));
