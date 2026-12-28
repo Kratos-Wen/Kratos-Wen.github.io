@@ -2332,9 +2332,31 @@ body.figure-open {
 }
 
 @media (max-width: 22em) {
-  .publication-years a { padding-inline: 0; }
+  .publication-years a { padding-inline: 0.25rem; }
   .publication-years span { margin-right: 0; }
 }
+
+/* Reserve space for the year links before wrapping them onto a second row. */
+@media (width < 20em) {
+  .publication-years {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .publication-years a { padding-inline: 0; }
+  .publication-years span { display: none; }
+}
+
+@media (width < 15em) {
+  .publication-years { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .publication-years:has(:nth-child(4 of a:not([hidden]))) span {
+    display: block;
+    font-size: 0.8rem;
+  }
+}
+
+.publication-years a:focus-visible { outline-offset: -2px; }
 
 .publication-search {
   display: flex;
