@@ -45,7 +45,12 @@
       const printed = initials + ' ' + last;
       addName(display, display);
       addName(last + ' ' + first, display);
-      addName(printed, display);
+      // Match citation styles such as "D. P. Paudel", "DP Paudel" and "Paudel, D P".
+      const spaced = initials.replaceAll('.', '');
+      for (const short of [initials, spaced, spaced.replaceAll(' ', '')]) {
+        addName(short + ' ' + last, display);
+        addName(last + ' ' + short, display);
+      }
       return {display, family: normalize(last), printed: normalize(printed)};
     }
 
@@ -268,8 +273,10 @@
           authors = names.get(phrase) || names.get(key);
           if (authors) break;
           // Never combine an unrelated initial with a known surname.
-          const initials = key.match(/^(?:[a-z]\. )+(.+)$/);
-          if (initials && families.has(initials[1])) {
+          const initials = key.match(/^(?:[a-z]\.? )+(.+)$/);
+          const reversed = key.match(/^(.+) [a-z]$/);
+          if ((initials && families.has(initials[1])) ||
+              (reversed && end === words.length && families.has(reversed[1]))) {
             authors = new Set();
             break;
           }
