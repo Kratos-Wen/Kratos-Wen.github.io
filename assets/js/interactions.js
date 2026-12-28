@@ -124,7 +124,7 @@
     }
 
     const total = papers.length;
-    for (const kind of ['Demo', 'Code', 'Dataset']) {
+    for (const kind of ['Demo', 'Code', 'Dataset', 'Figure']) {
       if (papers.some(paper => paper.resources.has(kind))) {
         resource.add(new Option('With ' + kind.toLowerCase(), kind));
       }
@@ -193,7 +193,7 @@
     function showAlternatives(years, sameYear, allYears, otherPositions) {
       const n = years.reduce((sum, item) => sum + item.size, 0);
       const relax = resource.value && allYears > 0;
-      const descriptions = {Demo: 'a demo', Code: 'code', Dataset: 'a dataset'};
+      const descriptions = {Demo: 'a demo', Code: 'code', Dataset: 'a dataset', Figure: 'a figure'};
       const message = n ? `No matches in ${year.value}.` :
         relax ? `No matches with ${descriptions[resource.value]}.` :
         otherPositions ? 'No matches with Di Wen listed first.' : 'No matches in any year.';
@@ -380,7 +380,8 @@
   }
 
   const thumbnails = document.querySelectorAll('.paper-thumb');
-  if (thumbnails.length && typeof HTMLDialogElement !== 'undefined') {
+  const figureLinks = document.querySelectorAll('.paper-figure');
+  if ((thumbnails.length || figureLinks.length) && typeof HTMLDialogElement !== 'undefined') {
     const dialog = document.createElement('dialog');
     dialog.className = 'figure-dialog';
     dialog.setAttribute('aria-labelledby', 'figure-title');
@@ -655,32 +656,55 @@
       thumbnail.replaceWith(expand);
       expand.append(picture, label);
       expand.addEventListener('click', () => {
-        opener = expand;
-        openerPosition = expand.getBoundingClientRect().top / innerHeight;
-        expand.focus({preventScroll: true});
-        // currentSrc is the thumbnail; only the full-resolution image supports zoom.
-        image.hidden = true;
-        fit.disabled = zoomIn.disabled = zoomOut.disabled = true;
-        fit.querySelector('span').textContent = '';
-        pending.hidden = false;
-        preview.hidden = !source.naturalWidth || source.currentSrc === source.src;
-        if (!preview.hidden) preview.src = source.currentSrc;
-        status.textContent = 'Loading full-size image…';
-        selectedTask = null;
-        compareSamples(false);
-        guide.hidden = tasks.hidden = compare.hidden = true;
-        image.dataset.figure = source.dataset.figure || '';
-        fallback = source.dataset.impactDetail ? source.src : null;
-        image.src = source.dataset.impactDetail || source.src;
-        image.alt = source.alt;
-        const title = dialog.querySelector('#figure-title');
-        title.textContent = expand.closest('.publication').querySelector('h3').textContent;
-        title.scrollTop = 0;
-        dialog.querySelector('.figure-original').href = image.src;
-        document.body.classList.add('figure-open');
-        dialog.showModal();
+        openFigure(expand, expand.closest('.publication').querySelector('h3'), source);
       });
     });
+
+    figureLinks.forEach(link => {
+      // Keep Figure and Cite together after demo links have been populated.
+      const cite = link.parentElement.querySelector('.cite-button');
+      if (cite) {
+        const actions = document.createElement('span');
+        actions.className = 'figure-actions';
+        cite.before(actions);
+        actions.append(link, cite);
+      }
+      link.setAttribute('aria-haspopup', 'dialog');
+      link.addEventListener('click', event => {
+        // Keep modified clicks and the no-script link pointing to the original image.
+        if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        openFigure(link, link.closest('li').querySelector('strong'));
+      });
+    });
+
+    function openFigure(expand, heading, source = expand) {
+      const url = source.src || source.href;
+      opener = expand;
+      openerPosition = expand.getBoundingClientRect().top / innerHeight;
+      expand.focus({preventScroll: true});
+      // Archive links have no thumbnail. Load the full image only on request.
+      image.hidden = true;
+      fit.disabled = zoomIn.disabled = zoomOut.disabled = true;
+      fit.querySelector('span').textContent = '';
+      pending.hidden = false;
+      preview.hidden = !source.naturalWidth || source.currentSrc === url;
+      if (!preview.hidden) preview.src = source.currentSrc;
+      status.textContent = 'Loading full-size image…';
+      selectedTask = null;
+      compareSamples(false);
+      guide.hidden = tasks.hidden = compare.hidden = true;
+      image.dataset.figure = source.dataset.figure || '';
+      fallback = source.dataset.impactDetail ? url : null;
+      image.src = source.dataset.impactDetail || url;
+      image.alt = source.alt || source.getAttribute('aria-label');
+      const title = dialog.querySelector('#figure-title');
+      title.textContent = heading.textContent;
+      title.scrollTop = 0;
+      dialog.querySelector('.figure-original').href = image.src;
+      document.body.classList.add('figure-open');
+      dialog.showModal();
+    }
   }
 
   const sectionLinks = [...document.querySelectorAll('.nav-links a[href^="#"]')];

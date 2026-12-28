@@ -1124,6 +1124,13 @@ h3 {
   margin-inline-start: 2px;
 }
 
+.figure-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  max-width: 100%;
+}
+
 .citation-actions a,
 .citation-actions .cite-button {
   display: inline-flex;
