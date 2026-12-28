@@ -29,15 +29,24 @@
     const names = new Map();
     const givenNames = new Set();
     const families = new Set();
+    // A printed byline like "Y. Chen" can denote several different authors.
+    function addName(key, display) {
+      const normalized = normalize(key);
+      if (!names.has(normalized)) names.set(normalized, new Set());
+      names.get(normalized).add(display);
+    }
+
     function indexName(value) {
       const [last, first] = value.split(', ');
       const display = first + ' ' + last;
       givenNames.add(normalize(first));
       families.add(normalize(last));
-      names.set(normalize(display), display);
-      names.set(normalize(last + ' ' + first), display);
       const initials = first.split(/\s+/).map(part => part[0] + '.').join(' ');
-      return {display, family: normalize(last), printed: normalize(initials + ' ' + last)};
+      const printed = initials + ' ' + last;
+      addName(display, display);
+      addName(last + ' ' + first, display);
+      addName(printed, display);
+      return {display, family: normalize(last), printed: normalize(printed)};
     }
 
     function identifier(value) {
@@ -166,7 +175,9 @@
     count.tabIndex = -1;
     const longestName = Math.max(0, ...[...names.keys()].map(name => name.split(' ').length));
     function terms(value) {
-      const words = value.replace(/\b(arxiv|doi):\s+(?=\d)/g, '$1:').split(/\s+/).filter(Boolean);
+      const words = value.replace(/\b(arxiv|doi):\s+(?=\d)/g, '$1:')
+        .replace(/(?:^|\s)(?:[a-z]\.)+(?=[a-z])/g, initials => initials.replaceAll('.', '. '))
+        .split(/\s+/).filter(Boolean);
       // A given name and surname must belong to one person. Two surnames can be separate filters.
       if (words.length === 2) {
         const [first, last] = words.map(word => word.replace(/,$/, ''));
@@ -175,13 +186,21 @@
       }
       const result = [];
       for (let i = 0; i < words.length;) {
-        let author, end;
+        let authors, end;
         for (end = Math.min(words.length, i + longestName); end > i + 1; end--) {
-          author = names.get(words.slice(i, end).join(' ').replace(/,/g, ''));
-          if (author) break;
+          const phrase = words.slice(i, end).join(' ').replace(/,/g, '');
+          const key = phrase.replace(/\.$/, '');
+          authors = names.get(phrase) || names.get(key);
+          if (authors) break;
+          // Never combine an unrelated initial with a known surname.
+          const initials = key.match(/^(?:[a-z]\. )+(.+)$/);
+          if (initials && families.has(initials[1])) {
+            authors = new Set();
+            break;
+          }
         }
-        if (author) {
-          result.push({author});
+        if (authors) {
+          result.push({authors});
           i = end;
         } else {
           const word = words[i++];
@@ -192,11 +211,12 @@
     }
 
     function matches(paper, term, hints) {
-      if (term.author) {
-        const author = paper.authors.find(a => a.display === term.author);
-        if (!author) return false;
-        if (!paper.text.includes(author.printed)) hints.add(term.author);
-        return true;
+      if (term.authors) {
+        const matched = paper.authors.filter(a => term.authors.has(a.display));
+        for (const author of matched) {
+          if (term.authors.size > 1 || !paper.text.includes(author.printed)) hints.add(author.display);
+        }
+        return matched.length > 0;
       }
       const {word, id} = term;
       if (paper.text.includes(word)) return true;
