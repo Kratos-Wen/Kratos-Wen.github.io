@@ -737,6 +737,17 @@ h3 {
   gap: 1.75rem;
 }
 
+.inquiry-directions {
+  padding-bottom: 0;
+}
+
+.inquiry-topics {
+  container: inquiries / inline-size;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
 #research .interest-grid {
   container: research / inline-size;
 }
@@ -745,11 +756,6 @@ h3 {
 .project p {
   margin-bottom: 0;
   color: var(--muted);
-}
-
-.interest p:only-of-type {
-  margin-top: auto;
-  padding-top: 0.75rem;
 }
 
 .research-papers,
@@ -813,15 +819,22 @@ h3 {
 .research-clip:hover { text-decoration: none; }
 .research-clip:hover > span { text-decoration: underline; }
 
-@container research (width < 51rem) {
+@container (width < 51rem) {
   .interest { grid-column: 1 / -1; }
 }
 
-@media (min-width: 39em) and (max-width: 860px) {
-  .interest:not(:has(.research-clip)) {
+@container inquiries (34rem <= width < 51rem) {
+  .interest {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 40%;
+    grid-template-columns: minmax(0, 1fr) 10rem;
     column-gap: 1.5rem;
+  }
+
+  .research-papers {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+    margin: 0;
+    padding: 0;
   }
 }
 
@@ -2076,7 +2089,6 @@ body.figure-open {
     align-items: center;
   }
 
-  .interest-grid:not(:has(.research-clip)),
   .project-grid {
     grid-template-columns: 1fr;
   }
