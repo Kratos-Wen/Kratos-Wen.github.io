@@ -305,6 +305,41 @@
     if (location.hash === '#motion-entry') entry.open = true;
   }
   window.addEventListener('hashchange', openFragment);
-  openFragment();
+  // Restore the comparison before the browser restores the page's scroll position.
+  const saved = performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
+    ? history.state?.motionStudy : null;
+  if (saved && Number.isInteger(saved.frame) && saved.frame >= 0 && saved.frame <= last) {
+    index = target = saved.frame;
+    trails.checked = saved.trails;
+    entry.open = saved.open;
+    if (saved.anchor) {
+      window.addEventListener('pageshow', event => {
+        if (event.persisted || innerWidth !== saved.anchor.width || innerHeight !== saved.anchor.height) return;
+        requestAnimationFrame(() => {
+          const offset = entry.getBoundingClientRect().top - saved.anchor.top;
+          if (Math.abs(offset) >= 1) window.scrollBy({top: offset, behavior: 'instant'});
+        });
+      }, {once: true});
+    }
+  } else {
+    openFragment();
+  }
+  // Capture the anchor at the link, before navigation can reflow the old page.
+  let anchor;
+  root.addEventListener('click', event => {
+    if (!event.target.closest('.study-links a') || event.defaultPrevented || event.button ||
+        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    anchor = {top: entry.getBoundingClientRect().top, width: innerWidth, height: innerHeight};
+  });
+  window.addEventListener('pageshow', () => { anchor = undefined; });
+  window.addEventListener('pagehide', () => {
+    if (!started) return;
+    try {
+      const motionStudy = {open: entry.open, frame: index, trails: trails.checked, anchor};
+      history.replaceState({...history.state, motionStudy}, '');
+    } catch {
+      // Navigation still works when the browser restricts history writes.
+    }
+  });
   refresh();
 })();
