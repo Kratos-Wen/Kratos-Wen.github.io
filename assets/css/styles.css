@@ -2504,6 +2504,31 @@ body.figure-open {
   margin-left: auto;
 }
 
+.publication-summary .share-results {
+  width: 44px;
+  height: 44px;
+  flex-basis: 44px;
+  border-color: transparent;
+}
+
+.share-results:disabled { visibility: hidden; }
+
+.results-url {
+  flex: 1 0 100%;
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  font: inherit;
+  color: var(--text);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+}
+
+@media (max-width: 360px) {
+  .publication-summary { gap: 2px; }
+  .publication-order { font-size: .875rem; gap: 4px; }
+}
+
 .publication-reset {
   min-height: 44px;
   min-width: 44px;

@@ -195,7 +195,49 @@
     const results = document.createElement('div');
     results.className = 'publication-summary';
     count.before(order, results);
-    results.append(reset, count);
+    const share = document.createElement('button');
+    share.type = 'button';
+    share.className = 'icon-button share-results';
+    share.innerHTML = icon('link');
+    share.title = 'Copy link to these results';
+    share.setAttribute('aria-label', share.title);
+    const manual = document.createElement('input');
+    manual.type = 'url';
+    manual.className = 'results-url';
+    manual.readOnly = true;
+    manual.hidden = true;
+    manual.setAttribute('aria-label', 'Results link selected for copying');
+    results.append(reset, count, share);
+    tools.append(manual);
+
+    // Only explicit shares include filters. A fragment keeps them out of HTTP requests.
+    const sharedPrefix = '#filter?';
+    let shareVersion = 0;
+    share.addEventListener('click', async () => {
+      const version = ++shareVersion;
+      const params = new URLSearchParams();
+      if (query.value.trim()) params.set('q', query.value.trim());
+      if (year.value) params.set('year', year.value);
+      if (resource.value) params.set('with', resource.value);
+      if (firstAuthor.checked) params.set('first', '1');
+      const url = 'https://diwen.ai/publications.html' + sharedPrefix + params;
+      try {
+        await navigator.clipboard.writeText(url);
+        if (version !== shareVersion) return;
+        manual.hidden = true;
+        count.textContent = 'Copied';
+        setTimeout(() => {
+          if (version === shareVersion) updateCount();
+        }, 1800);
+      } catch {
+        if (version !== shareVersion) return;
+        updateCount();
+        manual.value = url;
+        manual.hidden = false;
+        manual.focus();
+        manual.select();
+      }
+    });
     count.tabIndex = -1;
     const longestName = Math.max(0, ...[...names.keys()].map(name => name.split(' ').length));
     function terms(value) {
@@ -326,15 +368,33 @@
       count.append(summary);
     }
 
-    // Keep filters with this history entry, without putting search terms in shared links.
     function restoreFilters() {
-      const saved = history.state?.publicationFilters;
+      let saved = history.state?.publicationFilters;
+      if (!saved && location.hash.startsWith(sharedPrefix)) {
+        const params = new URLSearchParams(location.hash.slice(sharedPrefix.length));
+        saved = {
+          query: params.get('q') || '', year: params.get('year') || '',
+          resource: params.get('with') || '', firstOnly: params.get('first') === '1',
+        };
+      }
       if (!saved) return;
       firstAuthor.checked = Boolean(saved.firstOnly);
       query.value = saved.query;
       year.value = saved.year;
+      if (year.selectedIndex < 0) year.value = '';
       resource.value = saved.resource || '';
       if (resource.selectedIndex < 0) resource.value = '';
+    }
+
+    let visible;
+    function updateCount() {
+      count.textContent = visible === total ? `${total} entries` : `${visible} of ${total}`;
+      if (visible !== total) {
+        const unit = document.createElement('span');
+        unit.className = 'count-unit';
+        unit.textContent = ' entries';
+        count.append(unit);
+      }
     }
 
     const filter = (navigating = false) => {
@@ -344,7 +404,7 @@
       const title = titleKey(input);
       const alternatives = [];
       let otherPositions;
-      let visible = 0;
+      visible = 0;
       let sameYear = 0, allYears = 0;
       groups.forEach((group) => {
         let countInYear = 0;
@@ -388,13 +448,11 @@
         if (inYear) visible += countInYear;
         else if (countInYear) alternatives.push({year: group.year, size: countInYear});
       });
-      count.textContent = visible === total ? `${total} entries` : `${visible} of ${total}`;
-      if (visible !== total) {
-        const unit = document.createElement('span');
-        unit.className = 'count-unit';
-        unit.textContent = ' entries';
-        count.append(unit);
-      }
+      shareVersion++;
+      manual.hidden = true;
+      manual.value = '';
+      share.disabled = !visible || !(input || year.value || resource.value || firstAuthor.checked);
+      updateCount();
       empty.hidden = visible > 0;
       if (!visible) showAlternatives(alternatives, sameYear, allYears, otherPositions);
       else empty.replaceChildren();
@@ -402,7 +460,7 @@
       reset.disabled = !year.value && !resource.value && !firstAuthor.checked;
       // A stale fragment would undo the user's search when navigating back.
       const target = document.querySelector('.citation-list > li:target, .year-block:target');
-      const dropTarget = !navigating && target?.hidden;
+      const dropTarget = !navigating && (target?.hidden || location.hash.startsWith(sharedPrefix));
       const saved = history.state?.publicationFilters;
       if (!dropTarget && saved?.query === query.value && saved.year === year.value &&
           saved.resource === resource.value && saved.firstOnly === firstAuthor.checked) return;
@@ -467,6 +525,9 @@
     window.addEventListener('popstate', event => {
       restoreFilters();
       filter(true);
+      if (location.hash.startsWith(sharedPrefix) && !event.state?.publicationFilters) {
+        window.scrollTo({top: 0, behavior: 'instant'});
+      }
       const position = event.state?.bylineReturn;
       if (position) requestAnimationFrame(() => {
         const paper = document.getElementById(position.id);
