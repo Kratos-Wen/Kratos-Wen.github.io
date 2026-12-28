@@ -15,7 +15,7 @@ const researchDemos = [
     video: 'assets/media/provia.mp4', poster: 'assets/media/provia-poster.jpg',
     chapters: [
       {time: 0, label: 'Incoming observations', detail: 'The stream begins before any step has been completed.'},
-      {time: 6.7, label: 'Alarm evidence', detail: 'The sequential statistic and alarm markers can be read alongside completed steps.'},
+      {time: 6.7, label: 'Alarm evidence', detail: 'The dashed line is the alarm threshold. Red triangles mark alarms.'},
       {time: 20, label: 'History over a trial', detail: 'The growing history shows multiple mistakes and alarms, not only the first event.'}
     ]
   },
@@ -102,7 +102,7 @@ const researchDemos = [
       {time: 14.4, label: 'Anchor the event onset', detail: 'An event is created for the right hand before all semantic fields are complete.'},
       {time: 28.6, label: 'Complete an event', detail: 'The interface displays a confirmed pick-up event with its object label.'},
       {time: 43, label: 'Ground the object', detail: 'The event is associated with a visible object region while the other hand keeps its own timeline.'},
-      {time: 71.6, label: 'Continue the supervision loop', detail: 'Another partially specified event is refined through the interface.'}
+      {time: 71.6, label: 'Continue the supervision loop', detail: 'The annotator can confirm the verb before choosing the object.'}
     ]
   },
   {
@@ -164,7 +164,7 @@ const researchDemos = [
     comparison: ['Source: handshake', 'Edited: rock-paper-scissors'],
     chapters: [
       {time: 0, label: 'Source and edited interaction', detail: 'Both sequences begin together; compare the relation between the two people.'},
-      {time: 1, label: 'Coordinated gesture', detail: 'The edited pair moves through the requested game instead of maintaining the handshake.'}
+      {time: 1, label: 'Coordinated gesture', detail: 'The edit replaces a handshake with a game of rock-paper-scissors.'}
     ]
   },
   {

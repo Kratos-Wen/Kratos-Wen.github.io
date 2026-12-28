@@ -148,19 +148,23 @@ function demoPosition(id, seconds) {
     window.addEventListener('resize', fitDirectory);
   }
 
-  function chapterNote(text, label) {
-    const note = document.createElement('span');
-    note.className = 'chapter-detail';
-    note.id = 'chapter-note-' + notes.childElementCount;
+  function setNote(note, text, label) {
+    note.replaceChildren();
     if (label) {
       const title = document.createElement('strong');
       title.textContent = label + '. ';
       note.append(title);
     }
+    note.append(text);
+  }
+  function chapterNote(text, label) {
+    const note = document.createElement('span');
+    note.className = 'chapter-detail';
+    note.id = 'chapter-note-' + notes.childElementCount;
     const description = document.createElement('span');
     description.id = note.id + '-text';
     description.textContent = text;
-    note.append(description);
+    setNote(note, description, label);
     notes.append(note);
     return description.id;
   }
@@ -373,16 +377,18 @@ function demoPosition(id, seconds) {
   const viewer = document.querySelector('#frame-viewer');
   const stage = viewer.querySelector('.figure-stage');
   const canvas = stage.querySelector('canvas');
+  const frameNote = viewer.querySelector('.frame-note');
   const zoomIn = viewer.querySelector('.frame-in');
   const zoomOut = viewer.querySelector('.frame-out');
   let magnification = 1;
   function fitFrame(level = 1, x = .5, y = .5) {
     if (!viewer.open) return;
     magnification = Math.max(1, Math.min(8, level));
-    const header = viewer.querySelector('.frame-tools').offsetHeight;
+    frameNote.tabIndex = frameNote.scrollHeight > frameNote.clientHeight ? 0 : -1;
+    const controlsHeight = viewer.querySelector('.frame-tools').offsetHeight + frameNote.offsetHeight;
     const ratio = canvas.width / canvas.height;
-    const width = Math.min(viewer.clientWidth, Math.max(1, window.innerHeight - header - 16) * ratio);
-    viewer.style.setProperty('--frame-header', header + 'px');
+    const width = Math.min(viewer.clientWidth, Math.max(1, window.innerHeight - controlsHeight - 16) * ratio);
+    viewer.style.setProperty('--frame-controls', controlsHeight + 'px');
     viewer.style.setProperty('--frame-height', Math.floor(width * magnification / ratio) + 'px');
     canvas.style.width = Math.floor(width * magnification) + 'px';
     canvas.style.height = Math.floor(width * magnification / ratio) + 'px';
@@ -461,7 +467,9 @@ function demoPosition(id, seconds) {
     updateChapter();
     const {label} = demoPosition(current.id, video.currentTime);
     viewer.querySelector('#frame-label').textContent = current.name + ' · ' + label;
-    canvas.setAttribute('aria-label', notes.querySelector(':not([hidden]).chapter-detail').textContent);
+    const chapter = current.chapters[activeChapter];
+    setNote(frameNote, chapter?.detail || current.reading, chapter?.label);
+    frameNote.scrollTop = 0;
     viewer.showModal();
     if (sharedFrame) {
       const [level, x, y] = sharedFrame;
