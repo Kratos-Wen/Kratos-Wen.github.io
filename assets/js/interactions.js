@@ -650,6 +650,8 @@
       });
     }
     let activeGuide;
+    // Archive links reopen the last named view on this page. Homepage shortcuts stay explicit.
+    const archiveViews = new WeakMap();
     let selectedTask, interval, opener, openerPosition, linkedView;
     let copyRequest = 0, copyTimer;
     function clearCopy() {
@@ -852,6 +854,7 @@
     dialog.addEventListener('close', () => {
       if (dialog.open) return;
       clearCopy();
+      if (opener.matches('.paper-figure') && !image.hidden) archiveViews.set(opener, currentView());
       document.body.classList.remove('figure-open');
       drag = null;
       image.style.removeProperty('width');
@@ -948,7 +951,7 @@
     });
 
     function openFigure(expand, heading, source = expand, view = null) {
-      linkedView = view;
+      linkedView = view ?? archiveViews.get(expand);
       share.disabled = true;
       clearCopy();
       const url = source.src || source.href;
