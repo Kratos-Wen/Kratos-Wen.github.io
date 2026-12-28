@@ -172,7 +172,7 @@ function demoPosition(id, seconds) {
     const found = current.chapters.findLastIndex((chapter) => seconds >= chapter.time);
     if (found === activeChapter) return;
     activeChapter = found;
-    [...chapters.children].forEach((button, i) => {
+    chapters.querySelectorAll('.chapter-play').forEach((button, i) => {
       if (i === found) button.setAttribute('aria-current', 'true'); else button.removeAttribute('aria-current');
     });
     const note = notes.children[found + (current.chapters[0]?.time === 0 ? 0 : 1)];
@@ -328,7 +328,19 @@ function demoPosition(id, seconds) {
       const label = document.createElement('span'); label.textContent = chapter.label;
       button.append(time, label); button.setAttribute('aria-label', `${chapter.label}, ${time.getAttribute('aria-label')}`);
       button.setAttribute('aria-describedby', chapterNote(chapter.detail, chapter.label));
-      button.addEventListener('click', () => seek(chapter.time)); chapters.append(button);
+      button.className = 'chapter-play';
+      button.addEventListener('click', () => seek(chapter.time));
+
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'chapter-copy';
+      copy.title = `Copy link to ${chapter.label} at ${time.textContent}`;
+      copy.setAttribute('aria-label', copy.title);
+      copy.append(moment.querySelector('img').cloneNode());
+      copy.addEventListener('click', () => copyLink(chapter.time));
+      const row = document.createElement('div');
+      row.append(button, copy);
+      chapters.append(row);
     });
     document.querySelector('.demo-moments').hidden = work.chapters.length === 0;
     [...index.children].forEach((link) => { if (link.hash === `#${work.id}`) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current'); });
@@ -380,16 +392,16 @@ function demoPosition(id, seconds) {
     status.className = 'visually-hidden';
     status.textContent = '';
   }
-  async function copyLink(timed) {
+  async function copyLink(seconds) {
     const selected = ++token;
-    const position = demoPosition(current.id, timed ? video.currentTime : 0);
-    const url = timed ? position.timed : position.url;
+    const position = demoPosition(current.id, seconds ?? 0);
+    const url = position.timed;
     clearFeedback();
     try {
       await navigator.clipboard.writeText(url);
       if (token !== selected) return;
       status.className = 'copied';
-      status.textContent = timed ? 'Link copied at ' + position.label : 'Demo link copied.';
+      status.textContent = seconds !== undefined ? 'Link copied at ' + position.label : 'Demo link copied.';
       feedbackTimer = setTimeout(clearFeedback, 2200);
     } catch {
       if (token !== selected) return;
@@ -435,7 +447,7 @@ function demoPosition(id, seconds) {
     if (event.clientX < box.left || event.clientX > box.right ||
         event.clientY < box.top || event.clientY > box.bottom) card.close();
   });
-  share.addEventListener('click', () => copyLink(false));
-  moment.addEventListener('click', () => copyLink(true));
+  share.addEventListener('click', () => copyLink());
+  moment.addEventListener('click', () => copyLink(video.currentTime));
   render();
 })();
