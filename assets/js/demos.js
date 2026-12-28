@@ -144,11 +144,21 @@ function demoPosition(id, seconds) {
     const end = fromLink ? bottom : chapters.getBoundingClientRect().bottom;
     let offset;
     const showTitle = end - title + 16 <= room;
+    // Keep the mobile work picker reachable when it fits above the video and note.
+    const picker = select.getBoundingClientRect();
+    if (fromLink && picker.height && bottom - picker.top + 16 <= room) {
+      if (picker.top < inset + 8 || bottom > innerHeight - 8) {
+        window.scrollBy({top: picker.top - inset - 8, behavior: 'instant'});
+      }
+      return heading;
+    }
     if (showTitle) offset = title - inset - 8;
     else if (bottom - top + 16 <= room) offset = top - inset - 8;
     else offset = frame.top - inset - (room - frame.height) / 2;
     window.scrollBy({top: offset, behavior: 'instant'});
-    return showTitle ? heading : video;
+    const target = showTitle ? heading : video;
+    if (fromLink && document.activeElement === select) target.focus({preventScroll: true});
+    return target;
   }
   // A stalled seek can leave the browser retrying without a media error.
   let waitTimer;
