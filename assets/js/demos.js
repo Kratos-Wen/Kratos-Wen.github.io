@@ -266,8 +266,9 @@ function demoPosition(id, seconds) {
     if (!current || video.ended || video.error || video.readyState < 1) return;
     markVisit({id: current.id, time: video.currentTime});
   });
+  let sharedFrame;
   function render() {
-    const [id, param, extra] = location.hash.slice(1).split('&');
+    const [id, param, view, extra] = location.hash.slice(1).split('&');
     const match = researchDemos.find((entry) => entry.id === id);
     const saved = history.state?.demoVisit;
     const previous = positions.get(saved);
@@ -294,9 +295,13 @@ function demoPosition(id, seconds) {
     }
     const work = previous?.work || match || researchDemos[0];
     const switching = current && current !== work && !previous;
-    const linkedTime = match && extra === undefined && /^t=\d+(?:\.\d{1,3})?$/.test(param) ? Number(param.slice(2)) : 0;
+    const validTime = match && /^t=\d{1,5}(?:\.\d{1,3})?$/.test(param);
     const returning = resume?.id === work.id && Number.isFinite(resume.time) && resume.time >= 0;
+    const focusArea = validTime && extra === undefined &&
+      /^view=([1248]),(\d{1,3}|1000),(\d{1,3}|1000)$/.exec(view);
+    const linkedTime = validTime && (view === undefined || focusArea) ? Number(param.slice(2)) : 0;
     const time = previous?.time ?? (returning ? resume.time : linkedTime);
+    sharedFrame = focusArea && !previous && !returning ? focusArea.slice(1).map(Number) : null;
     token++;
     clearFeedback();
     if (manual.open) manual.close();
@@ -305,17 +310,17 @@ function demoPosition(id, seconds) {
     if (card.open) card.close();
     document.querySelector('.cite-dialog[open]')?.close();
     moment.hidden = qrButton.hidden = true;
-    pendingTime = time || null;
+    pendingTime = time || sharedFrame ? time : null;
     activeChapter = -2; video.pause(); current = work;
     const fields = {name: work.name, area: work.area, thesis: work.title, question: work.question, method: work.method, reading: work.reading, caveat: work.caveat, provenance: work.provenance};
     Object.entries(fields).forEach(([key, value]) => { document.querySelector(`#demo-${key}`).textContent = value; });
     document.title = `${work.name} Demo · Di Wen`;
-    video.poster = work.poster; video.src = work.video; video.preload = time ? 'auto' : 'metadata';
+    video.poster = work.poster; video.src = work.video; video.preload = time || sharedFrame ? 'auto' : 'metadata';
     video.setAttribute('aria-label', `${work.name} research demonstration`);
     video.muted = true; video.loop = Boolean(work.comparison); video.load();
     document.querySelector('.demo-video-frame').style.aspectRatio = work.aspect || '16 / 9';
     hideRetry();
-    if (time) watchBuffer();
+    if (time || sharedFrame) watchBuffer();
     document.querySelector('#demo-source').href = work.source;
     updatePublication(work);
     showNeighbors(work);
@@ -387,10 +392,20 @@ function demoPosition(id, seconds) {
     zoomIn.setAttribute('aria-disabled', String(magnification === 8));
     zoomOut.setAttribute('aria-disabled', String(magnification === 1));
   }
-  function scaleFrame(factor) {
-    fitFrame(magnification * factor, (stage.scrollLeft + stage.clientWidth / 2) / stage.scrollWidth,
-      (stage.scrollTop + stage.clientHeight / 2) / stage.scrollHeight);
+  function frameCenter() {
+    return [(stage.scrollLeft + stage.clientWidth / 2) / stage.scrollWidth,
+      (stage.scrollTop + stage.clientHeight / 2) / stage.scrollHeight];
   }
+  function scaleFrame(factor) {
+    fitFrame(magnification * factor, ...frameCenter());
+  }
+  viewer.querySelector('.frame-share').addEventListener('click', () => {
+    // Relative coordinates keep the focus point visible across viewport sizes.
+    const center = frameCenter().map(value => Math.round(value * 1000));
+    const time = Math.round(video.currentTime * 1000) / 1000;
+    const url = demoPosition(current.id, time).url + '&t=' + time + '&view=' + [magnification, ...center].join(',');
+    copyLink(time, url);
+  });
   zoomIn.addEventListener('click', () => scaleFrame(2));
   zoomOut.addEventListener('click', () => scaleFrame(.5));
   viewer.querySelector('.frame-fit').addEventListener('click', () => fitFrame());
@@ -411,13 +426,19 @@ function demoPosition(id, seconds) {
       stage.scrollTop -= event.movementY;
     }
   });
-  window.addEventListener('resize', () => fitFrame());
+  window.addEventListener('resize', () => {
+    if (viewer.open) scaleFrame(1);
+  });
   viewer.querySelector('.frame-close').addEventListener('click', () => viewer.close());
   viewer.addEventListener('click', event => {
     if (event.target === viewer) viewer.close();
   });
   viewer.addEventListener('close', () => {
-    if (!viewer.open) canvas.width = canvas.height = 0;
+    if (viewer.open) return;
+    if (document.activeElement === document.body && !inspect.hidden) inspect.focus({preventScroll: true});
+    canvas.width = canvas.height = 0;
+    token++;
+    clearFeedback();
   });
   video.addEventListener('loadeddata', () => {
     inspect.hidden = !viewer.showModal || !video.videoWidth;
@@ -442,10 +463,15 @@ function demoPosition(id, seconds) {
     viewer.querySelector('#frame-label').textContent = current.name + ' · ' + label;
     canvas.setAttribute('aria-label', notes.querySelector(':not([hidden]).chapter-detail').textContent);
     viewer.showModal();
-    fitFrame();
+    if (sharedFrame) {
+      const [level, x, y] = sharedFrame;
+      sharedFrame = null;
+      fitFrame(level, x / 1000, y / 1000);
+    } else fitFrame();
   }
   video.addEventListener('loadedmetadata', () => {
     if (pendingTime !== null && pendingTime <= video.duration) video.currentTime = pendingTime;
+    else sharedFrame = null;
     pendingTime = null;
     moment.hidden = false;
     updateQrButton();
@@ -456,7 +482,13 @@ function demoPosition(id, seconds) {
   video.addEventListener('canplay', hideRetry);
   video.addEventListener('playing', hideRetry);
   video.addEventListener('timeupdate', updateChapter);
-  video.addEventListener('seeked', updateChapter);
+  video.addEventListener('seeked', () => {
+    updateChapter();
+    if (sharedFrame && viewer.showModal && video.readyState >= 2) {
+      inspectFrame();
+    }
+  });
+  video.addEventListener('play', () => { sharedFrame = null; });
   video.addEventListener('error', () => {
     if (!video.error) return;
     inspect.hidden = true;
@@ -471,21 +503,26 @@ function demoPosition(id, seconds) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) video.pause(); });
   new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) video.pause(); }, {threshold: 0.1}).observe(video);
   window.addEventListener('hashchange', render);
+  const frameFeedback = viewer.querySelector('#frame-feedback');
   function clearFeedback() {
+    frameFeedback.textContent = '';
     clearTimeout(feedbackTimer);
     status.className = 'visually-hidden';
     status.textContent = '';
   }
-  async function copyLink(seconds) {
+  async function copyLink(seconds, viewUrl) {
     const selected = ++token;
     const position = demoPosition(current.id, seconds ?? 0);
-    const url = position.timed;
+    const url = viewUrl || position.timed;
     clearFeedback();
     try {
       await navigator.clipboard.writeText(url);
       if (token !== selected) return;
-      status.className = 'copied';
-      status.textContent = seconds !== undefined ? 'Link copied at ' + position.label : 'Demo link copied.';
+      if (viewUrl) frameFeedback.textContent = 'Copied';
+      else {
+        status.className = 'copied';
+        status.textContent = seconds !== undefined ? 'Link copied at ' + position.label : 'Demo link copied.';
+      }
       feedbackTimer = setTimeout(clearFeedback, 2200);
     } catch {
       if (token !== selected) return;

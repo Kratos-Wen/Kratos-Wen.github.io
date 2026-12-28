@@ -104,10 +104,14 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
   padding: 4px;
   border-bottom: 1px solid var(--line);
 }
+.frame-caption > * { grid-area: 1 / 1; align-self: center; }
+.frame-caption:has(#frame-feedback:not(:empty)) strong { opacity: 0; }
+#frame-feedback { color: var(--accent-dark); font-weight: 600; }
 .frame-tools .icon-button { width: 44px; height: 44px; flex-basis: 44px; border: 0; }
 .frame-tools [aria-disabled="true"] { opacity: .4; cursor: default; }
 .frame-tools :focus-visible { outline-offset: -3px; }
-#frame-label {
+.frame-caption {
+  display: grid;
   flex: 1 1 106px;
   padding-inline: 6px;
   font-size: min(.9375rem, 19px);
@@ -118,8 +122,8 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
 #frame-viewer canvas { flex: none; margin: auto; cursor: zoom-in; }
 #frame-viewer canvas.enlarged { cursor: grab; }
 #frame-viewer canvas.enlarged:active { cursor: grabbing; }
-@media (width < 300px) {
-  #frame-label { flex-basis: 100%; }
+@media (width < 350px) {
+  .frame-caption { flex-basis: 100%; padding-block: 4px; }
   .frame-close { margin-left: auto; }
 }
 #manual-link textarea { width: 100%; margin-top: 12px; font: inherit; resize: none; padding: 8px; }
