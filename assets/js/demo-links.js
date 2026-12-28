@@ -44,22 +44,40 @@
     const clear = section.querySelector('.search-clear');
     const status = section.querySelector('#resource-count');
     const groups = section.querySelectorAll('.resource-list');
-    const normalize = text => text.toLowerCase().replace(/[-\u2010-\u2015_,]/g, '');
-    const rows = [...section.querySelectorAll('li')].map(row => {
-      const aliases = row.querySelector('.resource-name').dataset.aliases || '';
+    const normalize = text => text.normalize('NFKD').toLowerCase()
+      .replace(/[\u0300-\u036f\u00ad\u200b]/g, '').replace(/[-\u2010-\u2015\u2212_]/g, '')
+      .replace(/[^\p{L}\p{N}+]+/gu, ' ').trim();
+    const compact = text => text.replaceAll(' ', '');
+    const rows = [...section.querySelectorAll('.resource-list li')].map(row => {
+      const name = row.querySelector('.resource-name');
+      const topic = row.querySelector('span');
+      const aliases = name.dataset.aliases || '';
+      // The site's BibTeX templates use either one or two pairs of braces for titles.
+      const entry = typeof citations !== 'undefined' && citations[name.hash.slice(1)];
+      const title = entry?.bibtex?.match(/^\s*title=\{+(.+?)\}+,/m)?.[1] || '';
+      const heading = normalize(title);
       const code = row.querySelector('a[href^="https://github.com/"][aria-label^="Code"]');
       const repo = code ? code.pathname.split('/').pop() : '';
       const labels = Array.from(row.querySelectorAll('a, span'), item => item.textContent);
       const text = normalize([...labels, aliases, repo, code?.getAttribute('aria-label')].join(' '));
-      return {row, text};
+      return {row, text, topic, summary: topic.textContent, title, heading, key: compact(heading)};
     });
 
     function filter() {
-      const terms = normalize(input.value).trim().split(/\s+/).filter(Boolean);
+      const query = normalize(input.value);
+      const terms = query.split(' ').filter(Boolean);
+      const key = compact(query);
+      // A full title takes precedence over a longer paper title containing the same words.
+      const exact = key && rows.some(item => item.key === key);
       let matches = 0;
-      for (const {row, text} of rows) {
-        row.hidden = !terms.every(term => text.includes(term));
-        if (!row.hidden) matches++;
+      for (const {row, text, topic, summary, title, heading, key: titleKey} of rows) {
+        const direct = terms.every(term => text.includes(term));
+        const matched = exact ? titleKey === key : direct ||
+          terms.every(term => text.includes(term) || heading.includes(term));
+        row.hidden = !matched;
+        const description = matched && (exact || !direct) ? title : summary;
+        if (topic.textContent !== description) topic.textContent = description;
+        if (matched) matches++;
       }
 
       // Keep the user's disclosure state intact while showing matches from the full list.

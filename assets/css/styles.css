@@ -634,6 +634,7 @@ h3 {
 }
 
 .resource-tools .publication-search input { min-height: 42px; }
+.resource-tools input:not(:focus) { text-overflow: ellipsis; }
 @media (max-width: 380px) {
   .resource-tools .publication-search:has(input:not(:placeholder-shown)) > img { display: none; }
 }
