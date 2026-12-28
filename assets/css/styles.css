@@ -1681,6 +1681,7 @@ body.figure-open {
   .figure-guide > span { width: 100%; text-align: center; }
 }
 
+.microg-preview,
 .impact-preview {
   width: min(100%, 360px);
   min-width: 0;
@@ -1737,6 +1738,42 @@ body.figure-open {
 }
 
 .impact-timeline button:is(:hover, :focus-visible)::after { outline: 2px solid currentColor; }
+
+#microg4m { scroll-margin-top: max(80px, calc(30px + 2.8rem)); }
+
+/* The frame strip is y=112..446 in the 1200 x 900 overview. */
+.microg-preview .figure-expand picture {
+  aspect-ratio: 1200 / 334;
+}
+
+.microg-preview .figure-expand picture img {
+  object-fit: cover;
+  object-position: center 19.8%;
+}
+
+.microg-examples button {
+  display: grid;
+  grid-template-columns: 4.6em minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-height: 44px;
+  padding: 5px 2px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: min(.875rem, 19px);
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: zoom-in;
+}
+
+.microg-examples button:hover { background: var(--surface-muted); }
+.microg-examples span { color: var(--accent-dark); font-weight: 600; }
+.microg-examples img { width: 14px; height: 14px; }
 
 .task-guide {
   padding: 0 12px 10px;
@@ -2446,6 +2483,7 @@ body.figure-open {
 
   .paper-thumb,
   .impact-preview,
+  .microg-preview,
   .figure-expand { margin-inline: auto; }
 
   .form-grid {

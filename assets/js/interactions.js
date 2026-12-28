@@ -562,9 +562,9 @@
 
     // The three columns in the 1200 x 900 figure share the same vertical extent.
     const examples = {
-      caption: {left: 0, right: 400, text: 'Drew hits a ball, then catches it as it returns.'},
-      qa: {left: 400, right: 670, text: 'The astronaut waves. The time of day is not given.'},
-      actions: {left: 670, right: 1200, text: 'The same person has three labels: stand, hold and turn.'}
+      caption: {left: 0, right: 400, preview: 'Drew catches the ball', text: 'Drew hits a ball, then catches it as it returns.'},
+      qa: {left: 400, right: 670, preview: 'What time of day?', text: 'The astronaut waves. The time of day is not given.'},
+      actions: {left: 670, right: 1200, preview: 'Stand, hold and turn', text: 'The same person has three labels: stand, hold and turn.'}
     };
     const taskTop = 446, taskHeight = 340;
     let selectedTask, interval, opener, openerPosition, linkedView;
@@ -788,17 +788,30 @@
       expand.append(picture, label);
       const heading = expand.closest('.publication').querySelector('h3');
       expand.addEventListener('click', () => openFigure(expand, heading, source));
+      let shortcuts;
       if (source.dataset.impactDetail) {
-        const timeline = guide.cloneNode(true);
-        timeline.classList.add('impact-timeline');
-        timeline.hidden = false;
-        timeline.querySelector('span').textContent = 'Left-hand timeline';
-        for (const button of timeline.querySelectorAll('button')) {
-          button.setAttribute('aria-haspopup', 'dialog');
-          button.addEventListener('click', () => openFigure(button, heading, source, button.dataset.region));
+        shortcuts = guide.cloneNode(true);
+        shortcuts.classList.add('impact-timeline');
+        shortcuts.querySelector('span').textContent = 'Left-hand timeline';
+      } else if (source.dataset.figure === 'microg4m') {
+        shortcuts = tasks.querySelector('div').cloneNode(true);
+        shortcuts.className = 'microg-examples';
+        shortcuts.setAttribute('role', 'group');
+        shortcuts.setAttribute('aria-label', tasks.getAttribute('aria-label'));
+        for (const button of shortcuts.querySelectorAll('button')) {
+          const label = document.createElement('span');
+          label.textContent = button.textContent;
+          button.replaceChildren(label, examples[button.dataset.region].preview);
+          button.insertAdjacentHTML('beforeend', icon('chevron-right'));
         }
-        expand.after(timeline);
       }
+      if (!shortcuts) return;
+      shortcuts.hidden = false;
+      for (const button of shortcuts.querySelectorAll('button')) {
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.addEventListener('click', () => openFigure(button, heading, source, button.dataset.region));
+      }
+      expand.after(shortcuts);
     });
 
     figureLinks.forEach(link => {
