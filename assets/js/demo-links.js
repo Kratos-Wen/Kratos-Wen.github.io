@@ -18,7 +18,8 @@
 
     // Populate links before the publication search indexes each entry.
     document.querySelectorAll(`[data-cite-key="${work.key}"]`).forEach((cite) => {
-      if (code && !cite.parentElement.querySelector(`a[href="${work.code}"]`)) {
+      const actions = cite.closest('.paper-links') || cite.parentElement;
+      if (code && !actions.querySelector(`a[href="${work.code}"]`)) {
         cite.before(code.cloneNode(true), ' ');
       }
       cite.before(demo.cloneNode(true), ' ');
