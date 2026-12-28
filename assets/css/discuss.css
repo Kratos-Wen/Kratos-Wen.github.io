@@ -69,8 +69,28 @@ body:has(:is(#discussion, #manual-link)[open]) { overflow: hidden; }
 .discussion-heading { justify-content: space-between; }
 :is(#discussion, #manual-link) h2 { font-size: 1.28em; line-height: 1.25; margin: 0; }
 :is(#discussion, #manual-link) .icon-button { width: 44px; height: 44px; flex-basis: 44px; border: 0; }
+#discussion .icon-button:focus-visible { outline-offset: -2px; }
+.demo-contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  padding: 8px 0 12px;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.4;
+}
+#recipient { display: block; color: var(--muted); user-select: all; }
+.demo-contact a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: .94em;
+  font-weight: 600;
+}
 #discussion dl {
-  margin: 12px 0 6px;
+  margin: 12px 0 0;
   display: grid;
   grid-template-columns: auto minmax(0,1fr);
   gap: 6px 18px;
@@ -103,7 +123,16 @@ body:has(:is(#discussion, #manual-link)[open]) { overflow: hidden; }
   :is(#discussion, #manual-link) { padding-inline: 14px; }
   .discussion-actions > * { width: 100%; }
 }
-@media (max-width: 22em) {
+@media (max-width: 19em) {
   #discussion dl { display: block; }
-  #discussion dd { margin-bottom: 5px; }
+}
+@media (max-height: 400px) and (min-width: 32em) {
+  #discussion {
+    width: min(660px, 100% - 24px);
+    padding: 4px 16px 8px;
+  }
+  .demo-contact { padding: 0 0 4px; }
+  #discussion dl { margin-top: 4px; }
+  #context { margin: 0 0 8px; padding-block: 4px; line-height: 1.4; }
+  #feedback:empty { min-height: 0; margin: 0; }
 }
