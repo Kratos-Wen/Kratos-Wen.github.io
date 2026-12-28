@@ -695,12 +695,13 @@ const citations = {
   },
   graspInvisibility2025: {
     citation:
-      "Y. Shi, D. Wen, E. Welte, K. Peng, R. Stiefelhagen, and R. Rayyes. Grasp the Invisibility by Vision-Language guided Active View Planning. Preprint, 2025.",
+      "Y. Shi, D. Wen, E. Welte, K. Peng, R. Stiefelhagen, and R. Rayyes. Grasp the Invisibility by Vision-Language guided Active View Planning. ICRA Workshop on Language and Semantics of Task and Motion Planning, 2025 (poster).",
     bibtex: `@misc{shi2025graspinvisibility,
   title={Grasp the Invisibility by Vision-Language guided Active View Planning},
-  author={Shi, Y. and Wen, D. and Welte, E. and Peng, K. and Stiefelhagen, R. and Rayyes, R.},
+  author={Shi, Yitian and Wen, Di and Welte, Edgar and Peng, Kunyu and Stiefelhagen, Rainer and Rayyes, Rania},
+  howpublished={Poster at the {ICRA} Workshop on Language and Semantics of Task and Motion Planning},
   year={2025},
-  note={Preprint}
+  url={https://dyalab.mines.edu/2025/icra-workshop/2.pdf}
 }`,
   },
   refatom2024: {
