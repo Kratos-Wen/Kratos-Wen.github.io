@@ -629,7 +629,8 @@ h3 {
 
 .resource-list + h3 { margin-top: 1.5rem; }
 
-.more-resources summary {
+.more-resources summary,
+.draft-preview summary {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -642,9 +643,12 @@ h3 {
   list-style: none;
 }
 
-.more-resources summary::-webkit-details-marker { display: none; }
-.more-resources summary:hover { background: var(--surface-muted); }
-.more-resources[open] summary img { transform: rotate(90deg); }
+.more-resources summary::-webkit-details-marker,
+.draft-preview summary::-webkit-details-marker { display: none; }
+.more-resources summary:hover,
+.draft-preview summary:hover { background: var(--surface-muted); }
+.more-resources[open] summary img,
+.draft-preview[open] summary img { transform: rotate(90deg); }
 
 .resource-list li {
   display: grid;
@@ -1095,6 +1099,20 @@ h3 {
 
 .form-full {
   grid-column: 1 / -1;
+}
+
+.draft-preview {
+  margin-top: 1rem;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.draft-preview > div {
+  padding: 0.75rem 1rem;
+  background: var(--surface-muted);
+  border-inline-start: 3px solid var(--accent);
+  white-space: pre-wrap;
+  line-height: 1.5;
 }
 
 .form-actions {

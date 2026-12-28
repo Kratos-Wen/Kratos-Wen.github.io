@@ -897,24 +897,17 @@ if (collaborationForm && inquiryEmail) {
     const message = String(formData.get("message") || "").trim();
 
     const subject = `[Collaboration] ${topic}`;
-    const body = [
-      ...(name ? [`Name: ${name}`] : []),
-      ...(email ? [`Email: ${email}`] : []),
-      ...(affiliation ? [`Affiliation: ${affiliation}`] : []),
-      `Inquiry type: ${topic}`,
-      "",
-      "Message:",
-      message,
-    ].join("\n");
-
-    return {subject, body};
+    const signature = [name, affiliation, email].filter(Boolean).join("\n");
+    const body = [message, signature].filter(Boolean).join("\n\n");
+    const text = [`To: ${recipient}\nSubject: ${subject}`, body].filter(Boolean).join("\n\n");
+    return {subject, body, text};
   }
 
   collaborationForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const {subject, body} = draft();
-    window.location.href =
-      `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const params = new URLSearchParams({subject, body: body.replaceAll("\n", "\r\n")});
+    window.location.href = `mailto:${recipient}?${params.toString().replaceAll("+", "%20")}`;
   });
 
   // Native selects crop long values on narrow screens. Let the displayed label wrap.
@@ -937,6 +930,15 @@ if (collaborationForm && inquiryEmail) {
     });
   }
 
+  const preview = collaborationForm.querySelector(".draft-preview");
+  if (preview) {
+    const content = preview.querySelector("div");
+    const refresh = () => { content.textContent = preview.open ? draft().text : ""; };
+    preview.addEventListener("toggle", refresh);
+    collaborationForm.addEventListener("input", refresh);
+    window.addEventListener("pageshow", refresh);
+  }
+
   const copy = collaborationForm.querySelector("#copy-draft");
   const status = collaborationForm.querySelector("#draft-status");
   const manual = collaborationForm.querySelector("#manual-draft");
@@ -953,8 +955,7 @@ if (collaborationForm && inquiryEmail) {
     copy.addEventListener("click", async () => {
       resetCopy();
       const version = revision;
-      const {subject, body} = draft();
-      const text = `To: ${recipient}\nSubject: ${subject}\n\n${body}`;
+      const {text} = draft();
       try {
         await navigator.clipboard.writeText(text);
         if (version !== revision) return;
@@ -963,6 +964,7 @@ if (collaborationForm && inquiryEmail) {
       } catch {
         if (version !== revision) return;
         status.textContent = "Copy blocked. Draft selected.";
+        if (preview) preview.open = false;
         manual.value = text;
         manual.hidden = false;
         manual.focus({preventScroll: true});
