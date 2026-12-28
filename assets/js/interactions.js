@@ -569,6 +569,7 @@
       image.hidden = false;
       fit.disabled = zoomIn.disabled = zoomOut.disabled = false;
       reset();
+      if (!compare.hidden) compareSamples(true);
     });
     image.addEventListener('error', () => {
       if (fallback) {
@@ -633,7 +634,8 @@
       if (Math.abs(offset) >= 1) window.scrollBy({top: offset, behavior: 'instant'});
     });
     thumbnails.forEach((thumbnail) => {
-      const source = thumbnail.querySelector('img');
+      const picture = thumbnail.querySelector('picture');
+      const source = picture?.querySelector('img');
       if (!source) return;
       // If the responsive preview fails, let the browser retry the original JPEG.
       const variant = thumbnail.querySelector('source');
@@ -641,17 +643,17 @@
         source.addEventListener('error', () => variant.remove(), {once: true});
         if (source.complete && !source.naturalWidth) variant.remove();
       }
-      const media = document.createElement('div');
-      media.className = 'paper-media';
-      thumbnail.before(media);
-      media.append(thumbnail);
       const expand = document.createElement('button');
       expand.type = 'button';
-      expand.className = 'icon-button figure-expand';
-      expand.setAttribute('aria-label', `Enlarge figure: ${source.alt}`);
-      expand.title = 'Enlarge figure';
-      expand.innerHTML = icon('expand');
-      media.append(expand);
+      expand.className = 'figure-expand';
+      expand.setAttribute('aria-haspopup', 'dialog');
+      const caption = thumbnail.dataset.caption || 'View figure';
+      expand.setAttribute('aria-label', `${caption}: ${source.alt}`);
+      const label = document.createElement('span');
+      label.innerHTML = icon('expand');
+      label.append(caption);
+      thumbnail.replaceWith(expand);
+      expand.append(picture, label);
       expand.addEventListener('click', () => {
         opener = expand;
         openerPosition = expand.getBoundingClientRect().top / innerHeight;
@@ -672,7 +674,7 @@
         image.src = source.dataset.impactDetail || source.src;
         image.alt = source.alt;
         const title = dialog.querySelector('#figure-title');
-        title.textContent = thumbnail.closest('.publication').querySelector('h3').textContent;
+        title.textContent = expand.closest('.publication').querySelector('h3').textContent;
         title.scrollTop = 0;
         dialog.querySelector('.figure-original').href = image.src;
         document.body.classList.add('figure-open');
