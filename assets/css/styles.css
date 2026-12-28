@@ -1582,7 +1582,7 @@ body.modal-open {
   font-size: .875rem;
   line-height: 1.4;
 }
-.cite-plain, .cite-copy, .cite-close, .cite-save, .cite-link {
+.cite-plain, .cite-copy, .cite-close, .cite-save, .cite-discuss, .cite-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1598,7 +1598,8 @@ body.modal-open {
   background: transparent;
   cursor: pointer;
 }
-.cite-link { margin-left: auto; color: var(--accent-dark); }
+.cite-discuss { margin-left: auto; }
+.cite-discuss, .cite-link { color: var(--accent-dark); }
 .cite-url {
   width: 100%;
   margin-bottom: 12px;
@@ -1614,7 +1615,7 @@ body.modal-open {
 .cite-copy:hover { background: #004f4a; }
 @media (max-width: 560px), (max-height: 450px) {
   .cite-dialog-header { padding: 6px 6px 6px 14px; gap: 4px; }
-  .cite-link { padding-inline: 6px; }
+  .cite-discuss, .cite-link { padding-inline: 6px; }
   .cite-body { padding: 12px 14px; }
   .cite-bibtex { padding: 10px; font-size: .8125rem; }
   .cite-actions { padding: 10px 14px; gap: 6px; }
@@ -1629,10 +1630,14 @@ body.modal-open {
 @container citation (width < 21rem) {
   .cite-save span { display: none; }
   .cite-plain, .cite-copy { padding-inline: 5px; font-size: .875rem; line-height: 1.3; }
-}
-@container citation (width < 17rem) {
   .cite-link span { display: none; }
   .cite-link { width: 44px; flex-shrink: 0; }
+}
+@container citation (width < 20rem) {
+  .cite-discuss span { display: none; }
+  .cite-discuss { width: 44px; flex-shrink: 0; }
+}
+@container citation (width < 17rem) {
   .cite-dialog h2 { font-size: 1rem; }
   .cite-actions {
     display: grid;

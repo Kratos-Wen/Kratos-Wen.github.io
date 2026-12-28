@@ -766,6 +766,13 @@ if (citeButtons.length) {
   dialog.innerHTML = `
     <div class="cite-dialog-header">
       <h2 id="cite-modal-title">Citation</h2>
+      <a class="cite-discuss" aria-label="Discuss this paper" title="Discuss this paper">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="17" height="17" aria-hidden="true">
+          <rect width="20" height="16" x="2" y="4" rx="2" />
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+        </svg>
+        <span>Discuss</span>
+      </a>
       <button class="cite-link" type="button" aria-label="Copy link to this publication" title="Copy link to this publication">
         <img src="assets/icons/link.svg" alt="" width="17" height="17">
         <span>Copy link</span>
@@ -796,6 +803,7 @@ if (citeButtons.length) {
   const save = dialog.querySelector(".cite-save");
   const copy = dialog.querySelector(".cite-copy");
   const plain = dialog.querySelector(".cite-plain");
+  const discuss = dialog.querySelector(".cite-discuss");
   const link = dialog.querySelector(".cite-link");
   const copyButtons = [plain, copy, link];
   const url = dialog.querySelector(".cite-url");
@@ -818,6 +826,7 @@ if (citeButtons.length) {
       copyButtons.forEach(control => control.removeAttribute("aria-disabled"));
       url.hidden = true;
       url.value = "https://diwen.ai/publications.html#" + key;
+      discuss.href = "collaborate.html?paper=" + encodeURIComponent(key) + "#message";
       const paper = citationTitle(key);
       const start = paper ? entry.citation.indexOf(paper) : -1;
       if (start >= 0) {
@@ -957,9 +966,20 @@ if (collaborationForm && inquiryEmail) {
 
   if (includePaper) {
     const field = includePaper.closest("label");
+    function selectPaper(key, name) {
+      paper = {name, url: "https://diwen.ai/publications.html#" + key};
+      field.querySelector("span").textContent = "Include paper: " + name;
+      field.hidden = false;
+      includePaper.checked = true;
+      includePaper.dispatchEvent(new Event("input", {bubbles: true}));
+    }
+
+    const requested = new URLSearchParams(location.search).get("paper");
     const arrow = document.querySelector("#draft-link img");
     for (const link of document.querySelectorAll(".inquiry-topics .research-papers a")) {
+      const key = link.hash.slice(1);
       const name = link.textContent.trim();
+      if (requested === key) selectPaper(key, name);
       const discuss = document.createElement("a");
       discuss.className = "discuss-paper";
       discuss.href = "#message";
@@ -968,13 +988,13 @@ if (collaborationForm && inquiryEmail) {
       if (arrow) discuss.append(arrow.cloneNode());
       discuss.addEventListener("click", event => {
         if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        paper = {name, url: "https://diwen.ai/publications.html" + link.hash};
-        field.querySelector("span").textContent = "Include " + name + " paper link";
-        field.hidden = false;
-        includePaper.checked = true;
-        includePaper.dispatchEvent(new Event("input", {bubbles: true}));
+        selectPaper(key, name);
       });
       link.after(discuss);
+    }
+    if (!paper && requested && Object.hasOwn(citations, requested)) {
+      const title = citationTitle(requested);
+      if (title) selectPaper(requested, title.split(": ")[0]);
     }
   }
 
