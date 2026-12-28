@@ -2,6 +2,8 @@
   const more = document.querySelector('.more-resources');
   const list = more?.querySelector('ul');
 
+  const firstStaticRow = list?.firstElementChild;
+
   function resourceLink(label, href, description) {
     const link = document.createElement('a');
     link.href = href;
@@ -32,17 +34,16 @@
       links.className = 'resource-links';
       links.append(demo, code);
       row.append(name, topic, links);
-      list.append(row);
+      list.insertBefore(row, firstStaticRow);
     }
   });
 
   if (list?.childElementCount) {
     const count = list.childElementCount;
     more.querySelector('summary span').textContent =
-      `${count} more ${count === 1 ? 'project' : 'projects'} with code and demos`;
+      `${count} more ${count === 1 ? 'project' : 'projects'} with code`;
     // Restore the list height before the browser restores the scroll position.
     more.open = history.state?.resourcesOpen === true;
-    more.hidden = false;
     more.addEventListener('toggle', () => {
       if (history.state?.resourcesOpen === more.open) return;
       try {
