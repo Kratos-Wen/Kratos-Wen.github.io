@@ -10,6 +10,13 @@
     resource.setAttribute('aria-label', 'Publication resources');
     resource.autocomplete = 'off';
     resource.add(new Option('All resources', ''));
+    const firstAuthor = document.createElement('input');
+    firstAuthor.type = 'checkbox';
+    firstAuthor.id = 'publication-first';
+    firstAuthor.autocomplete = 'off';
+    const order = document.createElement('label');
+    order.className = 'publication-order';
+    order.append(firstAuthor, 'Di Wen listed first');
     const clear = tools.querySelector('.search-clear');
     const count = tools.querySelector('.publication-count');
     const empty = document.querySelector('.publication-empty');
@@ -54,6 +61,7 @@
 
     function indexPaper(element) {
       const {authors, project, arxiv, doi} = element.dataset;
+      const bylineNames = authors ? authors.split('; ').map(indexName) : [];
       const links = [...element.querySelectorAll('a[href]')];
       const ids = [...links.map(a => a.href), arxiv, doi].filter(Boolean).map(identifier).filter(Boolean);
       return {
@@ -61,7 +69,8 @@
         resources: new Set(links.map(a => a.textContent.trim())),
         text: normalize(element.textContent),
         title: titleKey(normalize(element.querySelector('strong').textContent)),
-        authors: authors ? authors.split('; ').map(indexName) : [],
+        listedFirst: bylineNames[0]?.display === 'Di Wen',
+        authors: bylineNames,
       };
     }
 
@@ -121,6 +130,7 @@
       }
     }
     if (resource.length > 1) year.after(resource);
+    count.before(order);
     const longestName = Math.max(0, ...[...names.keys()].map(name => name.split(' ').length));
     function terms(value) {
       const words = value.replace(/\b(arxiv|doi):\s+(?=\d)/g, '$1:').split(/\s+/).filter(Boolean);
@@ -171,22 +181,23 @@
       return true;
     }
 
-    function showAlternatives(years, sameYear, allYears) {
+    function showAlternatives(years, sameYear, allYears, otherPositions) {
       const n = years.reduce((sum, item) => sum + item.size, 0);
       const relax = resource.value && allYears > 0;
       const descriptions = {Demo: 'a demo', Code: 'code', Dataset: 'a dataset'};
       const message = n ? `No matches in ${year.value}.` :
         relax ? `No matches with ${descriptions[resource.value]}.` :
-        'No matches in any year.';
+        otherPositions ? 'No matches with Di Wen listed first.' : 'No matches in any year.';
       empty.textContent = message;
       const choices = document.createElement('span');
       choices.className = 'publication-alternatives';
 
-      function offer(label, nextYear, nextResource = resource.value) {
+      function offer(label, nextYear, nextResource = resource.value, firstOnly = firstAuthor.checked) {
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = label;
         button.addEventListener('click', () => {
+          firstAuthor.checked = firstOnly;
           resource.value = nextResource;
           if (nextYear === null) query.value = '';
           else year.value = nextYear;
@@ -209,8 +220,12 @@
         const size = sameYear || allYears;
         const scope = sameYear || !year.value ? '' : ' across all years';
         offer(`Show ${size} ${size === 1 ? 'match' : 'matches'}${scope} without resource filter`, sameYear ? year.value : '', '');
+      } else if (!n && otherPositions) {
+        const {year: nextYear, resource: nextResource} = otherPositions;
+        offer('Include other author positions' + (nextYear === year.value ? '' : ' across all years') +
+          (nextResource === resource.value ? '' : ' without resource filter'), nextYear, nextResource, false);
       } else if (!n) {
-        offer(year.value ? `Browse ${year.value}` : 'Browse all publications', null, '');
+        offer(year.value ? `Browse ${year.value}` : 'Browse all publications', null, '', false);
       } else if (years.length === 1) {
         offer(`Show ${n} ${n === 1 ? 'result' : 'results'} from ${years[0].year}`, years[0].year);
       } else {
@@ -228,6 +243,7 @@
     function restoreFilters() {
       const saved = history.state?.publicationFilters;
       if (!saved) return;
+      firstAuthor.checked = Boolean(saved.firstOnly);
       query.value = saved.query;
       year.value = saved.year;
       resource.value = saved.resource || '';
@@ -240,6 +256,7 @@
       // A PDF title may lose spaces when its line breaks are pasted into a search box.
       const title = titleKey(input);
       const alternatives = [];
+      let otherPositions;
       let visible = 0;
       let sameYear = 0, allYears = 0;
       groups.forEach((group) => {
@@ -249,6 +266,19 @@
           const {element} = paper;
           const hints = new Set();
           const found = title === paper.title || words.every(term => matches(paper, term, hints));
+          if (firstAuthor.checked && !paper.listedFirst) {
+            element.hidden = true;
+            element.querySelector('.search-match')?.remove();
+            // Keep compatible filters if the search only matches other byline positions.
+            if (found) {
+              const keepResource = paper.resources.has(resource.value) ? resource.value : '';
+              if (!otherPositions || (keepResource && !otherPositions.resource) ||
+                  (keepResource === otherPositions.resource && inYear)) {
+                otherPositions = {year: inYear ? year.value : '', resource: keepResource};
+              }
+            }
+            return;
+          }
           if (found) {
             allYears++;
             if (inYear) sameYear++;
@@ -273,7 +303,7 @@
       });
       count.textContent = visible === total ? `${total} entries` : `${visible} of ${total} entries`;
       empty.hidden = visible > 0;
-      if (!visible) showAlternatives(alternatives, sameYear, allYears);
+      if (!visible) showAlternatives(alternatives, sameYear, allYears, otherPositions);
       else empty.replaceChildren();
       clear.hidden = !query.value;
       // A stale fragment would undo the user's search when navigating back.
@@ -281,8 +311,8 @@
       const dropTarget = !navigating && target?.hidden;
       const saved = history.state?.publicationFilters;
       if (!dropTarget && saved?.query === query.value && saved.year === year.value &&
-          saved.resource === resource.value) return;
-      const publicationFilters = {query: query.value, year: year.value, resource: resource.value};
+          saved.resource === resource.value && saved.firstOnly === firstAuthor.checked) return;
+      const publicationFilters = {query: query.value, year: year.value, resource: resource.value, firstOnly: firstAuthor.checked};
       try {
         history.replaceState({...history.state, publicationFilters}, '', dropTarget ? location.href.split('#')[0] : null);
       } catch {
@@ -292,6 +322,7 @@
     query.addEventListener('input', () => filter());
     year.addEventListener('change', () => filter());
     resource.addEventListener('change', () => filter());
+    firstAuthor.addEventListener('change', () => filter());
     clear.addEventListener('click', () => {
       query.value = '';
       filter();
@@ -302,6 +333,7 @@
       const paper = document.querySelector('.citation-list > li:target');
       if (!paper?.hidden) return;
       const entry = papers.find(item => item.element === paper);
+      if (!entry.listedFirst) firstAuthor.checked = false;
       if (!entry.resources.has(resource.value)) resource.value = '';
       if (paper.closest('.year-block').id !== 'year-' + year.value) year.value = '';
       filter(true);
