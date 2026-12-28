@@ -117,7 +117,7 @@ img {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: min(1rem, 20px);
   font-size: 0.95rem;
 }
 
@@ -1298,9 +1298,15 @@ h3 {
 }
 
 .section[id],
-.year-block,
-.citation-list li {
+.year-block {
   scroll-margin-top: 100px;
+}
+
+/* Land within the gap between papers, below the sticky navigation. */
+.citation-list li { scroll-margin-top: calc(69px + 0.9rem); }
+
+@media (max-width: 860px), (max-width: 53.75em) {
+  .citation-list li { scroll-margin-top: calc(30px + 3.5rem); }
 }
 
 .citation-list li:target {
@@ -1312,7 +1318,7 @@ h3 {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -0.35rem -0.5rem -0.35rem 0;
+  inset: -0.35rem max(-0.5rem, -8px) -0.35rem 0;
   border-inline-end: 3px solid var(--accent);
   background: var(--surface-muted);
   pointer-events: none;
