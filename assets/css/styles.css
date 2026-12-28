@@ -695,22 +695,10 @@ h3 {
   .resource-links { grid-area: 1 / 2 / 3 / 3; }
 }
 
-.interest-grid,
-.project-grid {
+.interest-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-.project-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.project {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  padding: 1.1rem;
+  gap: 1.75rem;
 }
 
 .interest {
@@ -733,10 +721,6 @@ h3 {
   max-width: 900px;
 }
 
-.interest-grid {
-  gap: 1.75rem;
-}
-
 .inquiry-directions {
   padding-bottom: 0;
 }
@@ -752,8 +736,7 @@ h3 {
   container: research / inline-size;
 }
 
-.interest p,
-.project p {
+.interest p {
   margin-bottom: 0;
   color: var(--muted);
 }
@@ -872,7 +855,6 @@ h3 {
   }
 }
 
-.project-type,
 .paper-venue {
   margin-bottom: 0.3rem;
   color: var(--accent-dark);
@@ -975,6 +957,38 @@ h3 {
 .contact-section > p {
   max-width: 760px;
   color: var(--muted);
+}
+
+.section.inquiry-start {
+  padding-bottom: 1.5rem;
+  container: inquiry-start / inline-size;
+  overflow-wrap: anywhere;
+}
+
+.inquiry-options {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.inquiry-options a {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding-block: 0.875rem;
+  border-top: 1px solid var(--line);
+}
+
+.inquiry-options span { color: var(--muted); }
+.inquiry-options img { transform: rotate(180deg); }
+.inquiry-options a:hover { background: var(--surface-muted); text-decoration: none; }
+.inquiry-options a:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
+
+@container inquiry-start (width < 44rem) {
+  .inquiry-options a { grid-template-columns: minmax(0, 1fr) 18px; }
+  .inquiry-options img { grid-area: 1 / 2 / 3; }
 }
 
 .collaboration-form {
@@ -2087,10 +2101,6 @@ body.figure-open {
     grid-template-areas: "heading portrait" "copy copy";
     column-gap: 24px;
     align-items: center;
-  }
-
-  .project-grid {
-    grid-template-columns: 1fr;
   }
 
   .publication,

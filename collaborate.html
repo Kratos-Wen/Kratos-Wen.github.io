@@ -86,29 +86,33 @@
         </div>
       </section>
 
-      <section class="section" aria-labelledby="fit-title">
+      <section class="section inquiry-start" aria-labelledby="fit-title">
         <div class="section-heading">
-          <p class="eyebrow">Fit</p>
-          <h2 id="fit-title">Good Starting Points</h2>
+          <h2 id="fit-title">What would you like to discuss?</h2>
         </div>
-        <div class="project-grid">
-          <article class="project">
-            <p class="project-type">Research</p>
-            <h3>New Research Ideas</h3>
-            <p>
-              A paper idea, methodological question, benchmark gap, dataset opportunity, or application
-              domain where visual perception and AI could matter.
-            </p>
-          </article>
-          <article class="project">
-            <p class="project-type">Supervision</p>
-            <h3>Student Projects and Theses</h3>
-            <p>
-              I welcome inquiries about bachelor and master theses, student research projects, and
-              visiting research. Topics can build on existing work or explore a new direction together.
-            </p>
-          </article>
-        </div>
+        <ul class="inquiry-options">
+          <li>
+            <a href="#message" data-inquiry="Research collaboration">
+              <strong>Research collaboration</strong>
+              <span>A joint study, a new dataset, or a research visit.</span>
+              <img class="ui-icon" src="assets/icons/arrow-up.svg" width="18" height="18" alt="" />
+            </a>
+          </li>
+          <li>
+            <a href="#message" data-inquiry="Student project">
+              <strong>Student project</strong>
+              <span>An independent study or a student research project.</span>
+              <img class="ui-icon" src="assets/icons/arrow-up.svg" width="18" height="18" alt="" />
+            </a>
+          </li>
+          <li>
+            <a href="#message" data-inquiry="Thesis supervision">
+              <strong>Thesis supervision</strong>
+              <span>A bachelor's or master's thesis on a new or existing topic.</span>
+              <img class="ui-icon" src="assets/icons/arrow-up.svg" width="18" height="18" alt="" />
+            </a>
+          </li>
+        </ul>
       </section>
 
       <section class="section contact-section" id="message" tabindex="-1" aria-labelledby="message-title">
@@ -122,18 +126,6 @@
             <p class="draft-recipient">To: <a href="mailto:di.wen@kit.edu">di.wen@kit.edu</a></p>
             <div class="form-grid">
               <label>
-                <span>Name</span>
-                <input name="name" type="text" autocomplete="name" />
-              </label>
-              <label>
-                <span>Email</span>
-                <input name="email" type="email" autocomplete="email" />
-              </label>
-              <label>
-                <span>Affiliation</span>
-                <input name="affiliation" type="text" autocomplete="organization" />
-              </label>
-              <label>
                 <span>Inquiry Type</span>
                 <span class="topic-field">
                   <select name="topic">
@@ -146,6 +138,18 @@
                   </select>
                   <span class="topic-label" aria-hidden="true"></span>
                 </span>
+              </label>
+              <label>
+                <span>Name</span>
+                <input name="name" type="text" autocomplete="name" />
+              </label>
+              <label>
+                <span>Email</span>
+                <input name="email" type="email" autocomplete="email" />
+              </label>
+              <label>
+                <span>Affiliation</span>
+                <input name="affiliation" type="text" autocomplete="organization" />
               </label>
               <label class="form-full">
                 <span>Message</span>

@@ -927,6 +927,16 @@ if (collaborationForm && inquiryEmail) {
     updateTopic();
   }
 
+  for (const link of document.querySelectorAll(".inquiry-options a")) {
+    link.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (topic.value === link.dataset.inquiry) return;
+      topic.value = link.dataset.inquiry;
+      topic.dispatchEvent(new Event("input", {bubbles: true}));
+      topic.dispatchEvent(new Event("change", {bubbles: true}));
+    });
+  }
+
   const copy = collaborationForm.querySelector("#copy-draft");
   const status = collaborationForm.querySelector("#draft-status");
   const manual = collaborationForm.querySelector("#manual-draft");
