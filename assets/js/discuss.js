@@ -30,7 +30,7 @@
     const seconds = video.readyState >= 1 && !video.error ? video.currentTime : 0;
     const chapter = work.chapters.findLast(item => item.time <= seconds);
     position = demoPosition(work.id, seconds);
-    stamp = seconds >= 0.1 ? 'Playback time: ' + position.label + (chapter ? ' (' + chapter.label + ')' : '') : '';
+    stamp = position.timed !== position.url ? 'Playback time: ' + position.label + (chapter ? ' (' + chapter.label + ')' : '') : '';
     get('#subject').textContent = work.name + ' demo';
     get('#include-time').hidden = !stamp;
     include.checked = Boolean(stamp);

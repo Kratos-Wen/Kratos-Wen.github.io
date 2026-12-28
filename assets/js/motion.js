@@ -8,6 +8,8 @@
   const film = rail.querySelector('canvas').getContext('2d');
   if (!film || views.some(ctx => !ctx)) return;
   const slider = rail.querySelector('input');
+  const demo = find('figcaption a[href$="#interedit"]');
+  const startUrl = demo.getAttribute('href');
   const trails = find('input[type=checkbox]');
   const play = find('button');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -57,6 +59,8 @@
     rail.style.setProperty('--moment',position(index));
     find('output').textContent = time+' s';
     cursor.textContent=time+' s';
+    demo.href=startUrl+'&t='+time;
+    demo.setAttribute('aria-label','View in demo: InterEdit at '+time+' seconds');
   }
   function pause() {
     cancelAnimationFrame(raf);

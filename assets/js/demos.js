@@ -1,11 +1,13 @@
-// Use the same tenth of a second for display, email and playback links.
+// The InterEdit comparison exposes individual 20 fps frames, including half-tenths.
 function demoPosition(id, seconds) {
-  const ticks = Math.floor(seconds * 10);
-  const minutes = Math.floor(ticks / 600);
-  const whole = String(Math.floor(ticks / 10) % 60).padStart(2, '0');
-  const label = minutes + ':' + whole + (ticks % 10 ? '.' + ticks % 10 : '');
+  const rate = id === 'interedit' ? 20 : 10;
+  const ticks = Math.floor(seconds * rate);
+  const minutes = Math.floor(seconds / 60);
+  const whole = String(Math.floor(seconds) % 60).padStart(2, '0');
+  const fraction = String((ticks % rate) / rate).slice(1);
+  const label = minutes + ':' + whole + fraction;
   const url = 'https://diwen.ai/demos.html#' + id;
-  return {label, url, timed: ticks ? url + '&t=' + ticks / 10 : url};
+  return {label, url, timed: ticks ? url + '&t=' + ticks / rate : url};
 }
 
 (() => {

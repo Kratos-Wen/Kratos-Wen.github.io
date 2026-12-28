@@ -63,7 +63,8 @@
 .study-legend span::before{content:"";position:absolute;top:0;left:50%;height:4px;width:1px;background:var(--muted)}
 .study-legend span:first-child::before{left:0}
 .study-legend span:last-child::before{left:auto;right:0}
-.study-project {margin-left:18px}
+.study-links {display:flex;flex-wrap:wrap;gap:0 18px}
+.study-links a {display:inline-flex;align-items:center;gap:4px;min-height:44px}
 .study-project img {display:inline;vertical-align:middle}
 #motion-study:not([data-ready]) :is(.study-actions,.study-rail,.study-legend) { visibility: hidden; }
 #motion-study:not([data-ready]) .study-scene {
