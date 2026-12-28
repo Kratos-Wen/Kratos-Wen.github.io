@@ -76,13 +76,33 @@
       status.textContent = !terms.length ? '' : matches ? matches + ' of ' + rows.length + ' projects' : 'No matching projects.';
     }
 
+    function remember(position) {
+      try {
+        history.replaceState({...history.state, resourceQuery: input.value, resourceReturn: position}, '');
+      } catch {
+        // The list remains searchable when history writes are restricted.
+      }
+    }
+
+    function update() {
+      filter();
+      remember();
+    }
+
+    function restore() {
+      const query = history.state?.resourceQuery || '';
+      if (query === input.value) return;
+      input.value = query;
+      filter();
+    }
+
     function reset() {
       input.value = '';
-      filter();
+      update();
       input.focus();
     }
 
-    input.addEventListener('input', filter);
+    input.addEventListener('input', update);
     input.addEventListener('keydown', event => {
       if (event.key === 'Escape' && !event.isComposing && input.value) {
         event.preventDefault();
@@ -91,15 +111,35 @@
     });
     clear.addEventListener('click', reset);
     input.parentElement.hidden = false;
+    // Anchor Back to the project, even if content above the list changes height.
+    section.addEventListener('click', event => {
+      const row = event.target.closest('.resource-list a')?.closest('li');
+      if (!row || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      remember({href: row.querySelector('.resource-name').href, top: row.getBoundingClientRect().top});
+    });
+    window.addEventListener('pageshow', event => {
+      const position = history.state?.resourceReturn;
+      if (!position) return;
+      remember();
+      if (event.persisted) return;
+      requestAnimationFrame(() => {
+        const name = [...section.querySelectorAll('.resource-name')].find(a => a.href === position.href);
+        if (!name?.getClientRects().length) return;
+        const top = name.closest('li').getBoundingClientRect().top;
+        window.scrollBy({top: top - position.top, behavior: 'instant'});
+      });
+    });
+    window.addEventListener('popstate', restore);
+    restore();
   }
 
   if (list?.childElementCount) {
-    if (document.querySelector('#resource-query')) enableResourceSearch();
     const count = list.childElementCount;
     more.querySelector('summary span').textContent =
       `${count} more ${count === 1 ? 'project' : 'projects'} with code`;
     // Restore the list height before the browser restores the scroll position.
     more.open = history.state?.resourcesOpen === true;
+    if (document.querySelector('#resource-query')) enableResourceSearch();
     more.addEventListener('toggle', () => {
       if (history.state?.resourcesOpen === more.open) return;
       try {
