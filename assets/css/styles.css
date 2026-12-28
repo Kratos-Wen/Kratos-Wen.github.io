@@ -1254,7 +1254,7 @@ h3 {
 }
 
 .citation-actions a,
-.citation-actions .cite-button {
+.citation-actions button {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -1273,22 +1273,27 @@ h3 {
   background: var(--surface-muted);
 }
 
-.citation-actions .cite-button {
+.citation-actions button {
+  cursor: pointer;
   border: 1px solid var(--line);
   background: var(--surface);
 }
 
 @media (pointer: coarse), (max-width: 860px) {
   .citation-actions a,
-  .citation-actions .cite-button { min-height: 44px; }
+  .citation-actions button { min-height: 44px; }
 }
 
-.citation-actions .cite-button:hover {
+@media (max-width: 360px) {
+  .citation-actions { column-gap: 4px; }
+}
+
+.citation-actions button:hover {
   border-color: var(--accent);
   background: var(--accent-soft);
 }
 
-button.byline-more {
+li > button.byline-more {
   display: inline-flex;
   align-items: center;
   min-height: 26px;
@@ -1303,7 +1308,7 @@ button.byline-more {
   cursor: pointer;
 }
 button.byline-more img { width: 14px; height: 14px; }
-button.byline-more:hover { text-decoration: underline; }
+li > button.byline-more:hover { text-decoration: underline; }
 #paper-authors {
   width: min(700px, 100% - 24px);
   max-width: none;

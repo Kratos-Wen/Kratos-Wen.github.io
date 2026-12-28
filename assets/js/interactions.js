@@ -97,13 +97,13 @@
       }
       for (const {element, authors} of papers) {
         const more = element.querySelector('.byline-more');
-        if (!more || !authors.length) continue;
+        if (!authors.length) continue;
         const title = element.querySelector('strong').textContent;
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'byline-more';
-        button.textContent = more.textContent;
-        button.insertAdjacentHTML('beforeend', icon('chevron-right'));
+        button.textContent = more ? more.textContent : 'Authors';
+        if (more) button.insertAdjacentHTML('beforeend', icon('chevron-right'));
         button.setAttribute('aria-haspopup', 'dialog');
         button.setAttribute('aria-label', `Show all ${authors.length} authors: ${title}`);
         button.title = `Show all ${authors.length} authors`;
@@ -136,7 +136,8 @@
           byline.showModal();
           body.scrollTop = 0;
         });
-        more.replaceWith(button);
+        if (more) more.replaceWith(button);
+        else element.querySelector('.citation-actions .cite-button')?.before(button);
       }
       byline.addEventListener('click', event => {
         if (event.target !== byline) return;
