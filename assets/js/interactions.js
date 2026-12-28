@@ -387,7 +387,7 @@
     dialog.setAttribute('aria-labelledby', 'figure-title');
     dialog.innerHTML = `
       <div class="figure-tools">
-        <a class="figure-original" target="_blank" rel="noopener" aria-label="Open original image in a new tab" title="Open original image in a new tab">Original ${icon('arrow-up-right')}</a>
+        <a class="figure-original" target="_blank" rel="noopener" aria-label="Open original image in a new tab" title="Open original image in a new tab"><span>Original</span>${icon('arrow-up-right')}</a>
         <div class="figure-zoom" role="group" aria-label="Figure zoom">
           <button type="button" class="icon-button zoom-out" title="Zoom out" aria-label="Zoom out">${icon('zoom-out')}</button>
           <button type="button" class="icon-button zoom-fit" title="Fit to window" aria-label="Fit to window">
@@ -396,7 +396,11 @@
           <button type="button" class="icon-button zoom-in" title="Zoom in" aria-label="Zoom in">${icon('zoom-in')}</button>
         </div>
         <button type="button" class="compare-toggle" hidden>Compare corruptions</button>
+        <button class="icon-button figure-share" type="button" aria-label="Copy figure link" title="Copy figure link" disabled>
+          ${icon('link')}<span role="status"></span>
+        </button>
         <button class="icon-button figure-close" type="button" aria-label="Close figure" title="Close figure" autofocus>${icon('x')}</button>
+        <input class="figure-url" aria-label="Figure link" type="text" readonly hidden>
       </div>
       <h2 id="figure-title"></h2>
       <div class="figure-stage" role="region" aria-label="Figure" tabindex="0">
@@ -421,6 +425,9 @@
         <p role="status"></p>
       </div>`;
     document.body.append(dialog);
+    const share = dialog.querySelector('.figure-share');
+    const feedback = share.querySelector('span');
+    const field = dialog.querySelector('.figure-url');
     const close = dialog.querySelector('.figure-close');
     const stage = dialog.querySelector('.figure-stage');
     const image = stage.querySelector('.figure-image');
@@ -441,13 +448,14 @@
     let scale = 0, drag = null, moved = false;
 
     // Row order and inner edges of the 20 samples in the RoHOI paper figure.
+    const corruptions = [
+      'Salt-and-Pepper Noise', 'Motion Blur', 'Defocus Blur', 'Gaussian Blur', 'Glass Blur',
+      'JPEG Artifacts', 'Speckle Noise', 'Gaussian Noise', 'Shot Noise', 'Packet Loss',
+      'Moire Pattern', 'Exposure', 'Rainbow Effect', 'Occlusion', 'Vignette Effect',
+      'Screen Crack', 'Elastic Transform', 'Perspective Distortion', 'Pixelation', 'Zoom Blur'
+    ];
+    const slugs = corruptions.map(name => name.toLowerCase().replaceAll(' ', '-'));
     function buildPair() {
-      const names = [
-        'Salt-and-Pepper Noise', 'Motion Blur', 'Defocus Blur', 'Gaussian Blur', 'Glass Blur',
-        'JPEG Artifacts', 'Speckle Noise', 'Gaussian Noise', 'Shot Noise', 'Packet Loss',
-        'Moire Pattern', 'Exposure', 'Rainbow Effect', 'Occlusion', 'Vignette Effect',
-        'Screen Crack', 'Elastic Transform', 'Perspective Distortion', 'Pixelation', 'Zoom Blur'
-      ];
       for (const [side, initial] of [['Left', 1], ['Right', 13]]) {
         const sample = document.createElement('div');
         sample.innerHTML = `
@@ -458,15 +466,15 @@
         const crop = sample.querySelector('img');
         crop.src = image.src;
         const select = sample.querySelector('select');
-        names.forEach((name, i) => select.add(new Option(name, i)));
+        corruptions.forEach((name, i) => select.add(new Option(name, i)));
         select.selectedIndex = initial;
         function render() {
           const i = select.selectedIndex;
           const x = [82, 311, 539, 768, 997][i % 5];
           const y = [81, 388, 688, 988][Math.floor(i / 5)];
           crop.style.transform = `translate(${-100 * x / 1200}%, ${-100 * y / 1236}%)`;
-          crop.alt = `Snowboarder with ${names[i].toLowerCase()}`;
-          sample.querySelector('span').textContent = names[i];
+          crop.alt = `Snowboarder with ${corruptions[i].toLowerCase()}`;
+          sample.querySelector('span').textContent = corruptions[i];
         }
         select.addEventListener('change', render);
         render();
@@ -491,8 +499,45 @@
       qa: {left: 400, right: 670, text: 'The astronaut waves. The time of day is not given.'},
       actions: {left: 670, right: 1200, text: 'The same person has three labels: stand, hold and turn.'}
     };
-    let selectedTask, opener, openerPosition;
     const taskTop = 446, taskHeight = 340;
+    let selectedTask, interval, opener, openerPosition, linkedView;
+    let copyRequest = 0, copyTimer;
+    function clearCopy() {
+      copyRequest++;
+      clearTimeout(copyTimer);
+      feedback.textContent = '';
+      field.hidden = true;
+    }
+
+    // Share named examples, never a reader's query, screen coordinates or zoom level.
+    function currentView() {
+      if (!pair.hidden) {
+        return [...pair.querySelectorAll('select')].map(s => slugs[s.selectedIndex]).join(',');
+      }
+      return selectedTask || interval || 'full';
+    }
+    share.addEventListener('click', async () => {
+      clearCopy();
+      const request = copyRequest;
+      const paper = opener.closest('.publication, li').querySelector('[data-cite-key]').dataset.citeKey;
+      const url = 'https://diwen.ai/publications.html?figure=' + currentView() + '#' + paper;
+      try {
+        await navigator.clipboard.writeText(url);
+        if (!dialog.open || request !== copyRequest) return;
+        feedback.textContent = 'Copied';
+        copyTimer = setTimeout(clearCopy, 1800);
+      } catch {
+        if (!dialog.open || request !== copyRequest) return;
+        field.value = url;
+        field.hidden = false;
+        field.focus({preventScroll: true});
+        field.select();
+      }
+    });
+    dialog.addEventListener('change', clearCopy);
+    dialog.addEventListener('click', event => {
+      if (!share.contains(event.target) && event.target !== field) clearCopy();
+    }, true);
 
     // Use the full stage before scrollbars appear. Anchor zoom to a point in the image.
     function minimum() {
@@ -532,15 +577,18 @@
       if (direction < 0) levels.reverse();
       const next = levels.find(n => (n - scale) * direction > 0);
       if (next === undefined) return;
+      if (interval && next === base) return reset();
       zoom(next, (stage.scrollLeft + stage.clientWidth / 2) / stage.scrollWidth,
         (stage.scrollTop + stage.clientHeight / 2) / stage.scrollHeight);
     }
     // Centers of the two labeled intervals in the 2370 x 900 IMPACT overview.
-    guide.addEventListener('click', event => {
-      const region = event.target.dataset.region;
-      if (!region) return;
+    function focusInterval(region) {
+      interval = region;
       const x = region === 'anomaly' ? 719 : 1534;
-      zoom(Math.min(2, stage.clientWidth / 215), x / 2370, 850 / 900);
+      zoom(Math.min(2, stage.offsetWidth / 215), x / 2370, 850 / 900);
+    }
+    guide.addEventListener('click', event => {
+      if (event.target.dataset.region) focusInterval(event.target.dataset.region);
     });
     function selectTask(key) {
       selectedTask = key;
@@ -558,6 +606,7 @@
       else selectTask(key);
     });
     function reset() {
+      interval = null;
       if (tasks.hidden) zoom(0);
       else selectTask(null);
     }
@@ -570,7 +619,19 @@
       image.hidden = false;
       fit.disabled = zoomIn.disabled = zoomOut.disabled = false;
       reset();
-      if (!compare.hidden) compareSamples(true);
+      share.disabled = false;
+      if (!tasks.hidden && Object.hasOwn(examples, linkedView)) selectTask(linkedView);
+      if (!guide.hidden && ['anomaly', 'recovery'].includes(linkedView)) focusInterval(linkedView);
+      if (!compare.hidden && linkedView !== 'full') {
+        compareSamples(true);
+        const indices = linkedView?.split(',').map(name => slugs.indexOf(name));
+        if (indices?.length === 2 && !indices.includes(-1)) {
+          pair.querySelectorAll('select').forEach((select, i) => {
+            select.selectedIndex = indices[i];
+            select.dispatchEvent(new Event('change'));
+          });
+        }
+      }
     });
     image.addEventListener('error', () => {
       if (fallback) {
@@ -584,15 +645,17 @@
     fit.addEventListener('click', reset);
     zoomIn.addEventListener('click', () => step(1));
     zoomOut.addEventListener('click', () => step(-1));
+    const refit = () => interval ? focusInterval(interval) : zoom(0);
     if ('ResizeObserver' in window) {
-      new ResizeObserver(() => zoom(0)).observe(stage, {box: 'border-box'});
-    } else window.addEventListener('resize', () => zoom(0));
+      new ResizeObserver(refit).observe(stage, {box: 'border-box'});
+    } else window.addEventListener('resize', refit);
     dialog.addEventListener('keydown', (event) => {
-      if (stage.hidden || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.target === field || stage.hidden || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === '+' || event.key === '=') step(1);
       else if (event.key === '-') step(-1);
       else if (event.key === '0') reset();
       else return;
+      clearCopy();
       event.preventDefault();
     });
 
@@ -627,6 +690,7 @@
     });
     dialog.addEventListener('close', () => {
       if (dialog.open) return;
+      clearCopy();
       document.body.classList.remove('figure-open');
       drag = null;
       image.style.removeProperty('width');
@@ -678,7 +742,10 @@
       });
     });
 
-    function openFigure(expand, heading, source = expand) {
+    function openFigure(expand, heading, source = expand, view = null) {
+      linkedView = view;
+      share.disabled = true;
+      clearCopy();
       const url = source.src || source.href;
       opener = expand;
       openerPosition = expand.getBoundingClientRect().top / innerHeight;
@@ -704,6 +771,28 @@
       dialog.querySelector('.figure-original').href = image.src;
       document.body.classList.add('figure-open');
       dialog.showModal();
+    }
+
+    // Preserve the paper anchor as a no-script fallback and after the reader closes.
+    const url = new URL(location.href);
+    const view = url.searchParams.get('figure');
+    const target = document.getElementById(location.hash.slice(1))?.querySelector(':scope > .citation-actions .paper-figure');
+    if (view && target && !target.closest('li').hidden) {
+      const paper = target.closest('li');
+      paper.scrollIntoView({behavior: 'instant'});
+      openFigure(target, paper.querySelector('strong'), target, view);
+      // Initial fragment navigation can move focus out of an already open dialog.
+      window.addEventListener('load', () => requestAnimationFrame(() => {
+        if (dialog.open && !dialog.contains(document.activeElement)) close.focus({preventScroll: true});
+      }), {once: true});
+      dialog.addEventListener('close', () => {
+        url.searchParams.delete('figure');
+        try {
+          history.replaceState(history.state, '', url);
+        } catch {
+          // Local previews can restrict history updates.
+        }
+      }, {once: true});
     }
   }
 

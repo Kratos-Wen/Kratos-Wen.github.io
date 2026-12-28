@@ -1625,6 +1625,17 @@ body.figure-open {
   border-bottom: 1px solid var(--line);
 }
 
+.figure-share span { font-size: 12px; font-weight: 600; }
+.figure-share:has(span:not(:empty)) img { display: none; }
+.figure-tools:has(.figure-url:not([hidden])) { flex-wrap: wrap; }
+.figure-url {
+  flex: 1 0 100%;
+  min-width: 0;
+  padding: 6px;
+  font: inherit;
+  border: 1px solid var(--accent);
+}
+
 .figure-original {
   color: var(--accent-dark);
   font-size: 15px;
@@ -1634,6 +1645,11 @@ body.figure-open {
   align-items: center;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+@media (max-width: 359px), (min-width: 500px) and (max-width: 549px) {
+  .figure-original { min-width: 44px; justify-content: center; }
+  .figure-original span { display: none; }
 }
 
 .figure-zoom {
