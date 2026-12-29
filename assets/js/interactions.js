@@ -1341,6 +1341,7 @@
     const resources = sections.find(item => item.link.hash === '#resources');
     let current;
     let endTarget = location.hash;
+    let searchPosition;
     let pending = false;
     function updateLocation() {
       pending = false;
@@ -1357,7 +1358,10 @@
           break;
         }
       }
-      if (query && resources && document.activeElement === query) {
+      // A short search can move the page up. Blurring the input after the
+      // list grows again shouldn't mark Publications until the reader scrolls.
+      if (searchPosition !== scrollY) searchPosition = undefined;
+      if (query && resources && (document.activeElement === query || searchPosition !== undefined)) {
         const box = query.getBoundingClientRect();
         if (box.top >= 0 && box.bottom <= innerHeight) next = resources.link;
       }
@@ -1374,6 +1378,7 @@
     window.addEventListener('scroll', scheduleLocation, {passive: true});
     window.addEventListener('resize', scheduleLocation);
     function selectTarget(hash) {
+      searchPosition = undefined;
       endTarget = hash;
       scheduleLocation();
     }
@@ -1382,7 +1387,10 @@
     // Re-selecting the same fragment fires no hashchange.
     sections.forEach(({link}) => link.addEventListener('click', () => selectTarget(link.hash)));
     query?.addEventListener('focus', scheduleLocation);
-    query?.addEventListener('blur', scheduleLocation);
+    query?.addEventListener('blur', () => {
+      if (endTarget === '#resources') searchPosition = scrollY;
+      scheduleLocation();
+    });
     query?.addEventListener('input', () => selectTarget('#resources'));
     if ('ResizeObserver' in window) {
       const observer = new ResizeObserver(scheduleLocation);
