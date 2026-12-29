@@ -7,7 +7,7 @@
     <meta name="description" content="Research demonstrations by Di Wen and collaborators, with visual evidence, key moments, and explanations of each work." />
     <link rel="canonical" href="https://diwen.ai/demos.html" />
     <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="256x256" />
-    <link rel="stylesheet" href="assets/css/styles.css" />
+    <link rel="stylesheet" href="assets/css/styles.css?v=302" />
     <link rel="stylesheet" href="assets/css/demos.css?v=295" />
     <link rel="stylesheet" href="assets/css/discuss.css" />
   </head>
@@ -128,14 +128,14 @@
         <button type="button" class="icon-button frame-next" aria-label="Next chapter"><img src="assets/icons/chevron-right.svg" alt="" width="18" height="18" /></button>
       </div>
     </dialog>
-    <dialog id="share-card" aria-labelledby="share-name" aria-describedby="share-position">
+    <dialog id="share-card" class="share-card" aria-labelledby="share-name" aria-describedby="share-position">
       <form method="dialog">
         <button type="submit" class="icon-button" aria-label="Close" title="Close" autofocus>
           <img src="assets/icons/x.svg" alt="" width="18" height="18" />
         </button>
       </form>
       <div class="share-identity">
-        <h2 id="share-name"></h2>
+        <h2 id="share-name" class="share-name"></h2>
         <p id="share-position" aria-live="polite"></p>
         <div class="qr-options" role="radiogroup" aria-label="Start playback at">
           <label><input type="radio" name="start" value="moment" /><span></span></label>
@@ -186,6 +186,7 @@
       <p role="status" id="feedback"></p>
     </dialog>
     <script src="assets/js/main.js"></script>
+    <script src="assets/js/contact-card.js?v=302"></script>
     <script src="assets/js/demo-data.js?v=294"></script>
     <script defer src="assets/js/qr-creator.min.js"></script>
     <script src="assets/js/demos.js?v=295"></script>

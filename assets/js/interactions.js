@@ -1222,30 +1222,6 @@
     updateLocation();
   }
 
-  const card = document.querySelector('#share-card');
-  if (card?.showModal) {
-    const trigger = document.querySelector('.show-qr');
-    const codes = card.querySelectorAll('.share-codes img');
-    function selectCode() {
-      const website = card.querySelector('[value="website"]').checked;
-      codes[0].hidden = website;
-      codes[1].hidden = !website;
-    }
-    trigger.hidden = false;
-    trigger.addEventListener('click', () => {
-      selectCode();
-      card.showModal();
-    });
-    card.addEventListener('change', selectCode);
-    card.addEventListener('click', event => {
-      if (event.target !== card) return;
-      const box = card.getBoundingClientRect();
-      if (event.clientX < box.left || event.clientX > box.right ||
-          event.clientY < box.top || event.clientY > box.bottom) card.close();
-    });
-    card.addEventListener('close', () => trigger.focus({preventScroll: true}));
-  }
-
   const top = document.createElement('button');
   top.type = 'button';
   top.className = 'icon-button back-to-top';
