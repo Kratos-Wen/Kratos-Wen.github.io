@@ -9,7 +9,9 @@
 .demo-index { min-width: 0; display: grid; gap: 2px; }
 .demo-index a {
   display: grid;
-  gap: 2px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 8px;
   min-height: 44px;
   padding: 8px 10px;
   border-inline-start: 3px solid transparent;
@@ -18,7 +20,9 @@
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
-.demo-index a span { color: var(--muted); font-size: .8125rem; }
+.demo-index a span, .demo-index time { color: var(--muted); font-size: .8125rem; }
+.demo-index a span { grid-column: 1 / -1; }
+.demo-index time { font-variant-numeric: tabular-nums; }
 .demo-index a:hover { background: var(--surface-muted); text-decoration: none; }
 .demo-index a[aria-current="true"] {
   background: var(--accent-soft);

@@ -12,7 +12,7 @@ const researchDemos = [
     paperTitle: 'PROVIA: Procedure State Tracking for Online Mistake Detection in Egocentric Videos',
     paper: 'https://arxiv.org/abs/2609.20638',
     code: 'https://github.com/Kratos-Wen/PROVIA',
-    video: 'assets/media/provia.mp4', poster: 'assets/media/provia-poster.jpg',
+    video: 'assets/media/provia.mp4', duration: 23, poster: 'assets/media/provia-poster.jpg',
     chapters: [
       {time: 0, label: 'Incoming observations', detail: 'The stream begins before any step has been completed.'},
       {time: 6.7, label: 'Alarm evidence', detail: 'The dashed line is the alarm threshold. Red triangles mark alarms.'},
@@ -33,7 +33,7 @@ const researchDemos = [
     paper: 'https://arxiv.org/abs/2604.10409',
     code: 'https://github.com/Kratos-Wen/IMPACT',
     dataset: 'https://huggingface.co/datasets/KratosWen/IMPACT',
-    video: 'assets/media/impact-annotation.mp4', poster: 'assets/media/impact-poster.jpg',
+    video: 'assets/media/impact-annotation.mp4', duration: 10, poster: 'assets/media/impact-poster.jpg',
     chapters: [
       {time: 0, label: 'Video and annotations', detail: 'Two examples pair the visible assembly with structured annotation panels.'},
       {time: 4, label: 'Hand-level interactions', detail: 'Left- and right-hand fields describe concurrent interactions.'},
@@ -54,7 +54,7 @@ const researchDemos = [
     paper: 'https://arxiv.org/abs/2509.16677',
     code: 'https://github.com/mylwx/ActiSeg-NL',
     resourceSummary: 'Action-guided video segmentation with noisy labels',
-    video: 'assets/media/segment-to-act.mp4', poster: 'assets/media/segment-to-act-poster.jpg',
+    video: 'assets/media/segment-to-act.mp4', duration: 48, poster: 'assets/media/segment-to-act-poster.jpg',
     chapters: [
       {time: 3, label: 'Noise-60 comparison', detail: 'The source compares GCE, Co-teaching, and APL on the same action-conditioned frames.'},
       {time: 21, label: 'Mask-15 comparison', detail: 'PMHM appears alongside the baselines under perturbed-mask supervision.'},
@@ -75,7 +75,7 @@ const researchDemos = [
     paper: 'https://arxiv.org/abs/2605.01668',
     code: 'https://github.com/BanzQians/IMPACT_SCRIBE',
     resourceSummary: 'Interactive correction of action boundaries',
-    video: 'assets/media/impact-scribe.mp4', poster: 'assets/media/impact-scribe-poster.jpg',
+    video: 'assets/media/impact-scribe.mp4', duration: 34, poster: 'assets/media/impact-scribe-poster.jpg',
     chapters: [
       {time: 2.8, label: 'A proposed boundary', detail: 'The highlighted suggestion connects a point on the timeline with an accept-or-revise decision.'},
       {time: 9, label: 'Revise the segmentation', detail: 'The annotation changes through local edits and merging.'},
@@ -97,7 +97,7 @@ const researchDemos = [
     paper: 'https://arxiv.org/abs/2605.01666',
     code: 'https://github.com/541741106/IMPACT_HOI',
     resourceSummary: 'Hand-object event annotation in first-person video',
-    video: 'assets/media/impact-hoi.mp4', poster: 'assets/media/impact-hoi-poster.jpg',
+    video: 'assets/media/impact-hoi.mp4', duration: 107, poster: 'assets/media/impact-hoi-poster.jpg',
     chapters: [
       {time: 14.4, label: 'Anchor the event onset', detail: 'An event is created for the right hand before all semantic fields are complete.'},
       {time: 28.6, label: 'Complete an event', detail: 'The interface displays a confirmed pick-up event with its object label.'},
@@ -119,7 +119,7 @@ const researchDemos = [
     paper: 'https://arxiv.org/abs/2604.20136',
     code: 'https://github.com/MKong17/IMPACT_CYCLE',
     resourceSummary: 'Checking and revising claims about long videos',
-    video: 'assets/media/impact-cycle.mp4', poster: 'assets/media/impact-cycle-poster.jpg',
+    video: 'assets/media/impact-cycle.mp4', duration: 49, poster: 'assets/media/impact-cycle-poster.jpg',
     chapters: [
       {time: 15, label: 'Ground a graph element', detail: 'A selected region connects an object in the video to its semantic representation.'},
       {time: 27, label: 'Inspect validation evidence', detail: 'Dialogue, question-answer details, and validation summaries are shown together.'},
@@ -138,7 +138,7 @@ const researchDemos = [
     source: 'https://github.com/ruojiruoli17/CoRef-GS#demo',
     paperTitle: 'CoRef-GS: Cooperative Referring Gaussian Splatting for Multi-Agent Scene Understanding',
     paper: 'https://arxiv.org/abs/2609.20586',
-    video: 'assets/media/coref-gs.mp4', poster: 'assets/media/coref-gs-poster.jpg',
+    video: 'assets/media/coref-gs.mp4', duration: 84, poster: 'assets/media/coref-gs-poster.jpg',
     chapters: [
       {time: 12.5, label: 'Complementary real views', detail: 'Two robots observe different regions of the same physical environment.'},
       {time: 25, label: 'Simulation setting', detail: 'The source explicitly separates the simulated scene from the real-world example.'},
@@ -160,7 +160,7 @@ const researchDemos = [
     paper: 'https://arxiv.org/abs/2603.13082',
     code: 'https://github.com/YNG916/InterEdit',
     resourceSummary: 'Text-guided editing of two-person motion',
-    video: 'assets/media/interedit.mp4', poster: 'assets/media/interedit-poster.jpg', aspect: '10 / 3',
+    video: 'assets/media/interedit.mp4', duration: 3, poster: 'assets/media/interedit-poster.jpg', aspect: '10 / 3',
     comparison: ['Source: handshake', 'Edited: rock-paper-scissors'],
     chapters: [
       {time: 0, label: 'Source and edited interaction', detail: 'Both sequences begin together; compare the relation between the two people.'},
@@ -181,7 +181,7 @@ const researchDemos = [
     paper: 'https://arxiv.org/abs/2612.04024',
     code: 'https://github.com/cloudtenacity/ROLO',
     resourceSummary: 'Locating objects in panoramic views from language',
-    video: 'assets/media/rolo.mp4', poster: 'assets/media/rolo-poster.jpg',
+    video: 'assets/media/rolo.mp4', duration: 110, poster: 'assets/media/rolo-poster.jpg',
     chapters: [
       {time: 22, label: 'Panoramic reference', detail: 'The green-cabinet query is connected to the panoramic target representation.'},
       {time: 52, label: 'Physical target acquisition', detail: 'The robot demonstration retains the reference to the green cabinet.'},

@@ -72,7 +72,7 @@
   }
   let feedbackTimer;
   let current, activeChapter = -2, pendingTime = null, token = 0;
-  function chapterTime(seconds) {
+  function mediaTime(seconds) {
     const minutes = Math.floor(seconds / 60);
     const whole = Math.floor(seconds) % 60;
     const fraction = String(seconds).split('.')[1];
@@ -97,7 +97,13 @@
     const task = document.createElement('span');
     name.textContent = work.name;
     task.textContent = work.task || work.resourceSummary || work.title;
-    link.append(name, task);
+    link.append(name);
+    if (work.duration) {
+      const duration = mediaTime(work.duration);
+      duration.setAttribute('aria-label', 'Duration: ' + duration.getAttribute('aria-label'));
+      link.append(duration);
+    }
+    link.append(task);
     index.append(link);
   });
   picker.hidden = false;
@@ -351,7 +357,7 @@
     if (!work.chapters.length) chapterNote(work.reading);
     work.chapters.forEach((chapter) => {
       const button = document.createElement('button'); button.type = 'button';
-      const time = chapterTime(chapter.time);
+      const time = mediaTime(chapter.time);
       const label = document.createElement('span'); label.textContent = chapter.label;
       button.append(time, label); button.setAttribute('aria-label', `${chapter.label}, ${time.getAttribute('aria-label')}`);
       button.setAttribute('aria-describedby', chapterNote(chapter.detail, chapter.label));
