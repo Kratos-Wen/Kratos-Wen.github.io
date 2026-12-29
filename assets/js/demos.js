@@ -177,7 +177,7 @@
   function updateChapter() {
     if (!current) return;
     const seconds = pendingTime ?? video.currentTime;
-    const {label, seconds: start} = demoPosition(current.id, seconds, true);
+    const {label, seconds: start} = demoPosition(current.id, seconds, !video.paused);
     const query = start && !video.ended && !video.error ? `?demo=${current.id}&t=${start}` : '';
     record.href = `publications.html${query}#${current.key}`;
     if (clock.textContent !== label) clock.textContent = label;
@@ -600,7 +600,11 @@
       inspectFrame();
     }
   });
-  video.addEventListener('play', () => { sharedFrame = null; });
+  video.addEventListener('play', () => {
+    sharedFrame = null;
+    updateChapter();
+  });
+  video.addEventListener('pause', updateChapter);
   video.addEventListener('error', () => {
     if (!video.error) return;
     if (viewer.open) viewer.close();

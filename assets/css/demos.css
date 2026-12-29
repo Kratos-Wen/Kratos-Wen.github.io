@@ -128,7 +128,7 @@
   cursor: pointer;
 }
 #copy-moment:hover { text-decoration: underline; }
-#copy-moment .moment-time { min-width: 6ch; text-align: left; font-variant-numeric: tabular-nums; }
+#copy-moment .moment-time { min-width: 8ch; text-align: left; font-variant-numeric: tabular-nums; }
 body:has(#frame-viewer[open]) { overflow: hidden; }
 #frame-viewer {
   width: min(1440px, 100% - 16px);
