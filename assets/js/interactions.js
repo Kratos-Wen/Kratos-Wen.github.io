@@ -106,7 +106,12 @@
       const links = [...element.querySelectorAll('.citation-actions a[href]')];
       const repos = typeof researchResources === 'function' ? researchResources(links) : {keys: new Set(), names: []};
       const labels = [...repos.names];
-      if (project) labels.push(...project.split(/\s+/));
+      if (project) {
+        const aliases = project.split(/\s+/);
+        labels.push(...aliases);
+        // The first alias is the public name; keep it out of the citation text.
+        if (!normalize(heading).includes(normalize(aliases[0]))) title.dataset.projectName = aliases[0];
+      }
       if (prefix) labels.push(prefix[1]);
       for (const label of labels) {
         const key = projectKey(normalize(label));

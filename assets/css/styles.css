@@ -1590,6 +1590,23 @@ html:has(.citation-list > li:target) { scroll-behavior: auto; }
   pointer-events: none;
 }
 
+@media screen {
+  /* Keep the year legible when the shared paper starts a year's list. */
+  .citation-list li:first-child:target { scroll-margin-top: calc(69px + 3rem); }
+  @media (max-width: 860px), (max-width: 53.75em) {
+    .citation-list li:first-child:target { scroll-margin-top: calc(30px + 5.6rem); }
+  }
+
+  .citation-list li:target > strong[data-project-name]::before {
+    content: attr(data-project-name);
+    display: block;
+    margin-bottom: 2px;
+    color: var(--accent-dark);
+    font-size: .875rem;
+    font-weight: 600;
+  }
+}
+
 .citation-list li:target::marker {
   color: var(--accent-dark);
   font-weight: 700;
