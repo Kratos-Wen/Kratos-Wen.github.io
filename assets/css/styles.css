@@ -983,8 +983,13 @@ h3 {
   }
 }
 
-@container research (37rem <= width < 51rem) {
+@container research (width < 20rem) or (58rem <= width < 62rem) {
+  .research-papers, .research-papers span { column-gap: .625rem; }
+}
+
+@container research (37rem <= width < 58rem) {
   .interest {
+    grid-column: 1 / -1;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 40%;
     grid-template-rows: auto 1fr auto;
