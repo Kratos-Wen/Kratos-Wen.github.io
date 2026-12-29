@@ -489,7 +489,7 @@ const citations = {
     citation:
       "K. Lin, K. Peng, D. Wen, Y. Chen, R. Liu, and K. Yang. M2-Occ: Resilient 3D Semantic Occupancy Prediction for Autonomous Driving with Incomplete Camera Inputs. arXiv preprint arXiv:2603.09737, 2026.",
     bibtex: `@misc{lin2026m2occ,
-  title={M2-Occ: Resilient 3D Semantic Occupancy Prediction for Autonomous Driving with Incomplete Camera Inputs},
+  title={{M2-Occ}: Resilient {3D} Semantic Occupancy Prediction for Autonomous Driving with Incomplete Camera Inputs},
   author={Lin, K. and Peng, K. and Wen, D. and Chen, Y. and Liu, R. and Yang, K.},
   year={2026},
   eprint={2603.09737},
@@ -561,7 +561,7 @@ const citations = {
     citation:
       "K. Peng, D. Wen, K. Yang, J. Fu, Y. Chen, R. Liu, J. Wu, J. Zheng, M. S. Sarfraz, et al. EReLiFM: Evidential Reliability-Aware Residual Flow Meta-Learning for Open-Set Domain Generalization under Noisy Labels. arXiv preprint arXiv:2510.12687, 2025.",
     bibtex: `@misc{peng2025erelifm,
-  title={EReLiFM: Evidential Reliability-Aware Residual Flow Meta-Learning for Open-Set Domain Generalization under Noisy Labels},
+  title={{EReLiFM}: Evidential Reliability-Aware Residual Flow Meta-Learning for Open-Set Domain Generalization under Noisy Labels},
   author={Peng, Kunyu and Wen, Di and Yang, Kailun and Fu, Jia and Chen, Yufan and Liu, Ruiping and Wu, Jiamin and Zheng, Junwei and Sarfraz, M. Saquib and Van Gool, Luc and Paudel, Danda Pani and Stiefelhagen, Rainer},
   year={2025},
   eprint={2510.12687},
@@ -596,7 +596,7 @@ const citations = {
     citation:
       "D. Wen, K. Peng, J. Zheng, Y. Chen, Y. Shi, J. Wei, R. Liu, K. Yang, and R. Stiefelhagen. MICA: Multi-Agent Industrial Coordination Assistant. IEEE International Conference on Robotics and Automation, 2026.",
     bibtex: `@inproceedings{wen2026mica,
-  title={MICA: Multi-Agent Industrial Coordination Assistant},
+  title={{MICA}: Multi-Agent Industrial Coordination Assistant},
   author={Wen, D. and Peng, K. and Zheng, J. and Chen, Y. and Shi, Y. and Wei, J. and Liu, R. and Yang, K. and Stiefelhagen, R.},
   booktitle={IEEE International Conference on Robotics and Automation},
   year={2026},
@@ -620,7 +620,7 @@ const citations = {
     citation:
       "D. Wen, K. Peng, K. Yang, Y. Chen, R. Liu, J. Zheng, A. Roitberg, D. P. Paudel, et al. RoHOI: Robustness Benchmark for Human-Object Interaction Detection. arXiv preprint arXiv:2507.09111, 2025.",
     bibtex: `@misc{wen2025rohoi,
-  title={RoHOI: Robustness Benchmark for Human-Object Interaction Detection},
+  title={{RoHOI}: Robustness Benchmark for Human-Object Interaction Detection},
   author={Wen, Di and Peng, Kunyu and Yang, Kailun and Chen, Yufan and Liu, Ruiping and Zheng, Junwei and Roitberg, Alina and Paudel, Danda Pani and Van Gool, Luc and Stiefelhagen, Rainer},
   year={2025},
   eprint={2507.09111},
@@ -646,7 +646,7 @@ const citations = {
     citation:
       "D. Wen, L. Qi, K. Peng, K. Yang, F. Teng, A. Luo, J. Fu, Y. Chen, R. Liu, Y. Shi, et al. Go Beyond Earth: Understanding Human Actions and Scenes in Microgravity Environments. International Conference on Learning Representations, pp. 13433-13468, 2026.",
     bibtex: `@inproceedings{wen2026gobeyondearth,
-  title={Go Beyond Earth: Understanding Human Actions and Scenes in Microgravity Environments},
+  title={Go Beyond {Earth}: Understanding Human Actions and Scenes in Microgravity Environments},
   author={Wen, Di and Qi, Lei and Peng, Kunyu and Yang, Kailun and Teng, Fei and Luo, Ao and Fu, Jia and Chen, Yufan and Liu, Ruiping and Shi, Yitian and Sarfraz, M. and Stiefelhagen, Rainer},
   booktitle={International Conference on Learning Representations},
   editor={C. Vondrick and B. Hariharan and C. Raffel and L. Pinto and D. Yang and A. Faust},
@@ -674,7 +674,7 @@ const citations = {
     citation:
       "Y. Shi, D. Wen, G. Chen, E. Welte, S. Liu, K. Peng, R. Stiefelhagen, and R. Rayyes. VISO-Grasp: Vision-Language Informed Spatial Object-centric 6-DoF Active View Planning and Grasping in Clutter and Invisibility. IROS 2025.",
     bibtex: `@inproceedings{shi2025visograsp,
-  title={VISO-Grasp: Vision-Language Informed Spatial Object-centric 6-DoF Active View Planning and Grasping in Clutter and Invisibility},
+  title={{VISO-Grasp}: Vision-Language Informed Spatial Object-centric {6-DoF} Active View Planning and Grasping in Clutter and Invisibility},
   author={Shi, Y. and Wen, D. and Chen, G. and Welte, E. and Liu, S. and Peng, K. and Stiefelhagen, R. and Rayyes, R.},
   booktitle={IEEE/RSJ International Conference on Intelligent Robots and Systems},
   year={2025},
@@ -813,7 +813,9 @@ function buildCitationIndex() {
 
 // The site's BibTeX templates use either one or two pairs of braces for titles.
 function citationTitle(key) {
-  return citations[key]?.bibtex.match(/^\s*title=\{+(.+?)\}+,/m)?.[1] || "";
+  // BibTeX case protection is not part of the title displayed on the site.
+  const title = citations[key]?.bibtex.match(/^\s*title=\{(.+)\},/m)?.[1];
+  return title?.replace(/[{}]/g, "") || "";
 }
 
 const citeButtons = document.querySelectorAll("[data-cite-key]");
