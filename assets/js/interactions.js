@@ -143,6 +143,15 @@
     });
     const papers = groups.flatMap(group => group.entries);
 
+    // Only public paper titles belong in browser tabs, never a pasted search or citation.
+    const archiveTitle = document.title;
+    function updatePaperTitle() {
+      const target = document.getElementById(location.hash.slice(1));
+      const paper = target && !target.hidden && papers.find(item => item.element === target);
+      const title = paper ? paper.heading.replace(/\.$/, '') + ' · Di Wen' : archiveTitle;
+      if (document.title !== title) document.title = title;
+    }
+
     // Native tab navigation can leave the previous paper's actions under the sticky header.
     const header = document.querySelector('.site-header');
     tools.closest('.publication-archive').addEventListener('focusin', ({target}) => {
@@ -576,6 +585,7 @@
       const dropTarget = !navigating && (target?.hidden || shared);
       const saved = history.state?.publicationFilters;
       const savedQuery = publicQuery(query.value);
+      updatePaperTitle();
       if (!pasted && !dropTarget && saved?.query === savedQuery && saved.year === year.value &&
           saved.resource === resource.value && saved.firstOnly === firstAuthor.checked) return;
       const publicationFilters = {query: savedQuery, year: year.value, resource: resource.value, firstOnly: firstAuthor.checked};
@@ -678,7 +688,10 @@
         window.scrollBy({top: paper.getBoundingClientRect().top - position.top, behavior: 'instant'});
       });
     });
-    window.addEventListener('hashchange', revealLinkedPaper);
+    window.addEventListener('hashchange', () => {
+      revealLinkedPaper();
+      updatePaperTitle();
+    });
   }
 
   const thumbnails = document.querySelectorAll('.paper-thumb');
