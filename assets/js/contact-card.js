@@ -32,18 +32,59 @@
           <img class="ui-icon" src="assets/icons/download.svg" alt="" width="18" height="18" />
           Save Contact
         </a>
+        <button type="button" class="text-link copy-home" hidden>
+          <img class="ui-icon" src="assets/icons/copy.svg" alt="" width="18" height="18" />
+          <span>Copy link</span>
+        </button>
+        <input class="text-link manual-home" aria-label="Website link to copy" type="url" readonly hidden />
+        <span class="visually-hidden" role="status"></span>
         <a href="mailto:di.wen@kit.edu">di.wen@kit.edu</a>
-        <a href="https://diwen.ai/">diwen.ai</a>
+        <a class="home-url" href="https://diwen.ai/">diwen.ai</a>
       </div>
     </dialog>`);
 
   const card = document.getElementById('contact-card');
   const codes = card.querySelectorAll('.share-codes img');
+  const save = card.querySelector('[download]');
+  const copy = card.querySelector('.copy-home');
+  const label = copy.querySelector('span');
+  const manual = card.querySelector('.manual-home');
+  const status = card.querySelector('[role="status"]');
+  manual.value = card.querySelector('.home-url').href;
+  let request = 0, resetTimer;
+  function resetCopy() {
+    request++;
+    clearTimeout(resetTimer);
+    label.textContent = 'Copy link';
+    status.textContent = '';
+    manual.hidden = true;
+  }
   function selectCode() {
+    resetCopy();
     const website = card.querySelector('[value="website"]').checked;
     codes[0].hidden = website;
     codes[1].hidden = !website;
+    save.hidden = website;
+    copy.hidden = !website;
   }
+  copy.addEventListener('click', async () => {
+    const id = ++request;
+    clearTimeout(resetTimer);
+    try {
+      await navigator.clipboard.writeText(manual.value);
+      if (id !== request || !card.open) return;
+      label.textContent = 'Copied';
+      status.textContent = 'Website link copied.';
+      resetTimer = setTimeout(resetCopy, 2000);
+    } catch {
+      if (id !== request || !card.open) return;
+      copy.hidden = true;
+      manual.hidden = false;
+      manual.focus();
+      manual.select();
+      status.textContent = 'Website link selected for manual copying.';
+    }
+  });
   trigger.addEventListener('click', () => {
     document.getElementById('demo-video')?.pause();
     selectCode();
@@ -56,5 +97,8 @@
     if (event.clientX < box.left || event.clientX > box.right ||
         event.clientY < box.top || event.clientY > box.bottom) card.close();
   });
-  card.addEventListener('close', () => trigger.focus({preventScroll: true}));
+  card.addEventListener('close', () => {
+    resetCopy();
+    trigger.focus({preventScroll: true});
+  });
 })();

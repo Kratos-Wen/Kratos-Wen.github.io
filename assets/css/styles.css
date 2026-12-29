@@ -3069,7 +3069,7 @@ body:has(.share-card[open]) { overflow: hidden; }
 .qr-options label:has(:focus-visible) { outline: 2px solid var(--accent-dark); outline-offset: 3px; }
 .share-codes { width: min(100%, 342px, max(228px, 100dvh - 284px)); margin: 4px auto; }
 .share-codes img { width: 100%; height: auto; }
-.share-details a { display: grid; align-items: center; min-height: 44px; font-size: 1rem; }
+.share-details :is(a, .text-link) { display: grid; align-items: center; min-height: 44px; font-size: 1rem; }
 .share-details a:first-child { font-weight: 600; }
 .contact-card-links {
   display: flex;
@@ -3079,7 +3079,14 @@ body:has(.share-card[open]) { overflow: hidden; }
   max-width: 264px;
   margin-inline: auto;
 }
-.contact-card-links [download] {
+.contact-card-links .copy-home { cursor: pointer; }
+.contact-card-links .manual-home {
+  min-width: 0;
+  text-align: center;
+  font-size: 1rem;
+}
+.contact-card-links .text-link {
+  line-height: 1.65;
   display: inline-flex;
   justify-content: center;
   flex: 0 0 100%;
@@ -3099,7 +3106,7 @@ body:has(.share-card[open]) { overflow: hidden; }
   .share-name { font-size: min(1.65rem, 30px); }
   .share-identity p { margin: 4px 0 10px; font-size: min(.9375rem, 19px); line-height: 1.25; }
   .qr-options label { font-size: min(.9375rem, 22px); }
-  .share-details a { font-size: min(1rem, 22px); }
+  .share-details :is(a, .text-link) { font-size: min(1rem, 22px); }
   .share-details { align-self: start; }
   .contact-card-links { margin-top: 10px; }
 }
@@ -3107,5 +3114,5 @@ body:has(.share-card[open]) { overflow: hidden; }
   .share-codes { width: min(100%, 342px, max(212px, 100dvh - 220px - 5rem)); }
   .share-identity p { line-height: 1.3; }
   .qr-options label { font-size: min(.9375rem, 25px); }
-  .share-details a { font-size: min(1rem, 26px); }
+  .share-details :is(a, .text-link) { font-size: min(1rem, 26px); }
 }
