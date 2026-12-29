@@ -627,6 +627,7 @@ const citations = {
 }`,
   },
   hopadiff2025: {
+    searchAliases: ["https://proceedings.neurips.cc/paper_files/paper/2025/hash/7175e1dd382dd610c790a9a4b5b83749-Abstract-Conference.html"],
     citation: "K. Peng, J. Huang, X. Huang, D. Wen, J. Zheng, Y. Chen, K. Yang, J. Wu, C. Hao, R. Stiefelhagen. HopaDIFF: Holistic-Partial Aware Fourier Conditioned Diffusion for Referring Human Action Segmentation in Multi-Person Scenarios. Advances in Neural Information Processing Systems 38 (NeurIPS), 2025.",
     bibtex: `@inproceedings{hopadiff2025,
   title={{HopaDIFF: Holistic-Partial Aware Fourier Conditioned Diffusion for Referring Human Action Segmentation in Multi-Person Scenarios}},
@@ -705,6 +706,7 @@ const citations = {
 }`,
   },
   refatom2024: {
+    searchAliases: ["2407.01872"],
     citation:
       "K. Peng, J. Fu, K. Yang, D. Wen, Y. Chen, R. Liu, J. Zheng, J. Zhang, et al. Referring Atomic Video Action Recognition. European Conference on Computer Vision, pages 166-185, 2024.",
     bibtex: `@inproceedings{peng2024referringatomic,
@@ -717,6 +719,7 @@ const citations = {
 }`,
   },
   ebhds2024: {
+    searchAliases: ["2409.17555", "https://papers.nips.cc/paper_files/paper/2024/hash/9b28dbda50ac90dcc73b2ba7d0dd2381-Abstract-Conference.html"],
     citation:
       "K. Peng, D. Wen, K. Yang, A. Luo, Y. Chen, J. Fu, M. S. Sarfraz, A. Roitberg, et al. Advancing Open-Set Domain Generalization Using Evidential Bi-Level Hardest Domain Scheduler. Advances in Neural Information Processing Systems 37, pages 85412-85440, 2024.",
     bibtex: `@inproceedings{peng2024evidentialbilevel,
@@ -729,6 +732,7 @@ const citations = {
 }`,
   },
   skeletonNoisy2024: {
+    searchAliases: ["2403.09975"],
     citation:
       "Y. Xu, K. Peng, D. Wen, R. Liu, J. Zheng, Y. Chen, J. Zhang, A. Roitberg, et al. Skeleton-Based Human Action Recognition with Noisy Labels. IEEE/RSJ International Conference on Intelligent Robots and Systems, 2024.",
     bibtex: `@inproceedings{xu2024skeletonnoisylabels,
@@ -751,6 +755,60 @@ const citations = {
 }`,
   },
 };
+
+function citationIdentifier(value) {
+  let token = value.toLowerCase().replace(/^(arxiv|doi):\s+/, '$1:');
+  if (/\s/.test(token)) return null;
+  if (/^(?:https?:\/\/)?(?:(?:www|dx|export)\.)?(?:arxiv|doi)\.org\//.test(token)) {
+    try {
+      const url = new URL(token.startsWith('http') ? token : 'https://' + token);
+      token = decodeURIComponent(url.pathname).toLowerCase().replace(/\/$/, '');
+      token = url.hostname.endsWith('arxiv.org')
+        ? token.replace(/^\/(?:abs|pdf|html)\//, 'arxiv:') : 'doi:' + token.slice(1);
+    } catch {
+      return null;
+    }
+  }
+  token = token.replace(/[.,;]$/, '');
+  const arxiv = token.match(/^(?:arxiv:)?(\d{4}\.\d{4,5})(?:v\d+)?(?:\.pdf)?$/);
+  if (arxiv) return 'arxiv:' + arxiv[1];
+  const doi = token.match(/^(?:doi:)?(10\.\d{4,9}\/\S+)$/);
+  if (doi) return 'doi:' + doi[1];
+  if (!/^https?:\/\//i.test(value)) return null;
+  try {
+    const url = new URL(value);
+    if (url.host === 'openreview.net' && /^\/(?:forum|pdf)$/.test(url.pathname)) {
+      const id = url.searchParams.get('id');
+      return id ? 'openreview:' + id : null;
+    }
+    if (url.host === 'proceedings.iclr.cc' || url.host === 'papers.nips.cc' || url.host === 'proceedings.neurips.cc') {
+      const paper = url.pathname.match(/^\/paper_files\/paper\/(\d{4})\/(?:file|hash)\/([a-f0-9]{32})-(?:Paper-Conference\.pdf|Abstract-Conference\.html)$/);
+      if (paper) return [url.host === 'proceedings.iclr.cc' ? 'iclr' : 'neurips', paper[1], paper[2]].join(':');
+    }
+    if (url.host === 'publikationen.bibliothek.kit.edu' || url.host === 'dyalab.mines.edu') {
+      return url.origin + url.pathname;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+// Index public BibTeX identifiers and additional links from the publication list.
+function buildCitationIndex() {
+  const citationIndex = new Map();
+  for (const [key, entry] of Object.entries(citations)) {
+    const sources = [...entry.bibtex.matchAll(/^\s*(?:eprint|doi|url)=\{([^}]+)\}/gm)].map(match => match[1]);
+    if (entry.searchAliases) sources.push(...entry.searchAliases);
+    for (const source of sources) {
+      const id = citationIdentifier(source);
+      if (!id) continue;
+      if (!citationIndex.has(id)) citationIndex.set(id, key);
+      else if (citationIndex.get(id) !== key) citationIndex.set(id, null);
+    }
+  }
+  return citationIndex;
+}
 
 // The site's BibTeX templates use either one or two pairs of braces for titles.
 function citationTitle(key) {

@@ -14,7 +14,13 @@ function researchResourceKey(url) {
   }
 }
 
+const citationIndex = typeof buildCitationIndex === 'function' && buildCitationIndex();
 function researchLink(input) {
+  if (citationIndex) {
+    const identifier = citationIdentifier(input);
+    const id = citationIndex.get(identifier);
+    if (id) return {id, identifier};
+  }
   if (/\s/.test(input) || !/^(?:https?:\/\/)?(?:www\.)?(?:github\.com|huggingface\.co|diwen\.ai|kratos-wen\.github\.io)\//i.test(input)) return;
   const url = new URL(/^https?:/i.test(input) ? input : 'https://' + input);
   const resource = researchResourceKey(url);

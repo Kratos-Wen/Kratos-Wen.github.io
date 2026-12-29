@@ -57,24 +57,7 @@
       return {display, family: normalize(last), printed: normalize(printed)};
     }
 
-    function identifier(value) {
-      let token = value.toLowerCase();
-      if (/^(?:https?:\/\/)?(?:(?:www|dx|export)\.)?(?:arxiv|doi)\.org\//.test(token)) {
-        try {
-          const url = new URL(token.startsWith('http') ? token : 'https://' + token);
-          token = decodeURIComponent(url.pathname).toLowerCase().replace(/\/$/, '');
-          token = url.hostname.endsWith('arxiv.org')
-            ? token.replace(/^\/(?:abs|pdf|html)\//, 'arxiv:') : 'doi:' + token.slice(1);
-        } catch {
-          return null;
-        }
-      }
-      token = token.replace(/[.,;]$/, '');
-      const arxiv = token.match(/^(?:arxiv:)?(\d{4}\.\d{4,5})(?:v\d+)?(?:\.pdf)?$/);
-      if (arxiv) return 'arxiv:' + arxiv[1];
-      const doi = token.match(/^(?:doi:)?(10\.\d{4,9}\/\S+)$/);
-      return doi ? 'doi:' + doi[1] : null;
-    }
+    const identifier = typeof citationIdentifier === 'function' ? citationIdentifier : () => null;
 
     // Single-token title prefixes and explicit aliases are the only names we can join across spaces.
     const projectNames = new Set();
@@ -104,7 +87,8 @@
         link.append(...title.childNodes);
         title.append(link);
       }
-      const ids = [...links.map(a => a.href), arxiv, doi].filter(Boolean).map(identifier).filter(Boolean);
+      const ids = [...links.map(a => a.href), arxiv, doi].filter(Boolean).map(identifier)
+        .filter(id => id?.startsWith('arxiv:') || id?.startsWith('doi:'));
       return {
         element, ids, projects,
         resourceKeys: new Set(typeof researchResourceKey === 'function' ? links.map(researchResourceKey).filter(Boolean) : []),
@@ -129,7 +113,8 @@
     const papers = groups.flatMap(group => group.entries);
     function linkedPublication(input) {
       const match = typeof researchLink === 'function' && researchLink(input);
-      if (!match) return;
+      // Keep the existing publication arXiv and DOI match labels.
+      if (!match || /^(arxiv|doi):/.test(match.identifier)) return;
       const paper = papers.find(item => match.resource
         ? item.resourceKeys.has(match.resource) : item.element.id === match.id);
       if (paper) return {...match, paper};
