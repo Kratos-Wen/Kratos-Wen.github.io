@@ -24,8 +24,8 @@
         </div>
       </div>
       <div class="share-codes">
-        <img loading="lazy" src="assets/images/contact-qr.svg" alt="Di Wen's contact card QR code" width="342" height="342" />
-        <img loading="lazy" src="assets/images/website-qr.svg" alt="QR code for https://diwen.ai/" width="342" height="342" hidden />
+        <img fetchpriority="low" src="assets/images/contact-qr.svg" alt="Di Wen's contact card QR code" width="342" height="342" />
+        <img fetchpriority="low" src="assets/images/website-qr.svg" alt="QR code for https://diwen.ai/" width="342" height="342" hidden />
       </div>
       <div class="share-details contact-card-links">
         <a class="text-link" href="assets/di-wen.vcf" download="Di-Wen.vcf">
@@ -53,6 +53,27 @@
   const card = document.getElementById('contact-card');
   const codes = card.querySelectorAll('.share-codes img');
   const save = card.querySelector('[download]');
+  // Keep the public card available if the connection drops during a conversation.
+  if (location.protocol !== 'file:' && 'download' in save && window.fetch && URL.createObjectURL) {
+    fetch(save.href, {priority: 'low'}).then(async response => {
+      if (!response.ok) return;
+      const data = await response.arrayBuffer();
+      const text = new TextDecoder().decode(data).trim();
+      if (!text.startsWith('BEGIN:VCARD') || !text.endsWith('END:VCARD')) return;
+      const download = document.createElement('a');
+      download.href = URL.createObjectURL(new Blob([data], {type: 'text/vcard'}));
+      for (const link of document.querySelectorAll('a[download][href="assets/di-wen.vcf"]')) {
+        link.addEventListener('click', event => {
+          if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          download.download = link.download;
+          download.click();
+        });
+      }
+    }).catch(() => {
+      // The original download links still work when the network returns.
+    });
+  }
   const website = card.querySelector('[value="website"]');
   const copy = card.querySelector('.copy-home');
   const label = copy.querySelector('span');
@@ -82,6 +103,8 @@
   function selectCode() {
     codes[0].hidden = website.checked;
     codes[1].hidden = !website.checked;
+    const active = codes[website.checked ? 1 : 0];
+    if (active.complete && !active.naturalWidth) active.src = active.src;
     save.hidden = website.checked;
     resetCopy();
   }
