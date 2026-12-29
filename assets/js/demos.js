@@ -392,7 +392,12 @@
       copy.append(moment.querySelector('img').cloneNode());
       copy.addEventListener('click', () => copyLink(chapter.time));
       const row = document.createElement('div');
-      row.append(button, copy);
+      const summary = document.createElement('p');
+      summary.className = 'chapter-summary';
+      summary.textContent = chapter.detail;
+      // The play button already exposes this text through aria-describedby.
+      summary.setAttribute('aria-hidden', 'true');
+      row.append(button, copy, summary);
       chapters.append(row);
     });
     document.querySelector('.demo-moments').hidden = work.chapters.length === 0;

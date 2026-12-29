@@ -8,7 +8,7 @@
     <link rel="canonical" href="https://diwen.ai/demos.html" />
     <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="256x256" />
     <link rel="stylesheet" href="assets/css/styles.css?v=358" />
-    <link rel="stylesheet" href="assets/css/demos.css?v=361" />
+    <link rel="stylesheet" href="assets/css/demos.css?v=362" />
     <link rel="stylesheet" href="assets/css/discuss.css?v=332" />
   </head>
   <body class="demo-page">
@@ -143,6 +143,10 @@
           <section class="demo-moments" aria-labelledby="moments-title" hidden>
             <div class="moments-heading">
               <h3 id="moments-title">Key Moments</h3>
+              <label class="notes-toggle">
+                <input type="checkbox" id="show-notes" aria-controls="chapter-list" aria-label="Notes for all chapters" />
+                Notes
+              </label>
               <div class="moment-actions">
                 <button type="button" id="inspect-frame" class="icon-button" aria-haspopup="dialog" aria-controls="frame-viewer"
                         aria-label="Inspect current frame" title="Inspect current frame" hidden>
@@ -158,7 +162,7 @@
                 </button>
               </div>
             </div>
-            <div class="chapter-list"></div>
+            <div class="chapter-list" id="chapter-list"></div>
             <p class="chapter-detail"></p>
           </section>
           <div class="demo-media-meta">
@@ -281,7 +285,7 @@
     <script src="assets/js/contact-card.js?v=345"></script>
     <script src="assets/js/demo-data.js?v=359"></script>
     <script defer src="assets/js/qr-creator.min.js"></script>
-    <script src="assets/js/demos.js?v=361"></script>
+    <script src="assets/js/demos.js?v=362"></script>
     <script src="assets/js/discuss.js?v=332"></script>
   </body>
 </html>
