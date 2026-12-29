@@ -167,6 +167,12 @@
     const byTitle = [...papers].sort((a, b) => b.title.length - a.title.length);
     const citedPaper = input => typeof referenceTitle === 'function' && referenceTitle(input, byTitle);
 
+    // Keep an editable paste in the field, but never carry BibTeX notes into history or shared links.
+    function publicQuery(value = '') {
+      if (!value.trimStart().startsWith('@')) return value;
+      return citedPaper(normalize(value).trim())?.heading || '';
+    }
+
     const byline = document.querySelector('#paper-authors');
     if (byline?.showModal) {
       const body = byline.querySelector('.byline-body');
@@ -275,20 +281,21 @@
 
     // Only explicit shares include filters. A fragment keeps them out of HTTP requests.
     const sharedPrefix = '#filter?';
-    let shareVersion = 0;
-    share.addEventListener('click', async () => {
-      const version = ++shareVersion;
+    function resultsFragment(input) {
       const params = new URLSearchParams();
-      // Share the matched title, not a pasted bibliography entry with private notes.
-      const input = query.value.trim();
-      if (input) {
-        const paper = linkedPublication(input)?.paper || citedPaper(normalize(input));
-        params.set('q', paper?.heading || input);
-      }
+      if (input) params.set('q', input);
       if (year.value) params.set('year', year.value);
       if (resource.value) params.set('with', resource.value);
       if (firstAuthor.checked) params.set('first', '1');
-      const url = 'https://diwen.ai/publications.html' + sharedPrefix + params;
+      return sharedPrefix + params;
+    }
+
+    let shareVersion = 0;
+    share.addEventListener('click', async () => {
+      const version = ++shareVersion;
+      const input = publicQuery(query.value).trim();
+      const paper = linkedPublication(input)?.paper || citedPaper(normalize(input));
+      const url = 'https://diwen.ai/publications.html' + resultsFragment(paper?.heading || input);
       try {
         await navigator.clipboard.writeText(url);
         if (version !== shareVersion) return;
@@ -449,7 +456,7 @@
       }
       if (!saved) return;
       firstAuthor.checked = Boolean(saved.firstOnly);
-      query.value = saved.query;
+      query.value = publicQuery(saved.query);
       year.value = saved.year;
       if (year.selectedIndex < 0) year.value = '';
       resource.value = saved.resource || '';
@@ -551,13 +558,19 @@
       reset.disabled = !year.value && !resource.value && !firstAuthor.checked;
       // A stale fragment would undo the user's search when navigating back.
       const target = document.querySelector('.citation-list > li:target, .year-block:target');
-      const dropTarget = !navigating && (target?.hidden || location.hash.startsWith(sharedPrefix));
+      const shared = location.hash.startsWith(sharedPrefix);
+      // Older resource links could include the whole entry in the fragment.
+      const pasted = navigating && shared &&
+        new URLSearchParams(location.hash.slice(sharedPrefix.length)).get('q')?.trimStart().startsWith('@');
+      const dropTarget = !navigating && (target?.hidden || shared);
       const saved = history.state?.publicationFilters;
-      if (!dropTarget && saved?.query === query.value && saved.year === year.value &&
+      const savedQuery = publicQuery(query.value);
+      if (!pasted && !dropTarget && saved?.query === savedQuery && saved.year === year.value &&
           saved.resource === resource.value && saved.firstOnly === firstAuthor.checked) return;
-      const publicationFilters = {query: query.value, year: year.value, resource: resource.value, firstOnly: firstAuthor.checked};
+      const publicationFilters = {query: savedQuery, year: year.value, resource: resource.value, firstOnly: firstAuthor.checked};
       try {
-        history.replaceState({...history.state, publicationFilters}, '', dropTarget ? location.href.split('#')[0] : null);
+        const url = pasted ? resultsFragment(savedQuery) : dropTarget ? location.href.split('#')[0] : null;
+        history.replaceState({...history.state, publicationFilters}, '', url);
       } catch {
         // Filtering still works if the browser limits history writes.
       }
@@ -633,6 +646,14 @@
     tools.hidden = false;
     restoreFilters();
     filter(true);
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted) return;
+      const restored = publicQuery(query.value);
+      if (query.value !== restored) {
+        query.value = restored;
+        filter(true);
+      }
+    });
     window.addEventListener('popstate', event => {
       restoreFilters();
       filter(true);
