@@ -3,39 +3,40 @@ if (year) {
   year.textContent = new Date().getFullYear();
 }
 
-const toggle = document.querySelector(".nav-toggle");
+const navMenu = document.querySelector(".nav-menu");
 const navLinks = document.querySelector("#nav-links");
 
-if (toggle && navLinks) {
-  function setMenu(open) {
-    navLinks.classList.toggle("is-open", open);
-    toggle.setAttribute("aria-expanded", String(open));
-    if (open) navLinks.scrollTop = 0;
-  }
-
-  toggle.addEventListener("click", () => setMenu(!navLinks.classList.contains("is-open")));
+if (navMenu && navLinks) {
+  const toggle = navMenu.querySelector("summary");
+  navMenu.addEventListener("toggle", () => {
+    if (navMenu.open) navLinks.scrollTop = 0;
+  });
   navLinks.addEventListener("click", (event) => {
-    if (event.target.closest("a")) setMenu(false);
+    if (event.target.closest("a")) navMenu.open = false;
   });
 
   function dismissOutside(event) {
-    if (navLinks.classList.contains("is-open") &&
-        !toggle.contains(event.target) && !navLinks.contains(event.target)) setMenu(false);
+    if (navMenu.open && !navMenu.contains(event.target) && !navLinks.contains(event.target)) {
+      navMenu.open = false;
+    }
   }
   document.addEventListener("click", dismissOutside);
   document.addEventListener("focusin", dismissOutside);
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || !navLinks.classList.contains("is-open")) return;
-    setMenu(false);
+    if (event.key !== "Escape" || !navMenu.open) return;
+    navMenu.open = false;
     toggle.focus({preventScroll: true});
   });
 
   // Let CSS decide when navigation is inline, including at larger text sizes.
   function resetInlineMenu() {
-    if (navLinks.classList.contains("is-open") && !toggle.getClientRects().length) setMenu(false);
+    if (navMenu.open && !toggle.getClientRects().length) navMenu.open = false;
   }
   if ("ResizeObserver" in window) new ResizeObserver(resetInlineMenu).observe(toggle);
   else window.addEventListener("resize", resetInlineMenu);
+  // A visitor may have followed an anchor before this script loaded.
+  if (navMenu.open && navMenu.getBoundingClientRect().bottom <= 0) navMenu.open = false;
+  navMenu.dataset.ready = "";
 }
 
 const citations = {

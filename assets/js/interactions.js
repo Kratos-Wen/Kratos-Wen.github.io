@@ -1345,7 +1345,7 @@
   placeTop();
   wide.addEventListener('change', placeTop);
   top.addEventListener('click', () => {
-    document.querySelector('.nav-toggle[aria-expanded="true"]')?.click();
+    document.querySelector('.nav-menu[open]')?.removeAttribute('open');
     window.scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
     brand?.focus({preventScroll: true});
   });
