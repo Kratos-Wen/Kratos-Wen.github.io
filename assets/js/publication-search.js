@@ -113,10 +113,11 @@
 
     const groups = [...document.querySelectorAll('.year-block')].map((block) => {
       const value = block.id.replace('year-', '');
-      year.add(new Option(value, value));
+      const option = new Option(value, value);
+      year.add(option);
       return {
         block,
-        year: value,
+        year: value, option,
         link: document.querySelector('[aria-label="Publication years"] a[href="#' + block.id + '"]'),
         entries: [...block.querySelectorAll('.citation-list > li')].map(row => indexPaper(row, value)),
       };
@@ -617,6 +618,9 @@
             element.append(note);
           }
         });
+        // Each year predicts the result of switching just that filter.
+        const label = `${group.year} (${countInYear})`;
+        if (group.option.text !== label) group.option.text = label;
         group.block.hidden = !inYear || countInYear === 0;
         if (group.link) group.link.hidden = group.block.hidden;
         prioritizeProject(group, group.block.hidden || countInYear < 2 ? '' : project);

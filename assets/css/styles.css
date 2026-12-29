@@ -2744,6 +2744,9 @@ body.figure-open {
 
 .publication-order:has(:checked) { color: var(--accent-dark); }
 
+/* Reserve two count digits when filtering moves a year below ten results. */
+#publication-year { width: calc(8ch + 1.5rem + 20px); }
+
 .publication-tools select {
   max-width: 100%;
   min-height: 46px;
