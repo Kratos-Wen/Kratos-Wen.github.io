@@ -403,6 +403,7 @@
   const framePrev = viewer.querySelector('.frame-prev');
   const frameNext = viewer.querySelector('.frame-next');
   const frameShare = viewer.querySelector('.frame-share');
+  const frameQr = viewer.querySelector('.frame-qr');
   const zoomIn = viewer.querySelector('.frame-in');
   const zoomOut = viewer.querySelector('.frame-out');
   let magnification = 1;
@@ -433,13 +434,21 @@
   function scaleFrame(factor) {
     fitFrame(magnification * factor, ...frameCenter());
   }
-  frameShare.addEventListener('click', () => {
-    if (frameShare.getAttribute('aria-disabled') === 'true') return;
+  function frameLink() {
     // Relative coordinates keep the focus point visible across viewport sizes.
     const center = frameCenter().map(value => Math.round(value * 1000));
     const time = Math.round(video.currentTime * 1000) / 1000;
     const url = demoPosition(current.id, time).url + '&t=' + time + '&view=' + [magnification, ...center].join(',');
+    return {time, url};
+  }
+  frameShare.addEventListener('click', () => {
+    if (frameShare.getAttribute('aria-disabled') === 'true') return;
+    const {time, url} = frameLink();
     copyLink(time, url);
+  });
+  frameQr.addEventListener('click', () => {
+    if (frameQr.getAttribute('aria-disabled') === 'true') return;
+    showQr(frameLink());
   });
   zoomIn.addEventListener('click', () => scaleFrame(2));
   zoomOut.addEventListener('click', () => scaleFrame(.5));
@@ -509,7 +518,7 @@
     token++;
     clearFeedback();
     frameFeedback.textContent = 'Loading...';
-    for (const button of [framePrev, frameNext, frameShare]) button.setAttribute('aria-disabled', 'true');
+    for (const button of [framePrev, frameNext, frameShare, frameQr]) button.setAttribute('aria-disabled', 'true');
     video.currentTime = step.time;
   }
   framePrev.addEventListener('click', () => moveFrame(-1));
@@ -527,6 +536,7 @@
     labelStep(framePrev, 'Previous', current.chapters[activeChapter - 1]);
     labelStep(frameNext, 'Next', current.chapters[activeChapter + 1]);
     frameShare.removeAttribute('aria-disabled');
+    frameQr.removeAttribute('aria-disabled');
   }
   function inspectFrame() {
     if (!video.paused || viewer.open || video.error) return;
@@ -609,34 +619,41 @@
     }
   }
   function updateQrButton() {
-    qrButton.hidden = moment.hidden || !card.showModal || !window.QrCreator;
+    frameQr.hidden = !card.showModal || !window.QrCreator;
+    qrButton.hidden = moment.hidden || frameQr.hidden;
   }
   document.addEventListener('DOMContentLoaded', updateQrButton);
-  qrButton.addEventListener('click', () => {
+  qrButton.addEventListener('click', () => showQr());
+  function showQr(frame) {
     video.pause();
-    const seconds = pendingTime ?? video.currentTime;
+    const seconds = frame?.time ?? pendingTime ?? video.currentTime;
     const position = demoPosition(current.id, seconds);
     const chapter = current.chapters.findLast(item => item.time <= seconds);
     const option = card.querySelector('[value="moment"]');
     const link = card.querySelector('a');
     card.querySelector('#share-name').textContent = current.name;
-    card.querySelector('.qr-options').hidden = position.timed === position.url;
+    card.querySelector('.qr-options').hidden = !!frame || position.timed === position.url;
     option.checked = true;
     option.nextElementSibling.textContent = position.label;
     function draw() {
       const timed = option.checked && position.timed !== position.url;
-      const url = timed ? position.timed : position.url;
-      card.querySelector('#share-position').textContent = timed && chapter ? chapter.label : current.task;
-      link.textContent = url.replace('https://', '');
+      const url = frame?.url || (timed ? position.timed : position.url);
+      card.querySelector('#share-position').textContent = frame
+        ? position.label + ' \u00b7 ' + magnification + '\u00d7'
+        : timed && chapter ? chapter.label : current.task;
+      const [address, view] = url.replace('https://', '').split('&view=');
+      link.textContent = address;
+      if (view) link.append(document.createElement('wbr'), '&view=' + view);
       link.href = url;
       QrCreator.render({text: url, size: 820, quiet: 4, radius: 0, ecLevel: 'M', background: '#fff'}, card.querySelector('canvas'));
     }
     card.onchange = draw;
     draw();
     card.showModal();
-  });
+  }
   card.addEventListener('close', () => {
-    if (!qrButton.hidden) qrButton.focus({preventScroll: true});
+    const trigger = viewer.open ? frameQr : qrButton;
+    if (!trigger.hidden) trigger.focus({preventScroll: true});
   });
   card.addEventListener('click', event => {
     if (event.target !== card) return;
