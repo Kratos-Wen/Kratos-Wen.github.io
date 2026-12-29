@@ -662,18 +662,12 @@
       restoreDemo?.();
       restoreDemo = null;
       if (typeof demoPosition !== 'function' || typeof setDemoMoment !== 'function') return;
-      if (!linked?.work && !location.search) return;
-      const params = new URLSearchParams(location.search);
-      const work = linked?.work || researchDemos.find(item =>
-        item.id === params.get('demo') && '#' + item.key === location.hash);
-      if (!work) return;
-      const time = linked?.work ? linked.moment?.[1] : params.get('t');
-      if (!/^\d{1,5}(?:\.\d{1,3})?$/.test(time)) return;
+      const {work, moment} = linked?.work ? linked : publicationLink(location);
+      if (!moment) return;
       const link = document.getElementById(work.key)?.querySelector(`.citation-actions a[href="demos.html#${work.id}"]`);
-      const {seconds, label} = demoPosition(work.id, Number(time));
-      if (!link || (!seconds && !linked?.moment)) return;
-      const position = linked?.moment?.[0] || 't=' + seconds;
-      restoreDemo = setDemoMoment(link, work, position, label, linked?.moment ? 'Open' : 'Return to');
+      if (!link) return;
+      const {label} = demoPosition(work.id, Number(moment[1]));
+      restoreDemo = setDemoMoment(link, work, moment[0], label, linked?.moment ? 'Open' : 'Return to');
     }
 
     // Native form restoration can otherwise change the year after results are rendered.

@@ -33,6 +33,17 @@ function researchResources(links) {
   return {keys, names};
 }
 
+// A paper URL may carry a return time, but only for its own demo.
+function publicationLink(url) {
+  const id = url.hash.slice(1);
+  if (!url.search || typeof researchDemos === 'undefined') return {id};
+  const params = new URLSearchParams(url.search);
+  const work = researchDemos.find(item => item.key === id && item.id === params.get('demo'));
+  if (!work) return {id};
+  const moment = ('t=' + params.get('t')).match(/^t=(\d{1,5}(?:\.\d{1,3})?)$/);
+  return moment && Number(moment[1]) ? {id, work, moment} : {id};
+}
+
 const citationIndex = typeof buildCitationIndex === 'function' && buildCitationIndex();
 function researchLink(input) {
   if (citationIndex) {
@@ -51,7 +62,7 @@ function researchLink(input) {
   const resource = researchResource(url)?.key;
   if (resource) return {resource};
   if (!/^(?:www\.)?(?:diwen\.ai|kratos-wen\.github\.io)$/.test(url.host)) return;
-  if (url.pathname === '/publications.html' && url.hash) return {id: url.hash.slice(1)};
+  if (url.pathname === '/publications.html' && url.hash) return publicationLink(url);
   if (url.pathname !== '/demos.html' || typeof researchDemos === 'undefined') return;
   const [id, ...params] = url.hash.slice(1).split('&');
   const work = researchDemos.find(item => item.id === id);
