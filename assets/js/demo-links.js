@@ -33,6 +33,8 @@ function researchResources(links) {
   return {keys, names};
 }
 
+const demoMoment = /^t=(\d{1,5}(?:\.\d{1,3})?)(?:&view=[1248],(?:\d{1,3}|1000),(?:\d{1,3}|1000))?$/;
+
 // A paper URL may carry a return time, but only for its own demo.
 function publicationLink(url) {
   const id = url.hash.slice(1);
@@ -40,7 +42,12 @@ function publicationLink(url) {
   const params = new URLSearchParams(url.search);
   const work = researchDemos.find(item => item.key === id && item.id === params.get('demo'));
   if (!work) return {id};
-  const moment = ('t=' + params.get('t')).match(/^t=(\d{1,5}(?:\.\d{1,3})?)$/);
+  const time = 't=' + params.get('t');
+  if (time.includes('&')) return {id};
+  const view = params.get('view');
+  const frame = view && (time + '&view=' + view).match(demoMoment);
+  if (frame) return {id, work, moment: frame};
+  const moment = time.match(demoMoment);
   return moment && Number(moment[1]) ? {id, work, moment} : {id};
 }
 
@@ -67,7 +74,7 @@ function researchLink(input) {
   const [id, ...params] = url.hash.slice(1).split('&');
   const work = researchDemos.find(item => item.id === id);
   if (!work) return;
-  const moment = params.join('&').match(/^t=(\d{1,5}(?:\.\d{1,3})?)(?:&view=[1248],(?:\d{1,3}|1000),(?:\d{1,3}|1000))?$/);
+  const moment = params.join('&').match(demoMoment);
   return {id: work.key, work, moment};
 }
 
@@ -104,8 +111,10 @@ function titleExcerpt(input) {
 function setDemoMoment(link, work, position, label, action) {
   const original = link.cloneNode(true);
   link.href = `demos.html#${work.id}&${position}`;
-  link.textContent = 'Demo\u00a0' + label;
-  link.title = `${action} ${work.name} demo at ${label}`;
+  const zoom = position.match(/&view=([1248]),/);
+  const detail = zoom ? '\u00a0' + zoom[1] + '\u00d7' : '';
+  link.textContent = 'Demo\u00a0' + label + detail;
+  link.title = `${action} ${work.name} demo at ${label}` + detail;
   link.setAttribute('aria-label', link.title);
   return () => link.replaceWith(original);
 }

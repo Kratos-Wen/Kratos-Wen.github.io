@@ -190,7 +190,8 @@
     if (!current) return;
     const seconds = pendingTime ?? video.currentTime;
     const {label, seconds: start} = demoPosition(current.id, seconds, !video.paused);
-    const query = start && !video.ended && !video.error ? `?demo=${current.id}&t=${start}` : '';
+    const query = (start || returnView) && !video.ended && !video.error
+      ? `?demo=${current.id}&t=${start}${returnView}` : '';
     record.href = `publications.html${query}#${current.key}`;
     if (clock.textContent !== label) clock.textContent = label;
     const found = current.chapters.findLastIndex((chapter) => seconds >= chapter.time);
@@ -314,7 +315,7 @@
     if (!current || video.ended || video.error || video.readyState < 1) return;
     markVisit({id: current.id, time: video.currentTime});
   });
-  let sharedFrame;
+  let sharedFrame, returnView = '';
   function render() {
     const [id, param, view, extra] = location.hash.slice(1).split('&');
     const match = researchDemos.find((entry) => entry.id === id);
@@ -349,6 +350,7 @@
       /^view=([1248]),(\d{1,3}|1000),(\d{1,3}|1000)$/.exec(view);
     const linkedTime = validTime && (view === undefined || focusArea) ? Number(param.slice(2)) : 0;
     const time = previous?.time ?? (returning ? resume.time : linkedTime);
+    returnView = '';
     sharedFrame = focusArea && !previous && !returning ? focusArea.slice(1).map(Number) : null;
     token++;
     clearFeedback();
@@ -469,11 +471,14 @@
   function scaleFrame(factor) {
     fitFrame(magnification * factor, ...frameCenter());
   }
-  function frameLink() {
+  function frameView(point) {
     // Relative coordinates keep the focus point visible across viewport sizes.
-    const center = frameCenter().map(value => Math.round(value * 1000));
+    const center = point.map(value => Math.round(value * 1000));
+    return '&view=' + [magnification, ...center].join(',');
+  }
+  function frameLink() {
     const {seconds: time, url: base} = demoPosition(current.id, video.currentTime);
-    const url = base + '&t=' + time + '&view=' + [magnification, ...center].join(',');
+    const url = base + '&t=' + time + frameView(frameCenter());
     return {time, url};
   }
   frameShare.addEventListener('click', () => {
@@ -529,6 +534,9 @@
     if (viewer.open) return;
     // A shared frame has no opener. Rotation can also move the paused player offscreen.
     if (frameVisit === visit && !inspect.hidden && error.hidden) {
+      // A closed dialog has no layout. Use the last focus point from zoom or pan.
+      returnView = magnification > 1 && video.paused && !video.seeking ? frameView(frameAnchor) : '';
+      updateChapter();
       const frame = video.getBoundingClientRect();
       if (frame.top < headerInset() || frame.bottom > innerHeight) frameChapter(true);
       const button = inspect.getBoundingClientRect();
@@ -606,7 +614,10 @@
     updateChapter();
   });
   video.addEventListener('waiting', watchBuffer);
-  video.addEventListener('seeking', watchBuffer);
+  video.addEventListener('seeking', () => {
+    returnView = '';
+    watchBuffer();
+  });
   video.addEventListener('canplay', hideRetry);
   video.addEventListener('playing', hideRetry);
   video.addEventListener('timeupdate', updateChapter);
@@ -623,6 +634,7 @@
     }
   });
   video.addEventListener('play', () => {
+    returnView = '';
     sharedFrame = null;
     updateChapter();
   });
