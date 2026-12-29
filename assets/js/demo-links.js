@@ -112,13 +112,15 @@ function setDemoMoment(link, work, position, label, action) {
     const demo = resourceLink('Demo', `demos.html#${work.id}`, `${work.name}: demo and explanation`);
     const code = work.code && resourceLink('Code', work.code, `Code for ${work.name}`);
 
-    // Populate links before the publication search indexes each entry.
+    // Fill gaps for new demos without duplicating the static paper links.
     document.querySelectorAll(`[data-cite-key="${work.key}"]`).forEach((cite) => {
       const actions = cite.closest('.paper-links') || cite.parentElement;
       if (code && !actions.querySelector(`a[href="${work.code}"]`)) {
         cite.before(code.cloneNode(true), ' ');
       }
-      cite.before(demo.cloneNode(true), ' ');
+      if (!actions.querySelector(`a[href="demos.html#${work.id}"]`)) {
+        cite.before(demo.cloneNode(true), ' ');
+      }
     });
 
     if (list && code && work.resourceSummary) {
