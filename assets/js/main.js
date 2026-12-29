@@ -1111,6 +1111,16 @@ if (collaborationForm && inquiryEmail) {
     window.location.href = `mailto:${recipient}?${params.toString().replaceAll("+", "%20")}`;
   });
 
+  // Keep the address copyable without exposing a draft in the link itself.
+  const recipientLink = collaborationForm.querySelector(".draft-recipient a");
+  recipientLink.title = "Open this draft in your email app";
+  recipientLink.setAttribute("aria-label", recipient + ": open this draft in your email app");
+  recipientLink.addEventListener("click", event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    collaborationForm.requestSubmit();
+  });
+
   // Native selects crop long values on narrow screens. Let the displayed label wrap.
   const topic = collaborationForm.elements.topic;
   const topicLabel = collaborationForm.querySelector(".topic-label");
@@ -1256,5 +1266,5 @@ if (collaborationForm && inquiryEmail) {
   inquiryEmail.replaceWith(inquiryTemplate.content);
   inquiryTemplate.remove();
   document.querySelector("#draft-link").hidden = false;
-  if (restoreFocus) collaborationForm.querySelector('a[href^="mailto:"]').focus();
+  if (restoreFocus) recipientLink.focus();
 }
