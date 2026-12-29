@@ -3031,6 +3031,21 @@ body:has(#share-card[open]) { overflow: hidden; }
 .share-codes img { width: 100%; height: auto; }
 .share-details a { display: grid; align-items: center; min-height: 44px; font-size: 1rem; }
 .share-details a:first-child { font-weight: 600; }
+.contact-card-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 24px;
+  max-width: 264px;
+  margin-inline: auto;
+}
+.contact-card-links [download] {
+  display: inline-flex;
+  justify-content: center;
+  flex: 0 0 100%;
+  border-color: var(--accent);
+  border-radius: 6px;
+}
 @media (max-height: 520px) and (min-width: 520px) {
   #share-card[open] {
     display: grid;
@@ -3046,6 +3061,7 @@ body:has(#share-card[open]) { overflow: hidden; }
   .qr-options label { font-size: min(.9375rem, 22px); }
   .share-details a { font-size: min(1rem, 22px); }
   .share-details { align-self: start; }
+  .contact-card-links { margin-top: 10px; }
 }
 @media (max-width: 519px) {
   .share-codes { width: min(100%, 342px, max(212px, 100dvh - 220px - 5rem)); }
