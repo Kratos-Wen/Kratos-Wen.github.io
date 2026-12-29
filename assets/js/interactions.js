@@ -1,6 +1,34 @@
 (() => {
   const icon = (name) => `<img class="ui-icon" src="assets/icons/${name}.svg" alt="" width="18" height="18">`;
 
+  const bylines = [...document.querySelectorAll('#publications details.authors')];
+  if (bylines.length) {
+    const paperKey = element => element.closest('.publication').querySelector('[data-cite-key]').dataset.citeKey;
+    // A history traversal may rebuild the page without restoring native disclosures.
+    const saved = history.state?.selectedBylines;
+    if (saved && performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+      for (const list of bylines) list.open = saved.open.includes(paperKey(list));
+      const list = bylines.find(item => paperKey(item) === saved.paper);
+      const link = list && [...list.querySelectorAll('a')].find(a => a.hash === saved.hash);
+      if (link) {
+        window.addEventListener('pageshow', () => requestAnimationFrame(() => {
+          link.focus({preventScroll: true});
+          link.scrollIntoView({block: 'nearest', behavior: 'instant'});
+        }), {once: true});
+      }
+    }
+    window.addEventListener('pagehide', () => {
+      const open = bylines.filter(list => list.open).map(paperKey);
+      const link = document.activeElement?.closest('.authors a');
+      const selectedBylines = {open, paper: link && paperKey(link), hash: link?.hash};
+      try {
+        history.replaceState({...history.state, selectedBylines}, '');
+      } catch {
+        // Navigation still works when the browser restricts history writes.
+      }
+    });
+  }
+
   const tools = document.querySelector('.publication-tools');
   if (tools) {
     const query = document.querySelector('#publication-query');

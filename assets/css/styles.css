@@ -1043,6 +1043,23 @@ h3 {
 .authors li::marker { color: var(--muted); font-size: .875rem; }
 .authors li strong { color: var(--accent-dark); }
 
+.authors li a {
+  display: inline-block;
+  max-width: 100%;
+  min-height: 24px;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: .18em;
+  scroll-margin-top: max(80px, calc(30px + 2.8rem));
+}
+
+.authors li a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+
+@media (pointer: coarse) {
+  .authors li { min-height: 40px; align-content: center; }
+  .authors li a { min-height: 40px; align-content: center; }
+}
+
 .paper-links,
 .paper-links > span {
   display: flex;
