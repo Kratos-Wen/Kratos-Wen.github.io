@@ -144,8 +144,11 @@
   function fitDirectory() {
     // Reserve the tallest chapter note and any labels before positioning a linked frame.
     const context = notes.offsetHeight + comparison.offsetHeight + 12;
-    const reserve = Math.min(context, Math.floor(innerHeight * 0.3));
-    frameBox.style.setProperty('--demo-inset', headerInset() + reserve + 'px');
+    const inset = headerInset();
+    // Large text may need more than a third of a short screen. Keep space for playback controls.
+    const available = innerHeight - inset - 4;
+    const reserve = Math.min(context, Math.max(0, available - 144));
+    frameBox.style.setProperty('--demo-inset', inset + reserve + 'px');
     const top = Math.max(96, header.offsetHeight + 16);
     directory.style.setProperty('--directory-top', top + 'px');
     directory.classList.toggle('fits', top + directory.offsetHeight + 12 <= innerHeight);
@@ -219,7 +222,8 @@
       return heading;
     }
     if (showTitle) offset = title - inset - 8;
-    else if (bottom - top + 16 <= room) offset = top - inset - 8;
+    // Keep the start of long notes on screen instead of centering the video above them.
+    else if (frame.bottom - top + 16 <= room) offset = top - inset - 8;
     else offset = frame.top - inset - (room - frame.height) / 2;
     window.scrollBy({top: offset, behavior: 'instant'});
     const target = showTitle ? heading : video;

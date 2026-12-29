@@ -94,7 +94,7 @@
   background: #f1f4f3;
 }
 .demo-video-frame video { display: block; width: 100%; height: 100%; object-fit: contain; }
-.demo-comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 12px; font-weight: 600; padding: 10px 0; text-align: center; }
+.demo-comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: .75rem; font-weight: 600; padding: 10px 0; text-align: center; overflow-wrap: anywhere; }
 .demo-moments { margin-top: 12px; }
 .demo-detail h3 { font-size: 13px; margin: 0 0 10px; }
 .moments-heading { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 10px; }
@@ -262,7 +262,7 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
 }
 /* Reserve the tallest note so the controls stay still during playback. */
 .chapter-notes { display: grid; margin: 0; }
-.chapter-detail { grid-area: 1 / 1; margin: 12px 0 0; font-size: 14px; line-height: 1.5; }
+.chapter-detail { grid-area: 1 / 1; margin: 12px 0 0; font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
 .chapter-notes .chapter-detail[hidden] { display: block !important; visibility: hidden; }
 .chapter-detail strong { color: var(--accent-dark); }
 @media (max-width: 360px) {
