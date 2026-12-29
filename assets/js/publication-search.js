@@ -1,0 +1,764 @@
+(() => {
+  const tools = document.querySelector('.publication-tools');
+  if (tools) {
+    const query = document.querySelector('#publication-query');
+    const year = document.querySelector('#publication-year');
+    const resource = document.createElement('select');
+    resource.id = 'publication-resource';
+    resource.setAttribute('aria-label', 'Publication resources');
+    resource.autocomplete = 'off';
+    resource.add(new Option('All resources', ''));
+    const firstAuthor = document.createElement('input');
+    firstAuthor.type = 'checkbox';
+    firstAuthor.id = 'publication-first';
+    firstAuthor.autocomplete = 'off';
+    const order = document.createElement('label');
+    order.className = 'publication-order';
+    const orderLabel = document.createElement('span');
+    orderLabel.innerHTML = 'Di Wen <span class="order-detail">listed </span>first';
+    order.append(firstAuthor, orderLabel);
+    const clear = tools.querySelector('.search-clear');
+    const count = tools.querySelector('.publication-count');
+    const empty = document.querySelector('.publication-empty');
+    const normalize = value => value.normalize('NFKD').toLowerCase()
+      .replace(/[\u0300-\u036f\u00ad\u200b]/g, '').replace(/\u00df/g, 'ss')
+      .replace(/[\u2010-\u2015\u2212]/g, '-');
+    // Ignore PDF line breaks and citation punctuation, but keep project suffixes like ++.
+    const titleKey = value => value.replace(/[^\p{L}\p{N}+]/gu, '');
+
+    // Search within a single byline name, not a combination of different people.
+    const names = new Map();
+    const givenNames = new Set();
+    const families = new Set();
+    // A printed byline like "Y. Chen" can denote several different authors.
+    function addName(key, display) {
+      const normalized = normalize(key);
+      if (!names.has(normalized)) names.set(normalized, new Set());
+      names.get(normalized).add(display);
+    }
+
+    function indexName(value) {
+      const [last, first] = value.split(', ');
+      const display = first + ' ' + last;
+      givenNames.add(normalize(first));
+      families.add(normalize(last));
+      const initials = first.split(/\s+/).map(part => part[0] + '.').join(' ');
+      const printed = initials + ' ' + last;
+      addName(display, display);
+      addName(last + ' ' + first, display);
+      // Match citation styles such as "D. P. Paudel", "DP Paudel" and "Paudel, D P".
+      const spaced = initials.replaceAll('.', '');
+      for (const short of [initials, spaced, spaced.replaceAll(' ', '')]) {
+        addName(short + ' ' + last, display);
+        addName(last + ' ' + short, display);
+      }
+      return {display, family: normalize(last), printed: normalize(printed)};
+    }
+
+    const identifier = typeof citationIdentifier === 'function' ? citationIdentifier : () => null;
+
+    // Single-token title prefixes, repository names and explicit aliases are the only names we can join across spaces.
+    const projectNames = new Set();
+    const projectKey = word => word.replaceAll('-', '');
+
+    const venueCodes = new Set();
+    function indexPaper(element, year) {
+      const venue = element.querySelector('em')?.textContent || '';
+      for (const code of venue.match(/\b[A-Z][a-zA-Z]*[A-Z][a-zA-Z]*\b/g) || []) {
+        venueCodes.add(code.toLowerCase());
+      }
+      const {authors, project, arxiv, doi} = element.dataset;
+      const title = element.querySelector('strong');
+      const heading = title.textContent;
+      const prefix = heading.match(/^([\w+-]+):/);
+      const family = prefix && projectKey(normalize(prefix[1].split(/[-_+]/)[0]));
+      const projects = new Map();
+      const links = [...element.querySelectorAll('.citation-actions a[href]')];
+      const repos = typeof researchResources === 'function' ? researchResources(links) : {keys: new Set(), names: []};
+      const labels = [...repos.names];
+      if (project) {
+        const aliases = project.split(/\s+/);
+        labels.push(...aliases);
+        // The first alias is the public name; keep it out of the citation text.
+        if (!normalize(heading).includes(normalize(aliases[0]))) title.dataset.projectName = aliases[0];
+      }
+      if (prefix) labels.push(prefix[1]);
+      for (const label of labels) {
+        const key = projectKey(normalize(label));
+        projects.set(key, label);
+        projectNames.add(key);
+      }
+      const bylineNames = authors ? authors.split('; ').map(indexName) : [];
+      const paper = links.find(a => a.textContent.trim() === 'Paper') ||
+        links.find(a => a.textContent.trim() === 'PDF');
+      if (paper && !title.querySelector('a')) {
+        const link = document.createElement('a');
+        link.href = paper.href;
+        if (paper.hasAttribute('aria-label')) link.title = paper.getAttribute('aria-label');
+        link.append(...title.childNodes);
+        title.append(link);
+      }
+      const ids = [...links.map(a => a.href), arxiv, doi].filter(Boolean).map(identifier)
+        .filter(id => id?.startsWith('arxiv:') || id?.startsWith('doi:'));
+      return {
+        element, year, ids, projects, family,
+        resourceKeys: repos.keys,
+        resources: new Set(links.map(a => a.textContent.trim())),
+        text: normalize(element.textContent),
+        heading, title: titleKey(normalize(heading)),
+        listedFirst: bylineNames[0]?.display === 'Di Wen',
+        authors: bylineNames,
+      };
+    }
+
+    const groups = [...document.querySelectorAll('.year-block')].map((block) => {
+      const value = block.id.replace('year-', '');
+      year.add(new Option(value, value));
+      return {
+        block,
+        year: value,
+        link: document.querySelector('[aria-label="Publication years"] a[href="#' + block.id + '"]'),
+        entries: [...block.querySelectorAll('.citation-list > li')].map(row => indexPaper(row, value)),
+      };
+    });
+    const papers = groups.flatMap(group => group.entries);
+
+    // Only public paper titles belong in browser tabs, never a pasted search or citation.
+    const archiveTitle = document.title;
+    function updatePaperTitle() {
+      const target = document.getElementById(location.hash.slice(1));
+      const paper = target && !target.hidden && papers.find(item => item.element === target);
+      const title = paper ? paper.heading.replace(/\.$/, '') + ' · Di Wen' : archiveTitle;
+      if (document.title !== title) document.title = title;
+    }
+
+    // Native tab navigation can leave the previous paper's actions under the sticky header.
+    const header = document.querySelector('.site-header');
+    tools.closest('.publication-archive').addEventListener('focusin', ({target}) => {
+      const row = target.closest('.citation-list > li');
+      if (!row || !target.matches(':focus-visible')) return;
+      const top = header.getBoundingClientRect().bottom + 8;
+      const bottom = document.documentElement.clientHeight - 8;
+      const box = target.getBoundingClientRect();
+      // Keep the title in view unless the entry is too tall for the viewport.
+      const start = row.getBoundingClientRect().top;
+      const first = box.bottom - start <= bottom - top ? start : box.top;
+      if (first < top) window.scrollBy({top: first - top, behavior: 'instant'});
+      else if (box.bottom > bottom) window.scrollBy({top: box.bottom - bottom, behavior: 'instant'});
+    });
+
+    function linkedPublication(input) {
+      const match = typeof researchLink === 'function' && researchLink(input);
+      // Keep the existing publication arXiv and DOI match labels.
+      if (!match || /^(arxiv|doi):/.test(match.identifier)) return;
+      const paper = papers.find(item => match.resource
+        ? item.resourceKeys.has(match.resource) : item.element.id === match.id);
+      if (paper) return {...match, paper};
+    }
+
+    const byTitle = [...papers].sort((a, b) => b.title.length - a.title.length);
+    const citedPaper = input => typeof referenceTitle === 'function' && referenceTitle(input, byTitle);
+
+    // Keep an editable paste in the field, but never carry BibTeX notes into history or shared links.
+    function publicQuery(value = '') {
+      if (!value.trimStart().startsWith('@')) return value;
+      return citedPaper(normalize(value).trim())?.heading || '';
+    }
+
+    const byline = document.querySelector('#paper-authors');
+    if (byline?.showModal) {
+      const body = byline.querySelector('.byline-body');
+      const list = body.querySelector('ol');
+      const authorCounts = new Map();
+      for (const {authors} of papers) {
+        for (const name of new Set(authors.map(author => author.display))) {
+          authorCounts.set(name, (authorCounts.get(name) || 0) + 1);
+        }
+      }
+      for (const {element, authors} of papers) {
+        const more = element.querySelector('.byline-more');
+        if (!authors.length) continue;
+        const title = element.querySelector('strong').textContent;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'byline-more';
+        button.textContent = more ? more.textContent : 'Authors';
+        if (more) button.insertAdjacentHTML('beforeend', siteIcon('chevron-right'));
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.setAttribute('aria-label', `Show all ${authors.length} authors: ${title}`);
+        button.title = `Show all ${authors.length} authors`;
+        button.addEventListener('click', () => {
+          byline.querySelector('h2').textContent = `${authors.length} authors`;
+          body.querySelector('p').textContent = title;
+          list.replaceChildren(...authors.map(({display}) => {
+            const item = document.createElement('li');
+            const size = authorCounts.get(display);
+            if (display === 'Di Wen' || size === 1) {
+              item.textContent = display;
+              if (display === 'Di Wen') item.className = 'byline-self';
+              return item;
+            }
+            const find = document.createElement('button');
+            find.type = 'button';
+            find.className = 'byline-search';
+            find.title = `Show all ${size} papers with ${display} in this archive`;
+            find.setAttribute('aria-label', find.title);
+            const number = document.createElement('span');
+            number.textContent = size + ' papers';
+            find.append(display + ' ', number);
+            find.addEventListener('click', () => {
+              byline.close();
+              searchAuthor(display, element);
+            });
+            item.append(find);
+            return item;
+          }));
+          byline.showModal();
+          body.scrollTop = 0;
+        });
+        if (more) more.replaceWith(button);
+        else element.querySelector('.citation-actions .cite-button')?.before(button);
+      }
+      byline.addEventListener('click', event => {
+        if (event.target !== byline) return;
+        const box = byline.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right ||
+            event.clientY < box.top || event.clientY > box.bottom) byline.close();
+      });
+    }
+
+    const total = papers.length;
+    const resourceWords = new Map();
+    for (const kind of ['Demo', 'Code', 'Dataset', 'Figure']) {
+      if (papers.some(paper => paper.resources.has(kind))) {
+        const word = kind.toLowerCase();
+        resource.add(new Option(kind, kind));
+        resourceWords.set(word, kind);
+        if (kind !== 'Code') resourceWords.set(word + 's', kind);
+      }
+    }
+    if (resource.length > 1) year.after(resource);
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'publication-reset';
+    reset.textContent = 'Reset';
+    reset.setAttribute('aria-label', 'Reset all publication filters');
+    const results = document.createElement('div');
+    results.className = 'publication-summary';
+    count.before(order, results);
+    const share = document.createElement('button');
+    share.type = 'button';
+    share.className = 'icon-button share-results';
+    share.innerHTML = siteIcon('link');
+    share.title = 'Copy link to these results';
+    share.setAttribute('aria-label', share.title);
+    const manual = document.createElement('input');
+    manual.type = 'url';
+    manual.className = 'results-url';
+    manual.readOnly = true;
+    manual.hidden = true;
+    manual.setAttribute('aria-label', 'Results link selected for copying');
+    const download = document.createElement('button');
+    download.hidden = typeof citations === 'undefined' || papers.some(({element}) => !citations[element.id]?.bibtex);
+    download.type = 'button';
+    download.className = 'icon-button download-results';
+    download.innerHTML = siteIcon('download') + '<span>.bib</span>';
+    download.addEventListener('click', () => {
+      // Read the displayed order, including any exact project match promoted within a year.
+      const rows = document.querySelectorAll('.citation-list > li:not([hidden])');
+      const entries = Array.from(rows, row => citations[row.id].bibtex.trim());
+      const file = document.createElement('a');
+      file.download = entries.length === 1 ? rows[0].id + '.bib' : 'di-wen-' + entries.length + '-publications.bib';
+      file.href = 'data:application/x-bibtex;charset=utf-8,' + encodeURIComponent(entries.join('\n\n') + '\n');
+      file.click();
+    });
+    results.append(reset, count, share, download);
+    tools.append(manual);
+
+    // Only explicit shares include filters. A fragment keeps them out of HTTP requests.
+    const sharedPrefix = '#filter?';
+    function resultsFragment(input) {
+      const params = new URLSearchParams();
+      if (input) params.set('q', input);
+      if (year.value) params.set('year', year.value);
+      if (resource.value) params.set('with', resource.value);
+      if (firstAuthor.checked) params.set('first', '1');
+      return sharedPrefix + params;
+    }
+
+    let shareVersion = 0;
+    share.addEventListener('click', async () => {
+      const version = ++shareVersion;
+      const input = publicQuery(query.value).trim();
+      const linked = linkedPublication(input);
+      const paper = linked?.paper || citedPaper(normalize(input));
+      // Rebuild a recognized demo position without forwarding the pasted URL's query string.
+      const sharedQuery = linked?.moment
+        ? `https://diwen.ai/demos.html#${linked.work.id}&${linked.moment[0]}`
+        : paper?.heading || input;
+      const url = 'https://diwen.ai/publications.html' + resultsFragment(sharedQuery);
+      try {
+        await navigator.clipboard.writeText(url);
+        if (version !== shareVersion) return;
+        manual.hidden = true;
+        count.textContent = 'Copied';
+        setTimeout(() => {
+          if (version === shareVersion) updateCount();
+        }, 1800);
+      } catch {
+        if (version !== shareVersion) return;
+        updateCount();
+        manual.value = url;
+        manual.hidden = false;
+        manual.focus();
+        manual.select();
+      }
+    });
+    count.tabIndex = -1;
+    const longestName = Math.max(0, ...[...names.keys()].map(name => name.split(' ').length));
+    // Expand venue shorthand only, keeping project names and identifiers intact.
+    function expandVenue(match, space, code, year) {
+      if (code === 'acmmm') return space + 'acm mm 20' + year;
+      return venueCodes.has(code) ? space + code + ' 20' + year : match;
+    }
+
+    function terms(value) {
+      const words = value.replace(/\b(arxiv|doi):\s+(?=\d)/g, '$1:')
+        .replace(/(^|\s)([a-z]+)\s*['\u2019-]?(?:20)?(\d{2})(?=\s|$)/g, expandVenue)
+        .replace(/(?:^|\s)(?:[a-z]\.)+(?=[a-z])/g, initials => initials.replaceAll('.', '. '))
+        .split(/\s+/).filter(Boolean);
+      // Prefer "IMPACT HOI" to separate matches for "IMPACT" and "HOI".
+      for (let i = 0; i < words.length - 1; i++) {
+        for (let end = Math.min(words.length, i + 4); end > i + 1; end--) {
+          const joined = words.slice(i, end).join('');
+          if (!projectNames.has(projectKey(joined))) continue;
+          words.splice(i, end - i, joined);
+          break;
+        }
+      }
+      // A given name and surname must belong to one person. Two surnames can be separate filters.
+      if (words.length === 2) {
+        const [first, last] = words.map(word => word.replace(/,$/, ''));
+        if (givenNames.has(first) && !families.has(first) && families.has(last) &&
+            !names.has(first + ' ' + last)) return [{word: value}];
+      }
+      const result = [];
+      for (let i = 0; i < words.length;) {
+        let authors, end;
+        for (end = Math.min(words.length, i + longestName); end > i + 1; end--) {
+          const phrase = words.slice(i, end).join(' ').replace(/,/g, '');
+          const key = phrase.replace(/\.$/, '');
+          authors = names.get(phrase) || names.get(key);
+          if (authors) break;
+          // Never combine an unrelated initial with a known surname.
+          const initials = key.match(/^(?:[a-z]\.? )+(.+)$/);
+          const reversed = key.match(/^(.+) [a-z]$/);
+          if ((initials && families.has(initials[1])) ||
+              (reversed && end === words.length && families.has(reversed[1]))) {
+            authors = new Set();
+            break;
+          }
+        }
+        if (authors) {
+          result.push({authors});
+          i = end;
+        } else {
+          const word = words[i++];
+          // Match standalone resource terms against links, not title prefixes like "demonstrations".
+          const kind = resourceWords.get(word);
+          result.push(kind ? {kind} : {word, id: identifier(word)});
+        }
+      }
+      return result;
+    }
+
+    function matches(paper, term, hints) {
+      if (term.kind) return paper.resources.has(term.kind);
+      if (term.authors) {
+        const matched = paper.authors.filter(a => term.authors.has(a.display));
+        for (const author of matched) {
+          if (term.authors.size > 1 || !paper.text.includes(author.printed)) hints.add(author.display);
+        }
+        return matched.length > 0;
+      }
+      const {word, id} = term;
+      // Use the archive year, not an earlier online publication date.
+      if (/^20\d{2}$/.test(word)) return paper.year === word;
+      const key = projectKey(word);
+      // Match INSPECT as a project, not as the first letters of "inspection".
+      if (projectNames.has(key) && !paper.projects.has(key) && key !== paper.family) return false;
+      if (paper.text.includes(word)) return true;
+      if (id && paper.ids.includes(id)) {
+        hints.add(id.replace('arxiv:', 'arXiv:').replace('doi:', 'DOI: '));
+        return true;
+      }
+      const project = paper.projects.get(key);
+      if (project) {
+        hints.add(project);
+        return true;
+      }
+      const author = paper.authors.find(a => a.family === word);
+      if (!author) return false;
+      hints.add(author.display);
+      return true;
+    }
+
+    function showAlternatives(years, sameYear, allYears, otherPositions) {
+      const n = years.reduce((sum, item) => sum + item.size, 0);
+      const relax = resource.value && allYears > 0;
+      const descriptions = {Demo: 'a demo', Code: 'code', Dataset: 'a dataset', Figure: 'a figure'};
+      const message = n ? `No matches in ${year.value}.` :
+        relax ? `No matches with ${descriptions[resource.value]}.` :
+        otherPositions ? 'No matches with Di Wen listed first.' : 'No matches in any year.';
+      empty.textContent = message;
+      const choices = document.createElement('span');
+      choices.className = 'publication-alternatives';
+
+      function offer(label, nextYear, nextResource = resource.value, firstOnly = firstAuthor.checked) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.addEventListener('click', () => {
+          firstAuthor.checked = firstOnly;
+          resource.value = nextResource;
+          if (nextYear === null) query.value = '';
+          else year.value = nextYear;
+          filter();
+          // The activated button disappeared. Continue at the first matching year.
+          const first = groups.find(group => !group.block.hidden);
+          const heading = first.block.querySelector('h3');
+          heading.tabIndex = -1;
+          heading.focus({preventScroll: true});
+          const top = heading.getBoundingClientRect().top;
+          const margin = document.querySelector('.site-header').offsetHeight + 12;
+          if (top < margin || top > innerHeight - 160) {
+            window.scrollBy({top: top - margin, behavior: 'instant'});
+          }
+        });
+        choices.append(button);
+      }
+
+      if (!n && relax) {
+        const size = sameYear || allYears;
+        const scope = sameYear || !year.value ? '' : ' across all years';
+        offer(`Show ${size} ${size === 1 ? 'match' : 'matches'}${scope} without resource filter`, sameYear ? year.value : '', '');
+      } else if (!n && otherPositions) {
+        const {year: nextYear, resource: nextResource} = otherPositions;
+        offer('Include other author positions' + (nextYear === year.value ? '' : ' across all years') +
+          (nextResource === resource.value ? '' : ' without resource filter'), nextYear, nextResource, false);
+      } else if (!n) {
+        offer(year.value ? `Browse ${year.value}` : 'Browse all publications', null, '', false);
+      } else if (years.length === 1) {
+        offer(`Show ${n} ${n === 1 ? 'result' : 'results'} from ${years[0].year}`, years[0].year);
+      } else {
+        offer(`All ${n} results`, '');
+        for (const item of years) offer(`${item.year} (${item.size})`, item.year);
+      }
+      empty.append(choices);
+      const summary = document.createElement('span');
+      summary.className = 'visually-hidden';
+      summary.textContent = ' ' + message + ' ' + choices.firstElementChild.textContent;
+      count.append(summary);
+    }
+
+    function restoreFilters() {
+      let saved = history.state?.publicationFilters;
+      if (!saved && location.hash.startsWith(sharedPrefix)) {
+        const params = new URLSearchParams(location.hash.slice(sharedPrefix.length));
+        saved = {
+          query: params.get('q') || '', year: params.get('year') || '',
+          resource: params.get('with') || '', firstOnly: params.get('first') === '1',
+        };
+      }
+      if (!saved) return;
+      firstAuthor.checked = Boolean(saved.firstOnly);
+      query.value = publicQuery(saved.query);
+      year.value = saved.year;
+      if (year.selectedIndex < 0) year.value = '';
+      resource.value = saved.resource || '';
+      if (resource.selectedIndex < 0) resource.value = '';
+    }
+
+    // Promote an exact project within its year in both reading and tab order.
+    function prioritizeProject(group, key) {
+      const entries = group.entries;
+      const match = key && entries.find(paper => !paper.element.hidden && paper.projects.has(key));
+      const first = match && entries.find(paper => !paper.element.hidden);
+      const next = match !== first ? match : undefined;
+      if (group.promoted === next && (!next || next.element.nextElementSibling === first.element)) return;
+      if (group.promoted) {
+        const previous = entries[entries.indexOf(group.promoted) - 1];
+        previous.element.after(group.promoted.element);
+      }
+      if (next) first.element.before(next.element);
+      group.promoted = next;
+    }
+
+    // Paint ranges without wrapping links or changing copied citation text.
+    const highlights = window.CSS?.highlights && window.Highlight ? new Highlight() : null;
+    if (highlights) CSS.highlights.set('publication-match', highlights);
+
+    function highlightMatches(paper, keywords, phrase) {
+      const nodes = document.createTreeWalker(paper.element, NodeFilter.SHOW_TEXT);
+      const title = normalize(paper.heading);
+      let offset = 0;
+      // A PDF excerpt can omit punctuation, spaces or a line-end hyphen.
+      const letters = phrase && [...title.matchAll(/[\p{L}\p{N}+]/gu)];
+      const start = phrase && letters.findIndex(({index}, i) => {
+        if (!paper.title.startsWith(phrase, i)) return false;
+        const last = letters[i + phrase.length - 1];
+        return last && !/[\p{L}\p{N}+]/u.test(title[index - 1] || '') &&
+          !/[\p{L}\p{N}+]/u.test(title[last.index + last[0].length] || '');
+      });
+      while (nodes.nextNode()) {
+        const node = nodes.currentNode;
+        if (node.parentElement.closest('.citation-actions, button, .search-match')) continue;
+        // A title can span several text nodes, as in M2-Occ with a superscript.
+        const inTitle = node.parentElement.closest('strong:first-child');
+        const text = inTitle ? title : normalize(node.data);
+        const from = inTitle ? offset : 0;
+        if (inTitle) offset += node.length;
+        if (text.length !== (inTitle ? paper.heading.length : node.length)) continue;
+
+        function paint(left, right) {
+          if (left >= from + node.length || right <= from) return;
+          const range = new Range();
+          range.setStart(node, Math.max(0, left - from));
+          range.setEnd(node, Math.min(node.length, right - from));
+          highlights.add(range);
+        }
+
+        if (phrase) {
+          if (inTitle && start >= 0) {
+            const last = letters[start + phrase.length - 1];
+            paint(letters[start].index, last.index + last[0].length);
+          }
+          continue;
+        }
+        for (const word of keywords) {
+          for (let i = text.indexOf(word); i !== -1; i = text.indexOf(word, i + word.length)) {
+            if (i && /\p{L}/u.test(text[i - 1])) continue;
+            paint(i, i + word.length);
+          }
+        }
+      }
+    }
+
+    let visible;
+    function updateCount() {
+      count.textContent = visible === total ? `${total} entries` : `${visible} of ${total}`;
+      if (visible !== total) {
+        const unit = document.createElement('span');
+        unit.className = 'count-unit';
+        unit.textContent = ' entries';
+        count.append(unit);
+      }
+    }
+
+    const filter = (navigating = false) => {
+      const input = normalize(query.value).trim();
+      const linked = linkedPublication(query.value.trim());
+      const reference = linked?.paper || citedPaper(input);
+      showDemoPosition(linked);
+      const excerpt = !reference && typeof titleExcerpt === 'function' ? titleExcerpt(input) : null;
+      const words = reference || excerpt?.quoted ? [] : terms(input);
+      const textTerms = words.filter(term => !term.kind);
+      const project = textTerms.length === 1 && textTerms[0].word ? projectKey(textTerms[0].word) : '';
+      highlights?.clear();
+      const keywords = new Set(words.map(term => term.word).filter(word => word?.length > 1));
+      const authorTerms = words.filter(term => term.authors);
+      const phrase = excerpt && titleKey(input);
+      const alternatives = [];
+      let otherPositions;
+      visible = 0;
+      const resourceCounts = new Map();
+      let sameYear = 0, allYears = 0;
+      groups.forEach((group) => {
+        let countInYear = 0;
+        const inYear = !year.value || year.value === group.year;
+        group.entries.forEach(paper => {
+          const {element} = paper;
+          const hints = new Set();
+          const found = reference ? paper.title === reference.title
+            : excerpt?.matches(paper.heading) || (!excerpt?.quoted && words.every(term => matches(paper, term, hints)));
+          if (firstAuthor.checked && !paper.listedFirst) {
+            element.hidden = true;
+            element.querySelector('.search-match')?.remove();
+            // Keep compatible filters if the search only matches other byline positions.
+            if (found) {
+              const keepResource = paper.resources.has(resource.value) ? resource.value : '';
+              if (!otherPositions || (keepResource && !otherPositions.resource) ||
+                  (keepResource === otherPositions.resource && inYear)) {
+                otherPositions = {year: inYear ? year.value : '', resource: keepResource};
+              }
+            }
+            return;
+          }
+          if (found) {
+            allYears++;
+            if (inYear) {
+              sameYear++;
+              // Count before applying the resource dropdown so each option predicts a switch.
+              for (const kind of paper.resources) {
+                resourceCounts.set(kind, (resourceCounts.get(kind) || 0) + 1);
+              }
+            }
+          }
+          const matched = found && (!resource.value || paper.resources.has(resource.value));
+          if (matched) countInYear++;
+          const show = matched && inYear;
+          element.hidden = !show;
+          element.querySelector('.search-match')?.remove();
+          if (!show) return;
+          if (hints.size) {
+            const note = document.createElement('small');
+            note.className = 'search-match';
+            note.textContent = 'Matched: ' + [...hints].join(' · ');
+            element.append(note);
+          }
+        });
+        group.block.hidden = !inYear || countInYear === 0;
+        if (group.link) group.link.hidden = group.block.hidden;
+        prioritizeProject(group, group.block.hidden || countInYear < 2 ? '' : project);
+        if (inYear) visible += countInYear;
+        else if (countInYear) alternatives.push({year: group.year, size: countInYear});
+      });
+      for (const option of resource.options) {
+        if (!option.value) continue;
+        const label = `${option.value} (${resourceCounts.get(option.value) || 0})`;
+        if (option.text !== label) option.text = label;
+      }
+      // Moving a promoted project invalidates live ranges, so paint after sorting.
+      if (highlights && (keywords.size || authorTerms.length || phrase?.length > 1)) {
+        for (const paper of papers) {
+          if (paper.element.hidden) continue;
+          const names = paper.authors.filter(a => authorTerms.some(term => term.authors.has(a.display)));
+          const labels = names.length ? [...keywords, ...names.map(a => a.printed)] : keywords;
+          highlightMatches(paper, labels, phrase && excerpt.matches(paper.heading) ? phrase : null);
+        }
+      }
+      shareVersion++;
+      manual.hidden = true;
+      manual.value = '';
+      download.disabled = !visible;
+      download.title = visible ? `Download BibTeX for ${visible} ${visible === 1 ? 'entry' : 'entries'}` : 'No entries to download';
+      download.setAttribute('aria-label', download.title);
+      share.disabled = !visible || !(input || year.value || resource.value || firstAuthor.checked);
+      updateCount();
+      empty.hidden = visible > 0;
+      if (!visible) showAlternatives(alternatives, sameYear, allYears, otherPositions);
+      else empty.replaceChildren();
+      clear.hidden = !query.value;
+      reset.disabled = !year.value && !resource.value && !firstAuthor.checked;
+      // A stale fragment would undo the user's search when navigating back.
+      const target = document.querySelector('.citation-list > li:target, .year-block:target');
+      const shared = location.hash.startsWith(sharedPrefix);
+      // Older resource links could include the whole entry in the fragment.
+      const pasted = navigating && shared &&
+        new URLSearchParams(location.hash.slice(sharedPrefix.length)).get('q')?.trimStart().startsWith('@');
+      const dropTarget = !navigating && (target?.hidden || shared);
+      const saved = history.state?.publicationFilters;
+      const savedQuery = publicQuery(query.value);
+      updatePaperTitle();
+      if (!pasted && !dropTarget && saved?.query === savedQuery && saved.year === year.value &&
+          saved.resource === resource.value && saved.firstOnly === firstAuthor.checked) return;
+      const publicationFilters = {query: savedQuery, year: year.value, resource: resource.value, firstOnly: firstAuthor.checked};
+      try {
+        const url = pasted ? resultsFragment(savedQuery) : dropTarget ? location.href.split('#')[0] : null;
+        history.replaceState({...history.state, publicationFilters}, '', url);
+      } catch {
+        // Filtering still works if the browser limits history writes.
+      }
+    };
+    query.addEventListener('input', () => filter());
+    year.addEventListener('change', () => filter());
+    resource.addEventListener('change', () => filter());
+    firstAuthor.addEventListener('change', () => filter());
+    clear.addEventListener('click', () => {
+      query.value = '';
+      filter();
+      query.focus();
+    });
+    function searchAuthor(display, paper) {
+      // An existing fragment can otherwise restore an unrelated paper on Back.
+      try {
+        const {bylineReturn, ...state} = history.state || {};
+        const position = {id: paper.id, top: paper.getBoundingClientRect().top};
+        history.replaceState({...state, bylineReturn: position}, '');
+        history.pushState(state, '', location.href.split('#')[0]);
+      } catch {
+        // Local previews can restrict history updates.
+      }
+      setSearch(display);
+      window.scrollTo({top: 0, behavior: 'instant'});
+    }
+    reset.addEventListener('click', () => setSearch(''));
+    function setSearch(value) {
+      query.value = value;
+      year.value = '';
+      resource.value = '';
+      firstAuthor.checked = false;
+      filter();
+      count.focus({preventScroll: true});
+    }
+    // A same-page publication link can point into a filtered-out year or search result.
+    function revealLinkedPaper() {
+      const paper = document.querySelector('.citation-list > li:target');
+      if (!paper?.hidden) return;
+      const entry = papers.find(item => item.element === paper);
+      if (!entry.listedFirst) firstAuthor.checked = false;
+      if (!entry.resources.has(resource.value)) resource.value = '';
+      if (paper.closest('.year-block').id !== 'year-' + year.value) year.value = '';
+      filter(true);
+      if (paper.hidden) {
+        query.value = '';
+        filter(true);
+      }
+      paper.scrollIntoView({behavior: 'instant'});
+    }
+    // A pasted link overrides the incoming demo position only while searching.
+    let restoreDemo;
+    function showDemoPosition(linked) {
+      restoreDemo?.();
+      restoreDemo = null;
+      if (typeof demoPosition !== 'function' || typeof setDemoMoment !== 'function') return;
+      const {work, moment} = linked?.work ? linked : publicationLink(location);
+      if (!moment) return;
+      const link = document.getElementById(work.key)?.querySelector(`.citation-actions a[href="demos.html#${work.id}"]`);
+      if (!link) return;
+      const {label} = demoPosition(work.id, Number(moment[1]));
+      restoreDemo = setDemoMoment(link, work, moment[0], label, linked?.moment ? 'Open' : 'Return to');
+    }
+
+    // Native form restoration can otherwise change the year after results are rendered.
+    year.autocomplete = 'off';
+    tools.hidden = false;
+    restoreFilters();
+    filter(true);
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted) return;
+      const restored = publicQuery(query.value);
+      if (query.value !== restored) {
+        query.value = restored;
+        filter(true);
+      }
+    });
+    window.addEventListener('popstate', event => {
+      restoreFilters();
+      filter(true);
+      if (location.hash.startsWith(sharedPrefix) && !event.state?.publicationFilters) {
+        window.scrollTo({top: 0, behavior: 'instant'});
+      }
+      const position = event.state?.bylineReturn;
+      if (position) requestAnimationFrame(() => {
+        const paper = document.getElementById(position.id);
+        if (!paper || paper.hidden) return;
+        window.scrollBy({top: paper.getBoundingClientRect().top - position.top, behavior: 'instant'});
+      });
+    });
+    window.addEventListener('hashchange', () => {
+      revealLinkedPaper();
+      updatePaperTitle();
+    });
+  }
+})();
