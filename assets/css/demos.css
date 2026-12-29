@@ -460,7 +460,11 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
   }
   .demo-directory h1 { margin: 0; font-size: min(1.125rem, 24px); }
   #demo-work { flex: 1 1 158px; max-width: 320px; }
-  .demo-index { flex-basis: 100%; }
+  .demo-index {
+    flex-basis: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+    column-gap: 12px;
+  }
   #demo-work[aria-expanded="false"] + .demo-index { display: none; }
   .demo-title-row h2 { font-size: 26px; }
 }
