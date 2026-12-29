@@ -257,6 +257,16 @@ h3 {
   max-width: 700px;
 }
 
+.hero .bio a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 70%, transparent);
+  text-underline-offset: 0.18em;
+}
+
+.hero .bio a:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
+}
+
 .bio {
   width: 100%;
   min-width: 0;
@@ -3089,6 +3099,11 @@ body.figure-open {
 
 .hero-copy {
   container-type: inline-size;
+}
+
+/* Let a long name wrap with its period when enlarged text fills the column. */
+@container (width < 12rem) {
+  .hero .bio a[href*="scholar.google"] { display: inline; }
 }
 
 .primary-profile-links .link-icon svg {
