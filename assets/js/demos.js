@@ -175,7 +175,7 @@
   function updateChapter() {
     if (!current) return;
     const seconds = pendingTime ?? video.currentTime;
-    const {label, seconds: start} = demoPosition(current.id, seconds);
+    const {label, seconds: start} = demoPosition(current.id, seconds, true);
     const query = start && !video.ended && !video.error ? `?demo=${current.id}&t=${start}` : '';
     record.href = `publications.html${query}#${current.key}`;
     if (clock.textContent !== label) clock.textContent = label;
@@ -438,8 +438,8 @@
   function frameLink() {
     // Relative coordinates keep the focus point visible across viewport sizes.
     const center = frameCenter().map(value => Math.round(value * 1000));
-    const time = Math.round(video.currentTime * 1000) / 1000;
-    const url = demoPosition(current.id, time).url + '&t=' + time + '&view=' + [magnification, ...center].join(',');
+    const {seconds: time, url: base} = demoPosition(current.id, video.currentTime);
+    const url = base + '&t=' + time + '&view=' + [magnification, ...center].join(',');
     return {time, url};
   }
   frameShare.addEventListener('click', () => {

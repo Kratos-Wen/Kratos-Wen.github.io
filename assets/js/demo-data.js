@@ -191,14 +191,16 @@ const researchDemos = [
   }
 ];
 
-// The InterEdit comparison exposes individual 20 fps frames, including half-tenths.
-function demoPosition(id, seconds) {
-  const rate = id === 'interedit' ? 20 : 10;
-  const ticks = Math.floor(seconds * rate);
-  const minutes = Math.floor(seconds / 60);
-  const whole = String(Math.floor(seconds) % 60).padStart(2, '0');
-  const fraction = String((ticks % rate) / rate).slice(1);
+// Keep links at millisecond precision even when the running clock uses a shorter label.
+function demoPosition(id, seconds, compact = false) {
+  const ms = Math.round(seconds * 1000);
+  const step = id === 'interedit' ? 50 : 100;
+  const display = compact ? ms - ms % step : ms;
+  const minutes = Math.floor(display / 60000);
+  const whole = String(Math.floor(display / 1000) % 60).padStart(2, '0');
+  const fraction = String((display % 1000) / 1000).slice(1);
   const label = minutes + ':' + whole + fraction;
   const url = 'https://diwen.ai/demos.html#' + id;
-  return {label, url, seconds: ticks / rate, timed: ticks ? url + '&t=' + ticks / rate : url};
+  const time = ms / 1000;
+  return {label, url, seconds: time, timed: time ? url + '&t=' + time : url};
 }
