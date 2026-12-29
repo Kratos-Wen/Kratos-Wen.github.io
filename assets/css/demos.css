@@ -115,7 +115,20 @@
 .moment-actions :focus-visible { outline-offset: -2px; }
 .share-codes canvas { display: block; width: 100%; height: auto; }
 #share-card { overflow-wrap: anywhere; }
-#share-card .share-details a { font-size: min(.875rem, 20px); line-height: 1.4; }
+#share-card .share-details {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+#share-card .share-details a {
+  display: block;
+  align-content: center;
+  min-width: 0;
+  font-size: min(.875rem, 20px);
+  line-height: 1.4;
+}
+#copy-qr-link { flex-basis: 44px; color: var(--accent-dark); font-size: 20px; }
 @media (max-width: 360px), (max-height: 360px) {
   #share-name { font-size: min(1.65rem, 26px); }
   #share-position { font-size: min(.9375rem, 20px); }

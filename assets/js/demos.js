@@ -51,6 +51,9 @@
   const manual = document.querySelector('#manual-link');
   const qrButton = document.querySelector('#show-moment');
   const card = document.querySelector('#share-card');
+  const qrCopy = card.querySelector('#copy-qr-link');
+  const qrFeedback = card.querySelector('[role="status"]');
+  const qrLink = card.querySelector('a');
   const cites = document.querySelectorAll('.demo-detail [data-cite-key]');
   for (const cite of cites) cite.addEventListener('click', () => video.pause());
   const record = document.querySelector('#demo-citation');
@@ -645,27 +648,35 @@
   window.addEventListener('hashchange', render);
   const frameFeedback = viewer.querySelector('#frame-feedback');
   function clearFeedback() {
+    qrCopy.querySelector('img').hidden = false;
+    qrCopy.querySelector('span').hidden = true;
+    qrFeedback.textContent = '';
     frameFeedback.textContent = '';
     clearTimeout(feedbackTimer);
     status.className = 'visually-hidden';
     status.textContent = '';
   }
   async function copyLink(seconds, viewUrl) {
+    const fromCard = card.open;
     const selected = ++token;
     const position = demoPosition(current.id, seconds ?? 0);
     const url = viewUrl || position.timed;
     clearFeedback();
     try {
       await navigator.clipboard.writeText(url);
-      if (token !== selected) return;
-      if (viewUrl) frameFeedback.textContent = 'Copied';
+      if (token !== selected || (fromCard && !card.open)) return;
+      if (fromCard) {
+        qrCopy.querySelector('img').hidden = true;
+        qrCopy.querySelector('span').hidden = false;
+        qrFeedback.textContent = 'Link copied.';
+      } else if (viewUrl) frameFeedback.textContent = 'Copied';
       else {
         status.className = 'copied';
         status.textContent = seconds !== undefined ? 'Link copied at ' + position.label : 'Demo link copied.';
       }
       feedbackTimer = setTimeout(clearFeedback, 2200);
     } catch {
-      if (token !== selected) return;
+      if (token !== selected || (fromCard && !card.open)) return;
       const field = manual.querySelector('textarea');
       field.value = url;
       manual.showModal();
@@ -678,27 +689,30 @@
   }
   document.addEventListener('DOMContentLoaded', updateQrButton);
   qrButton.addEventListener('click', () => showQr());
+  qrCopy.addEventListener('click', () => copyLink(undefined, qrLink.href));
   function showQr(frame) {
     video.pause();
     const seconds = frame?.time ?? pendingTime ?? video.currentTime;
     const position = demoPosition(current.id, seconds);
     const chapter = current.chapters.findLast(item => item.time <= seconds);
     const option = card.querySelector('[value="moment"]');
-    const link = card.querySelector('a');
     card.querySelector('#share-name').textContent = current.name;
     card.querySelector('.qr-options').hidden = !!frame || position.timed === position.url;
     option.checked = true;
     option.nextElementSibling.textContent = position.label;
     function draw() {
+      // A pending copy belongs to the previous QR selection.
+      token++;
+      clearFeedback();
       const timed = option.checked && position.timed !== position.url;
       const url = frame?.url || (timed ? position.timed : position.url);
       card.querySelector('#share-position').textContent = frame
         ? position.label + ' \u00b7 ' + magnification + '\u00d7'
         : timed && chapter ? chapter.label : current.task;
-      const [address, view] = url.replace('https://', '').split('&view=');
-      link.textContent = address;
-      if (view) link.append(document.createElement('wbr'), '&view=' + view);
-      link.href = url;
+      const [address, ...params] = url.replace('https://', '').split('&');
+      qrLink.textContent = address;
+      for (const param of params) qrLink.append(document.createElement('wbr'), '&' + param);
+      qrLink.href = url;
       QrCreator.render({text: url, size: 820, quiet: 4, radius: 0, ecLevel: 'M', background: '#fff'}, card.querySelector('canvas'));
     }
     card.onchange = draw;
@@ -706,6 +720,9 @@
     card.showModal();
   }
   card.addEventListener('close', () => {
+    if (card.open) return;
+    token++;
+    clearFeedback();
     const trigger = viewer.open ? frameQr : qrButton;
     if (!trigger.hidden) trigger.focus({preventScroll: true});
   });
