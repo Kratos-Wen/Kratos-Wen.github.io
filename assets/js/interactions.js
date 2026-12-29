@@ -107,6 +107,7 @@
       const ids = [...links.map(a => a.href), arxiv, doi].filter(Boolean).map(identifier).filter(Boolean);
       return {
         element, ids, projects,
+        repositories: new Set(links.map(repository).filter(Boolean)),
         resources: new Set(links.map(a => a.textContent.trim())),
         text: normalize(element.textContent),
         heading, title: titleKey(normalize(heading)),
@@ -126,6 +127,35 @@
       };
     });
     const papers = groups.flatMap(group => group.entries);
+    // Only resolve public links already associated with entries in this archive.
+    function repository(url) {
+      if (!/^(?:www\.)?github\.com$/.test(url.host)) return;
+      const path = url.pathname.match(/^\/([\w-]+\/[\w.-]+)(?:\/|$)/);
+      return path?.[1].replace(/\.git$/i, '').toLowerCase();
+    }
+
+    function linkedPublication(input) {
+      if (/\s/.test(input) || !/^(?:https?:\/\/)?(?:www\.)?(?:github\.com|diwen\.ai|kratos-wen\.github\.io)\//i.test(input)) return;
+      const url = new URL(/^https?:/i.test(input) ? input : 'https://' + input);
+      const repo = repository(url);
+      if (repo) {
+        const paper = papers.find(item => item.repositories.has(repo));
+        if (paper) return {paper};
+      }
+      if (!/^(?:www\.)?(?:diwen\.ai|kratos-wen\.github\.io)$/.test(url.host)) return;
+      if (url.pathname === '/publications.html') {
+        const paper = papers.find(item => '#' + item.element.id === url.hash);
+        if (paper) return {paper};
+      }
+      if (url.pathname !== '/demos.html' || typeof researchDemos === 'undefined') return;
+      const [id, ...params] = url.hash.slice(1).split('&');
+      const work = researchDemos.find(item => item.id === id);
+      const paper = work && papers.find(item => item.element.id === work.key);
+      if (!paper) return;
+      const moment = params.join('&').match(/^t=(\d{1,5}(?:\.\d{1,3})?)(?:&view=[1248],(?:\d{1,3}|1000),(?:\d{1,3}|1000))?$/);
+      return {paper, work, moment};
+    }
+
     // A reference can contain both an extended title and the title of its earlier paper.
     const byTitle = [...papers].sort((a, b) => b.title.length - a.title.length);
     function referenceTitle(input) {
@@ -255,7 +285,10 @@
       const params = new URLSearchParams();
       // Share the matched title, not a pasted bibliography entry with private notes.
       const input = query.value.trim();
-      if (input) params.set('q', referenceTitle(normalize(input))?.heading || input);
+      if (input) {
+        const paper = linkedPublication(input)?.paper || referenceTitle(normalize(input));
+        params.set('q', paper?.heading || input);
+      }
       if (year.value) params.set('year', year.value);
       if (resource.value) params.set('with', resource.value);
       if (firstAuthor.checked) params.set('first', '1');
@@ -455,7 +488,9 @@
 
     const filter = (navigating = false) => {
       const input = normalize(query.value).trim();
-      const reference = referenceTitle(input);
+      const linked = linkedPublication(query.value.trim());
+      const reference = linked?.paper || referenceTitle(input);
+      showDemoPosition(linked);
       const words = reference ? [] : terms(input);
       const project = words.length === 1 && words[0].word ? projectKey(words[0].word) : '';
       const alternatives = [];
@@ -577,20 +612,27 @@
       }
       paper.scrollIntoView({behavior: 'instant'});
     }
-    // Add the return time after indexing so the link still counts as a Demo resource.
-    function showDemoPosition() {
-      if (typeof demoPosition !== 'function') return;
+    // A pasted link overrides the incoming demo position only while searching.
+    let restoreDemo;
+    function showDemoPosition(linked) {
+      restoreDemo?.();
+      restoreDemo = null;
+      if (typeof demoPosition !== 'function' || (!linked?.work && !location.search)) return;
       const params = new URLSearchParams(location.search);
-      const time = params.get('t');
-      if (!/^\d{1,5}(?:\.\d{1,3})?$/.test(time) || !params.has('demo')) return;
-      const work = researchDemos.find(item => item.id === params.get('demo') && '#' + item.key === location.hash);
+      const work = linked?.work || researchDemos.find(item =>
+        item.id === params.get('demo') && '#' + item.key === location.hash);
       if (!work) return;
+      const time = linked?.work ? linked.moment?.[1] : params.get('t');
+      if (!/^\d{1,5}(?:\.\d{1,3})?$/.test(time)) return;
       const link = document.getElementById(work.key)?.querySelector(`.citation-actions a[href="demos.html#${work.id}"]`);
       const {seconds, label} = demoPosition(work.id, Number(time));
-      if (!link || !seconds) return;
-      link.href = `demos.html#${work.id}&t=${seconds}`;
+      if (!link || (!seconds && !linked?.moment)) return;
+      const original = link.cloneNode(true);
+      restoreDemo = () => link.replaceWith(original);
+      const position = linked?.moment?.[0] || 't=' + seconds;
+      link.href = `demos.html#${work.id}&${position}`;
       link.textContent = 'Demo\u00a0' + label;
-      link.title = `Return to ${work.name} demo at ${label}`;
+      link.title = `${linked?.moment ? 'Open' : 'Return to'} ${work.name} demo at ${label}`;
       link.setAttribute('aria-label', link.title);
     }
 
@@ -599,7 +641,6 @@
     tools.hidden = false;
     restoreFilters();
     filter(true);
-    showDemoPosition();
     window.addEventListener('popstate', event => {
       restoreFilters();
       filter(true);
