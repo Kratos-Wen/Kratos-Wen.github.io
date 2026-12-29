@@ -899,14 +899,14 @@ if (citeButtons.length) {
   let trigger, resetTimer;
   let request = 0;
 
-  // Demos already load this script. Other pages need it only when sharing a paper.
   const qr = dialog.querySelector(".cite-qr");
   let loadingQr;
-  function loadQr() {
+  function loadQr(priority = "auto") {
     if (window.QrCreator) return Promise.resolve();
     if (loadingQr) return loadingQr;
     loadingQr = new Promise((resolve, reject) => {
       const script = document.createElement("script");
+      script.fetchPriority = priority;
       script.src = "assets/js/qr-creator.min.js";
       script.onload = resolve;
       script.onerror = reject;
@@ -914,6 +914,11 @@ if (citeButtons.length) {
     });
     return loadingQr;
   }
+
+  // Prepare offline sharing after parsing. The demo page already loads this library with defer.
+  document.addEventListener("DOMContentLoaded", () => {
+    loadQr("low").catch(() => { loadingQr = null; });
+  });
 
   qr.addEventListener("click", async () => {
     const id = request;
@@ -971,6 +976,7 @@ if (citeButtons.length) {
       if (!entry) return;
       trigger = button;
       request++;
+      qr.removeAttribute("aria-disabled");
       clearTimeout(resetTimer);
       status.textContent = "";
       copyButtons.forEach(control => control.removeAttribute("aria-disabled"));
