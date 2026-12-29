@@ -407,7 +407,7 @@
   const zoomIn = viewer.querySelector('.frame-in');
   const zoomOut = viewer.querySelector('.frame-out');
   let magnification = 1;
-  let frameAnchor, fittedStage;
+  let frameAnchor, fittedStage, frameVisit, fromSharedView;
   function fitFrame(level = 1, x = .5, y = .5) {
     if (!viewer.open) return;
     magnification = Math.max(1, Math.min(8, level));
@@ -488,7 +488,14 @@
   });
   viewer.addEventListener('close', () => {
     if (viewer.open) return;
-    if (document.activeElement === document.body && !inspect.hidden) inspect.focus({preventScroll: true});
+    // A shared frame has no opener. Rotation can also move the paused player offscreen.
+    if (frameVisit === visit && !inspect.hidden && error.hidden) {
+      const frame = video.getBoundingClientRect();
+      if (frame.top < headerInset() || frame.bottom > innerHeight) frameChapter(true);
+      const button = inspect.getBoundingClientRect();
+      const returnToButton = !fromSharedView && button.top >= headerInset() && button.bottom <= innerHeight;
+      (returnToButton ? inspect : video).focus({preventScroll: true});
+    }
     canvas.width = canvas.height = 0;
     token++;
     clearFeedback();
@@ -540,6 +547,8 @@
   }
   function inspectFrame() {
     if (!video.paused || viewer.open || video.error) return;
+    frameVisit = visit;
+    fromSharedView = Boolean(sharedFrame);
     drawFrame();
     viewer.showModal();
     if (sharedFrame) {
