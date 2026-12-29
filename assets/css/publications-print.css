@@ -1,0 +1,58 @@
+/* Print only the visible bibliography, not the query or interactive controls. */
+.site-header, .skip-link, .site-footer, .back-to-top,
+.publication-profiles, .publication-tools, .publication-years,
+.publication-alternatives, .citation-actions, .search-match,
+.byline-more img,
+.citation-list li:target::before {
+  display: none;
+}
+
+dialog[open], dialog::backdrop { display: none !important; }
+
+body, body.modal-open, body:has(dialog[open]) {
+  overflow: visible;
+  color: #111;
+}
+
+.section { width: 100%; padding: 0; }
+.section.publication-heading {
+  padding: 0 0 10pt;
+  break-after: avoid;
+}
+.publication-heading h1 { font-size: 18pt; }
+.publication-heading h1::before { content: "Di Wen \00b7  "; }
+
+.publication-heading:has(+ .publication-archive li[hidden]) h1::after {
+  content: " (filtered)";
+  font-size: 12pt;
+  font-weight: 400;
+}
+.publication-heading::after { content: "diwen.ai"; font-size: 11pt; }
+
+.year-block { padding-top: 6pt; }
+.year-block:has(~ .year-block:not([hidden])) { margin-bottom: 12pt; }
+.year-block + .year-block { margin-top: 0; }
+.year-block h3 {
+  break-after: avoid;
+  margin-bottom: 5pt;
+  font-size: 13pt;
+}
+
+.citation-list { padding-left: 20pt; }
+.citation-list li {
+  break-inside: avoid;
+  color: #333;
+  font-size: 10pt;
+  line-height: 1.35;
+}
+.citation-list li + li { margin-top: 8pt; }
+.citation-list li > strong:first-child {
+  font-size: 11pt;
+  line-height: 1.25;
+  color: #111;
+  text-wrap: pretty;
+  margin-bottom: 2pt;
+}
+.citation-list li > em::before { content: none; }
+.citation-list li::marker, .citation-list li:target::marker { color: #333; font-weight: 400; }
+li > button.byline-more { display: inline; padding: 0; color: inherit; }
