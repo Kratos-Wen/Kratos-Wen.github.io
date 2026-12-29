@@ -38,7 +38,14 @@
         </button>
         <input class="text-link manual-home" aria-label="Website link to copy" type="url" readonly hidden />
         <span class="visually-hidden" role="status"></span>
-        <a href="mailto:di.wen@kit.edu">di.wen@kit.edu</a>
+        <span class="card-email">
+          <a href="mailto:di.wen@kit.edu">di.wen@kit.edu</a>
+          <input type="text" aria-label="Email address to copy" readonly hidden />
+          <button type="button" class="icon-button" aria-label="Copy email address" title="Copy email address">
+            <img class="ui-icon" src="assets/icons/copy.svg" alt="" width="18" height="18" />
+            <span aria-hidden="true" hidden>&#10003;</span>
+          </button>
+        </span>
         <a class="home-url" href="https://diwen.ai/">diwen.ai</a>
       </div>
     </dialog>`);
@@ -46,45 +53,62 @@
   const card = document.getElementById('contact-card');
   const codes = card.querySelectorAll('.share-codes img');
   const save = card.querySelector('[download]');
+  const website = card.querySelector('[value="website"]');
   const copy = card.querySelector('.copy-home');
   const label = copy.querySelector('span');
   const manual = card.querySelector('.manual-home');
   const status = card.querySelector('[role="status"]');
   manual.value = card.querySelector('.home-url').href;
+  const email = card.querySelector('.card-email a');
+  const copyEmail = card.querySelector('.card-email button');
+  const manualEmail = card.querySelector('.card-email input');
+  manualEmail.value = email.textContent;
+  manualEmail.addEventListener('blur', () => {
+    manualEmail.hidden = true;
+    email.hidden = false;
+  });
   let request = 0, resetTimer;
   function resetCopy() {
     request++;
     clearTimeout(resetTimer);
     label.textContent = 'Copy link';
     status.textContent = '';
-    manual.hidden = true;
+    manual.hidden = manualEmail.hidden = true;
+    email.hidden = false;
+    copyEmail.querySelector('img').hidden = false;
+    copyEmail.querySelector('span').hidden = true;
+    copy.hidden = !website.checked;
   }
   function selectCode() {
+    codes[0].hidden = website.checked;
+    codes[1].hidden = !website.checked;
+    save.hidden = website.checked;
     resetCopy();
-    const website = card.querySelector('[value="website"]').checked;
-    codes[0].hidden = website;
-    codes[1].hidden = !website;
-    save.hidden = website;
-    copy.hidden = !website;
   }
-  copy.addEventListener('click', async () => {
-    const id = ++request;
-    clearTimeout(resetTimer);
+  async function copyValue(field, name) {
+    resetCopy();
+    const id = request;
     try {
-      await navigator.clipboard.writeText(manual.value);
+      await navigator.clipboard.writeText(field.value);
       if (id !== request || !card.open) return;
-      label.textContent = 'Copied';
-      status.textContent = 'Website link copied.';
+      if (field === manualEmail) {
+        copyEmail.querySelector('img').hidden = true;
+        copyEmail.querySelector('span').hidden = false;
+      } else label.textContent = 'Copied';
+      status.textContent = name + ' copied.';
       resetTimer = setTimeout(resetCopy, 2000);
     } catch {
       if (id !== request || !card.open) return;
-      copy.hidden = true;
-      manual.hidden = false;
-      manual.focus();
-      manual.select();
-      status.textContent = 'Website link selected for manual copying.';
+      if (field === manualEmail) email.hidden = true;
+      else copy.hidden = true;
+      field.hidden = false;
+      field.focus();
+      field.select();
+      status.textContent = name + ' selected for manual copying.';
     }
-  });
+  }
+  copy.addEventListener('click', () => copyValue(manual, 'Website link'));
+  copyEmail.addEventListener('click', () => copyValue(manualEmail, 'Email address'));
   trigger.addEventListener('click', () => {
     document.getElementById('demo-video')?.pause();
     selectCode();

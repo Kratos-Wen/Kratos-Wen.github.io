@@ -3242,7 +3242,7 @@ body:has(.share-card[open]) { overflow: hidden; }
 .share-codes { width: min(100%, 342px, max(228px, 100dvh - 284px)); margin: 4px auto; }
 .share-codes img { width: 100%; height: auto; }
 .share-details :is(a, .text-link) { display: grid; align-items: center; min-height: 44px; font-size: 1rem; }
-.share-details a:first-child { font-weight: 600; }
+.share-details > a:first-child { font-weight: 600; }
 .contact-card-links {
   display: flex;
   flex-wrap: wrap;
@@ -3250,6 +3250,23 @@ body:has(.share-card[open]) { overflow: hidden; }
   column-gap: 24px;
   max-width: 264px;
   margin-inline: auto;
+}
+.card-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+.card-email .icon-button { flex-basis: 44px; color: var(--accent-dark); font-size: 20px; }
+.card-email input {
+  outline-offset: -2px;
+  width: 14ch;
+  min-width: 0;
+  height: 44px;
+  font: inherit;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 4px;
 }
 .contact-card-links .copy-home { cursor: pointer; }
 .contact-card-links .manual-home {
