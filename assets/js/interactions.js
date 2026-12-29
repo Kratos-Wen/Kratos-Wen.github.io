@@ -297,8 +297,13 @@
     share.addEventListener('click', async () => {
       const version = ++shareVersion;
       const input = publicQuery(query.value).trim();
-      const paper = linkedPublication(input)?.paper || citedPaper(normalize(input));
-      const url = 'https://diwen.ai/publications.html' + resultsFragment(paper?.heading || input);
+      const linked = linkedPublication(input);
+      const paper = linked?.paper || citedPaper(normalize(input));
+      // Rebuild a recognized demo position without forwarding the pasted URL's query string.
+      const sharedQuery = linked?.moment
+        ? `https://diwen.ai/demos.html#${linked.work.id}&${linked.moment[0]}`
+        : paper?.heading || input;
+      const url = 'https://diwen.ai/publications.html' + resultsFragment(sharedQuery);
       try {
         await navigator.clipboard.writeText(url);
         if (version !== shareVersion) return;
