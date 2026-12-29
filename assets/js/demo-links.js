@@ -1,3 +1,43 @@
+// Both search boxes resolve pasted links against the page's public resources only.
+function researchResourceKey(url) {
+  const host = url.host.replace(/^www\./, '');
+  if (host === 'github.com') {
+    const path = url.pathname.match(/^\/([\w-]+\/[\w.-]+)(?:\/|$)/);
+    if (path) return 'github:' + path[1].replace(/\.git$/i, '').toLowerCase();
+  }
+  if (host === 'huggingface.co') {
+    const path = url.pathname.match(/^\/datasets\/([\w.-]+\/[\w.-]+)(?:\/|$)/);
+    if (path) return 'dataset:' + path[1].toLowerCase();
+  }
+  if ((host === 'diwen.ai' || host === 'kratos-wen.github.io') && /^\/[\w-]+\/?$/.test(url.pathname)) {
+    return 'project:' + url.pathname.replace(/\/$/, '');
+  }
+}
+
+function researchLink(input) {
+  if (/\s/.test(input) || !/^(?:https?:\/\/)?(?:www\.)?(?:github\.com|huggingface\.co|diwen\.ai|kratos-wen\.github\.io)\//i.test(input)) return;
+  const url = new URL(/^https?:/i.test(input) ? input : 'https://' + input);
+  const resource = researchResourceKey(url);
+  if (resource) return {resource};
+  if (!/^(?:www\.)?(?:diwen\.ai|kratos-wen\.github\.io)$/.test(url.host)) return;
+  if (url.pathname === '/publications.html' && url.hash) return {id: url.hash.slice(1)};
+  if (url.pathname !== '/demos.html' || typeof researchDemos === 'undefined') return;
+  const [id, ...params] = url.hash.slice(1).split('&');
+  const work = researchDemos.find(item => item.id === id);
+  if (!work) return;
+  const moment = params.join('&').match(/^t=(\d{1,5}(?:\.\d{1,3})?)(?:&view=[1248],(?:\d{1,3}|1000),(?:\d{1,3}|1000))?$/);
+  return {id: work.key, work, moment};
+}
+
+function setDemoMoment(link, work, position, label, action) {
+  const original = link.cloneNode(true);
+  link.href = `demos.html#${work.id}&${position}`;
+  link.textContent = 'Demo\u00a0' + label;
+  link.title = `${action} ${work.name} demo at ${label}`;
+  link.setAttribute('aria-label', link.title);
+  return () => link.replaceWith(original);
+}
+
 (() => {
   const more = document.querySelector('.more-resources');
   const list = more?.querySelector('ul');
@@ -59,7 +99,8 @@
       const repo = code ? code.pathname.split('/').pop() : '';
       const labels = Array.from(row.querySelectorAll('a, span'), item => item.textContent);
       const text = normalize([...labels, aliases, repo, code?.getAttribute('aria-label')].join(' '));
-      return {row, text, topic, summary: topic.textContent, title, heading, key: compact(heading)};
+      const resources = Array.from(row.querySelectorAll('.resource-links a'), researchResourceKey).filter(Boolean);
+      return {row, id: name.hash.slice(1), resources, text, topic, summary: topic.textContent, title, heading, key: compact(heading)};
     });
 
     // Only offer a direct paper for an unambiguous title or project name.
@@ -83,10 +124,10 @@
       researchDemos.forEach(work => indexPaper(work.name, work.key));
     }
 
-    function showAlternative(key) {
+    function showAlternative(key, linked) {
       const ids = paperKeys.get(key);
-      const id = ids?.size === 1 ? [...ids][0] : null;
-      const title = id && citationTitle(id);
+      const id = linked?.id || (ids?.size === 1 ? [...ids][0] : null);
+      const title = id && typeof citations !== 'undefined' && Object.hasOwn(citations, id) && citationTitle(id);
       const links = document.createElement('span');
       links.className = 'resource-alternative';
       if (title) {
@@ -102,19 +143,23 @@
       status.append(links);
     }
 
+    let restoreDemo;
     function filter() {
+      restoreDemo?.();
+      restoreDemo = null;
+      const linked = researchLink(input.value.trim());
       const query = normalize(input.value);
       const terms = query.split(' ').filter(Boolean);
       const key = compact(query);
       // A full title takes precedence over a longer paper title containing the same words.
       const exact = key && rows.some(item => item.key === key);
       let matches = 0;
-      for (const {row, text, topic, summary, title, heading, key: titleKey} of rows) {
+      for (const {row, id, resources, text, topic, summary, title, heading, key: titleKey} of rows) {
         const direct = terms.every(term => text.includes(term));
-        const matched = exact ? titleKey === key : direct ||
-          terms.every(term => text.includes(term) || heading.includes(term));
+        const matched = linked ? id === linked.id || resources.includes(linked.resource)
+          : exact ? titleKey === key : direct || terms.every(term => text.includes(term) || heading.includes(term));
         row.hidden = !matched;
-        const description = matched && (exact || !direct) ? title : summary;
+        const description = matched && !linked && (exact || !direct) ? title : summary;
         if (topic.textContent !== description) topic.textContent = description;
         if (matched) matches++;
       }
@@ -130,8 +175,16 @@
       datasets.previousElementSibling.hidden = datasets.hidden;
       code.previousElementSibling.hidden = code.hidden && extra.hidden;
       clear.hidden = !input.value;
-      if (key && !matches) showAlternative(key);
+      if (key && !matches) showAlternative(key, linked);
       else status.textContent = key ? matches + ' of ' + rows.length + ' projects' : '';
+
+      if (linked?.moment) {
+        const {work, moment} = linked;
+        const demo = section.querySelector(`a[href="demos.html#${work.id}"]`);
+        if (!demo) return;
+        const {label} = demoPosition(work.id, Number(moment[1]));
+        restoreDemo = setDemoMoment(demo, work, moment[0], label, 'Open');
+      }
     }
 
     function remember(position) {

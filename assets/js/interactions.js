@@ -107,7 +107,7 @@
       const ids = [...links.map(a => a.href), arxiv, doi].filter(Boolean).map(identifier).filter(Boolean);
       return {
         element, ids, projects,
-        repositories: new Set(links.map(repository).filter(Boolean)),
+        resourceKeys: new Set(typeof researchResourceKey === 'function' ? links.map(researchResourceKey).filter(Boolean) : []),
         resources: new Set(links.map(a => a.textContent.trim())),
         text: normalize(element.textContent),
         heading, title: titleKey(normalize(heading)),
@@ -127,33 +127,12 @@
       };
     });
     const papers = groups.flatMap(group => group.entries);
-    // Only resolve public links already associated with entries in this archive.
-    function repository(url) {
-      if (!/^(?:www\.)?github\.com$/.test(url.host)) return;
-      const path = url.pathname.match(/^\/([\w-]+\/[\w.-]+)(?:\/|$)/);
-      return path?.[1].replace(/\.git$/i, '').toLowerCase();
-    }
-
     function linkedPublication(input) {
-      if (/\s/.test(input) || !/^(?:https?:\/\/)?(?:www\.)?(?:github\.com|diwen\.ai|kratos-wen\.github\.io)\//i.test(input)) return;
-      const url = new URL(/^https?:/i.test(input) ? input : 'https://' + input);
-      const repo = repository(url);
-      if (repo) {
-        const paper = papers.find(item => item.repositories.has(repo));
-        if (paper) return {paper};
-      }
-      if (!/^(?:www\.)?(?:diwen\.ai|kratos-wen\.github\.io)$/.test(url.host)) return;
-      if (url.pathname === '/publications.html') {
-        const paper = papers.find(item => '#' + item.element.id === url.hash);
-        if (paper) return {paper};
-      }
-      if (url.pathname !== '/demos.html' || typeof researchDemos === 'undefined') return;
-      const [id, ...params] = url.hash.slice(1).split('&');
-      const work = researchDemos.find(item => item.id === id);
-      const paper = work && papers.find(item => item.element.id === work.key);
-      if (!paper) return;
-      const moment = params.join('&').match(/^t=(\d{1,5}(?:\.\d{1,3})?)(?:&view=[1248],(?:\d{1,3}|1000),(?:\d{1,3}|1000))?$/);
-      return {paper, work, moment};
+      const match = typeof researchLink === 'function' && researchLink(input);
+      if (!match) return;
+      const paper = papers.find(item => match.resource
+        ? item.resourceKeys.has(match.resource) : item.element.id === match.id);
+      if (paper) return {...match, paper};
     }
 
     // A reference can contain both an extended title and the title of its earlier paper.
@@ -617,7 +596,8 @@
     function showDemoPosition(linked) {
       restoreDemo?.();
       restoreDemo = null;
-      if (typeof demoPosition !== 'function' || (!linked?.work && !location.search)) return;
+      if (typeof demoPosition !== 'function' || typeof setDemoMoment !== 'function') return;
+      if (!linked?.work && !location.search) return;
       const params = new URLSearchParams(location.search);
       const work = linked?.work || researchDemos.find(item =>
         item.id === params.get('demo') && '#' + item.key === location.hash);
@@ -627,13 +607,8 @@
       const link = document.getElementById(work.key)?.querySelector(`.citation-actions a[href="demos.html#${work.id}"]`);
       const {seconds, label} = demoPosition(work.id, Number(time));
       if (!link || (!seconds && !linked?.moment)) return;
-      const original = link.cloneNode(true);
-      restoreDemo = () => link.replaceWith(original);
       const position = linked?.moment?.[0] || 't=' + seconds;
-      link.href = `demos.html#${work.id}&${position}`;
-      link.textContent = 'Demo\u00a0' + label;
-      link.title = `${linked?.moment ? 'Open' : 'Return to'} ${work.name} demo at ${label}`;
-      link.setAttribute('aria-label', link.title);
+      restoreDemo = setDemoMoment(link, work, position, label, linked?.moment ? 'Open' : 'Return to');
     }
 
     // Native form restoration can otherwise change the year after results are rendered.
