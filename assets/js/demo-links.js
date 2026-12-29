@@ -85,6 +85,22 @@ function referenceTitle(input, byTitle) {
   return byTitle.find(paper => key === paper.title || (citation && key.includes(paper.title)));
 }
 
+// Quoted words must occur together. A line-end hyphen can split either
+// a word ("under- standing") or a compound ("multi- granularity").
+function titleExcerpt(input) {
+  if (input.startsWith('@') || input.length > 1024) return;
+  const quoted = /^(?:"[^"]+"|\u201c[^\u201d]+\u201d)$/u.test(input);
+  const parts = input.split(/[-\u2010-\u2015\u2212]\s+(?=\p{L})/u);
+  if (!quoted && parts.length === 1) return;
+  const words = text => text.normalize('NFKD').toLowerCase()
+    .replace(/[\u0300-\u036f\u00ad\u200b]/g, '').replace(/[^\p{L}\p{N}+]+/gu, ' ').trim();
+  const tokens = parts.map(words).filter(Boolean);
+  if (!tokens.length) return;
+  const phrase = tokens.map(token => token.replaceAll('+', '\\+')).join(' ?');
+  const pattern = new RegExp('(?:^| )' + phrase + '(?: |$)');
+  return {quoted, matches: title => pattern.test(words(title))};
+}
+
 function setDemoMoment(link, work, position, label, action) {
   const original = link.cloneNode(true);
   link.href = `demos.html#${work.id}&${position}`;
@@ -229,15 +245,18 @@ function setDemoMoment(link, work, position, label, action) {
       const key = compact(query);
       // A full title takes precedence over a longer paper title containing the same words.
       const exact = !!reference || bib;
+      const excerpt = !linked && !exact && titleExcerpt(value);
       const projectTerms = terms.filter(term => projectNames.has(term));
       let matches = 0;
       for (const {row, id, resources, projects, text, topic, summary, title, heading, key: titleKey} of rows) {
         const direct = terms.every(term => text.includes(term));
         const matched = linked ? id === linked.id || resources.has(linked.resource)
-          : exact ? titleKey === key : projectTerms.every(term => projects.has(term)) &&
-            (direct || terms.every(term => text.includes(term) || heading.includes(term)));
+          : exact ? titleKey === key
+          : excerpt?.quoted ? excerpt.matches(title)
+          : projectTerms.every(term => projects.has(term)) &&
+            (direct || excerpt?.matches(title) || terms.every(term => text.includes(term) || heading.includes(term)));
         row.hidden = !matched;
-        const description = matched && !linked && (exact || !direct) ? title : summary;
+        const description = matched && !linked && (exact || excerpt || !direct) ? title : summary;
         if (topic.textContent !== description) topic.textContent = description;
         if (matched) matches++;
       }

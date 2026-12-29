@@ -528,7 +528,8 @@
       const linked = linkedPublication(query.value.trim());
       const reference = linked?.paper || citedPaper(input);
       showDemoPosition(linked);
-      const words = reference ? [] : terms(input);
+      const excerpt = !reference && typeof titleExcerpt === 'function' ? titleExcerpt(input) : null;
+      const words = reference || excerpt?.quoted ? [] : terms(input);
       const project = words.length === 1 && words[0].word ? projectKey(words[0].word) : '';
       const alternatives = [];
       let otherPositions;
@@ -540,7 +541,8 @@
         group.entries.forEach(paper => {
           const {element} = paper;
           const hints = new Set();
-          const found = reference ? paper.title === reference.title : words.every(term => matches(paper, term, hints));
+          const found = reference ? paper.title === reference.title
+            : excerpt?.matches(paper.heading) || (!excerpt?.quoted && words.every(term => matches(paper, term, hints)));
           if (firstAuthor.checked && !paper.listedFirst) {
             element.hidden = true;
             element.querySelector('.search-match')?.remove();
