@@ -124,7 +124,12 @@
   matchMedia('(max-width: 860px)').addEventListener('change', closeDirectory);
 
   const header = document.querySelector('.site-header');
+  const frameBox = video.parentElement;
+  function headerInset() {
+    return getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
+  }
   function fitDirectory() {
+    frameBox.style.setProperty('--demo-inset', headerInset() + 'px');
     const top = Math.max(96, header.offsetHeight + 16);
     directory.style.setProperty('--directory-top', top + 'px');
     directory.classList.toggle('fits', top + directory.offsetHeight + 12 <= innerHeight);
@@ -133,8 +138,9 @@
     const observer = new ResizeObserver(fitDirectory);
     observer.observe(directory);
     observer.observe(header);
-    window.addEventListener('resize', fitDirectory);
   }
+  window.addEventListener('resize', fitDirectory);
+  fitDirectory();
 
   function setNote(note, text, label) {
     note.replaceChildren();
@@ -174,7 +180,7 @@
     video.setAttribute('aria-describedby', note.id);
   }
   function frameChapter(fromLink = false) {
-    const inset = getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
+    const inset = headerInset();
     const frame = video.getBoundingClientRect();
     const top = current.comparison ? document.querySelector('.demo-comparison').getBoundingClientRect().top : frame.top;
     const bottom = notes.getBoundingClientRect().bottom;
@@ -202,6 +208,21 @@
     if (fromLink && document.activeElement === picker) target.focus({preventScroll: true});
     return target;
   }
+  // Rotation can leave a correctly sized player below the old scroll position.
+  function keepPlaybackVisible() {
+    if (video.paused || document.fullscreenElement || document.querySelector('dialog[open]')) return;
+    const frame = video.getBoundingClientRect();
+    if (frame.top < headerInset() || frame.bottom > innerHeight) frameChapter();
+  }
+  let viewportWidth = innerWidth;
+  window.addEventListener('resize', () => {
+    // Mobile browser chrome can change height while the visitor scrolls past the video.
+    const widthChanged = viewportWidth !== innerWidth;
+    viewportWidth = innerWidth;
+    if (widthChanged || !matchMedia('(pointer: coarse)').matches) keepPlaybackVisible();
+  });
+  video.addEventListener('play', keepPlaybackVisible);
+
   // A stalled seek can leave the browser retrying without a media error.
   let waitTimer;
   function watchBuffer() {
@@ -313,7 +334,7 @@
     video.poster = work.poster; video.src = work.video; video.preload = time || sharedFrame ? 'auto' : 'metadata';
     video.setAttribute('aria-label', `${work.name} research demonstration`);
     video.muted = true; video.loop = Boolean(work.comparison); video.load();
-    document.querySelector('.demo-video-frame').style.aspectRatio = work.aspect || '16 / 9';
+    frameBox.style.aspectRatio = work.aspect || '16 / 9';
     hideRetry();
     if (time || sharedFrame) watchBuffer();
     document.querySelector('#demo-source').href = work.source;
