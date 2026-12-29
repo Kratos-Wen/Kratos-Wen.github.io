@@ -164,20 +164,8 @@
       if (paper) return {...match, paper};
     }
 
-    // A reference can contain both an extended title and the title of its earlier paper.
     const byTitle = [...papers].sort((a, b) => b.title.length - a.title.length);
-    function referenceTitle(input) {
-      // In BibTeX, a note or book title may mention a different publication.
-      const bib = /^@\w+\s*[{(]/.test(input);
-      if (bib) {
-        const field = input.match(/,\s*title\s*=\s*[{"](.+?)[}"]\s*(?=,\s*\w+\s*=|[,\s]*[})]$)/);
-        const key = titleKey(field?.[1] || '');
-        return byTitle.find(paper => paper.title === key);
-      }
-      const key = titleKey(input);
-      const citation = /\b(?:19|20)\d{2}\b/.test(input);
-      return byTitle.find(paper => key === paper.title || (citation && key.includes(paper.title)));
-    }
+    const citedPaper = input => typeof referenceTitle === 'function' && referenceTitle(input, byTitle);
 
     const byline = document.querySelector('#paper-authors');
     if (byline?.showModal) {
@@ -294,7 +282,7 @@
       // Share the matched title, not a pasted bibliography entry with private notes.
       const input = query.value.trim();
       if (input) {
-        const paper = linkedPublication(input)?.paper || referenceTitle(normalize(input));
+        const paper = linkedPublication(input)?.paper || citedPaper(normalize(input));
         params.set('q', paper?.heading || input);
       }
       if (year.value) params.set('year', year.value);
@@ -497,7 +485,7 @@
     const filter = (navigating = false) => {
       const input = normalize(query.value).trim();
       const linked = linkedPublication(query.value.trim());
-      const reference = linked?.paper || referenceTitle(input);
+      const reference = linked?.paper || citedPaper(input);
       showDemoPosition(linked);
       const words = reference ? [] : terms(input);
       const project = words.length === 1 && words[0].word ? projectKey(words[0].word) : '';

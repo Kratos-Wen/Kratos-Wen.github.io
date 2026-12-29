@@ -35,6 +35,20 @@ function researchLink(input) {
   return {id: work.key, work, moment};
 }
 
+// A bibliography note or book title can name a different paper.
+const bibEntry = /^@\w+\s*[{(]/;
+function referenceTitle(input, byTitle) {
+  const bib = bibEntry.test(input);
+  const title = bib
+    ? input.match(/,\s*title\s*=\s*[{"](.+?)[}"]\s*(?=,\s*\w+\s*=|[,\s]*[})]$)/i)?.[1]
+    : input;
+  if (!title) return;
+  const key = title.replace(/[^\p{L}\p{N}+]/gu, '');
+  const citation = !bib && /\b(?:19|20)\d{2}\b/.test(input);
+  // Longest first: an extended paper can contain the full title of its predecessor.
+  return byTitle.find(paper => key === paper.title || (citation && key.includes(paper.title)));
+}
+
 function setDemoMoment(link, work, position, label, action) {
   const original = link.cloneNode(true);
   link.href = `demos.html#${work.id}&${position}`;
@@ -111,6 +125,7 @@ function setDemoMoment(link, work, position, label, action) {
 
     // Only offer a direct paper for an unambiguous title or project name.
     const paperKeys = new Map();
+    const byTitle = [];
     function indexPaper(label, id) {
       const key = compact(normalize(label));
       if (!key) return;
@@ -121,9 +136,11 @@ function setDemoMoment(link, work, position, label, action) {
       for (const id of Object.keys(citations)) {
         const title = citationTitle(id);
         indexPaper(title, id);
+        if (title) byTitle.push({title: compact(normalize(title)), heading: title});
         const prefix = title.match(/^([\w+-]+):/);
         if (prefix) indexPaper(prefix[1], id);
       }
+      byTitle.sort((a, b) => b.title.length - a.title.length);
       document.querySelectorAll('.news-list a[href^="publications.html#"], .research-papers a[href^="publications.html#"]').forEach(link => {
         indexPaper(link.textContent, link.hash.slice(1));
       });
@@ -141,6 +158,10 @@ function setDemoMoment(link, work, position, label, action) {
         links.append(resourceLink(title, 'publications.html#' + id, title));
         const demo = researchDemos.find(work => work.key === id);
         if (demo) links.append(resourceLink('Demo', 'demos.html#' + demo.id, 'Demo for ' + demo.name));
+      } else if (bibEntry.test(input.value.trim())) {
+        // Never put pasted BibTeX notes in the fallback link.
+        status.textContent = 'No matching code or datasets.';
+        links.append(resourceLink('All publications', 'publications.html', 'All publications'));
       } else {
         status.textContent = 'No matching code or datasets.';
         const params = new URLSearchParams({q: input.value.trim()});
@@ -149,16 +170,21 @@ function setDemoMoment(link, work, position, label, action) {
       status.append(links);
     }
 
-    let restoreDemo;
+    let restoreDemo, resourceQuery;
     function filter() {
       restoreDemo?.();
       restoreDemo = null;
-      const linked = researchLink(input.value.trim());
-      const query = normalize(input.value);
+      const value = input.value.trim();
+      const linked = researchLink(value);
+      const bib = bibEntry.test(value);
+      const reference = referenceTitle(value.normalize('NFKD').toLowerCase(), byTitle);
+      // Restore results by public title, without persisting a visitor's BibTeX notes.
+      resourceQuery = reference?.heading || (bib ? '' : input.value);
+      const query = normalize(resourceQuery);
       const terms = query.split(' ').filter(Boolean);
       const key = compact(query);
       // A full title takes precedence over a longer paper title containing the same words.
-      const exact = key && rows.some(item => item.key === key);
+      const exact = !!reference || bib;
       let matches = 0;
       for (const {row, id, resources, text, topic, summary, title, heading, key: titleKey} of rows) {
         const direct = terms.every(term => text.includes(term));
@@ -173,7 +199,7 @@ function setDemoMoment(link, work, position, label, action) {
       // Keep the user's disclosure state intact while showing matches from the full list.
       if (terms.length && more.contains(list)) more.after(list);
       if (!terms.length && !more.contains(list)) more.append(list);
-      more.hidden = terms.length > 0;
+      more.hidden = terms.length > 0 || bib;
       groups.forEach(group => {
         group.hidden = !group.querySelector('li:not([hidden])');
       });
@@ -181,7 +207,7 @@ function setDemoMoment(link, work, position, label, action) {
       datasets.previousElementSibling.hidden = datasets.hidden;
       code.previousElementSibling.hidden = code.hidden && extra.hidden;
       clear.hidden = !input.value;
-      if (key && !matches) showAlternative(key, linked);
+      if ((key || bib) && !matches) showAlternative(key, linked);
       else status.textContent = key ? matches + ' of ' + rows.length + ' projects' : '';
 
       if (linked?.moment) {
@@ -195,7 +221,7 @@ function setDemoMoment(link, work, position, label, action) {
 
     function remember(position) {
       try {
-        history.replaceState({...history.state, resourceQuery: input.value, resourceReturn: position}, '');
+        history.replaceState({...history.state, resourceQuery, resourceReturn: position}, '');
       } catch {
         // The list remains searchable when history writes are restricted.
       }
