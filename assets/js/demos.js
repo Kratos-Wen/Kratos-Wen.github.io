@@ -87,6 +87,10 @@
     return time;
   }
   researchDemos.forEach((work) => {
+    // Use the existing reading guide for the interval before the first timestamp.
+    if (work.chapters[0]?.time > 0) {
+      work.chapters.unshift({time: 0, label: 'Overview', detail: work.reading});
+    }
     const link = document.createElement('a');
     link.href = '#' + work.id;
     const name = document.createElement('strong');
@@ -175,7 +179,7 @@
     chapters.querySelectorAll('.chapter-play').forEach((button, i) => {
       if (i === found) button.setAttribute('aria-current', 'true'); else button.removeAttribute('aria-current');
     });
-    const note = notes.children[found + (current.chapters[0]?.time === 0 ? 0 : 1)];
+    const note = notes.children[found] || notes.firstElementChild;
     for (const item of notes.children) item.hidden = item !== note;
     video.setAttribute('aria-describedby', note.id);
   }
@@ -344,7 +348,7 @@
     work.comparison?.forEach((label) => { const span = document.createElement('span'); span.textContent = label; comparison.append(span); });
     chapters.replaceChildren();
     notes.replaceChildren();
-    if (work.chapters[0]?.time !== 0) chapterNote(work.reading);
+    if (!work.chapters.length) chapterNote(work.reading);
     work.chapters.forEach((chapter) => {
       const button = document.createElement('button'); button.type = 'button';
       const time = chapterTime(chapter.time);
@@ -475,11 +479,6 @@
     } else inspectFrame();
   });
   video.addEventListener('emptied', () => video.removeEventListener('seeked', inspectFrame));
-  function frameStep(index) {
-    // The opening note is a separate stop only when the first chapter starts later.
-    if (index === -1 && current.chapters[0].time > 0) return {time: 0, label: 'Introduction'};
-    return current.chapters[index];
-  }
   function labelStep(button, direction, step) {
     const target = step ? ': ' + step.label + ' (' + demoPosition(current.id, step.time).label + ')' : '';
     button.title = direction + ' chapter' + target;
@@ -487,7 +486,7 @@
     button.setAttribute('aria-disabled', String(!step));
   }
   function moveFrame(direction) {
-    const step = frameStep(activeChapter + direction);
+    const step = current.chapters[activeChapter + direction];
     if (!step || video.seeking || video.error) return;
     token++;
     clearFeedback();
@@ -507,8 +506,8 @@
     const chapter = current.chapters[activeChapter];
     setNote(frameNote, chapter?.detail || current.reading, chapter?.label);
     frameNote.scrollTop = 0;
-    labelStep(framePrev, 'Previous', frameStep(activeChapter - 1));
-    labelStep(frameNext, 'Next', frameStep(activeChapter + 1));
+    labelStep(framePrev, 'Previous', current.chapters[activeChapter - 1]);
+    labelStep(frameNext, 'Next', current.chapters[activeChapter + 1]);
     frameShare.removeAttribute('aria-disabled');
   }
   function inspectFrame() {
