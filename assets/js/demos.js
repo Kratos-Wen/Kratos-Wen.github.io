@@ -137,11 +137,15 @@
 
   const header = document.querySelector('.site-header');
   const frameBox = video.parentElement;
+  const comparison = document.querySelector('.demo-comparison');
   function headerInset() {
     return getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
   }
   function fitDirectory() {
-    frameBox.style.setProperty('--demo-inset', headerInset() + 'px');
+    // Reserve the tallest chapter note and any labels before positioning a linked frame.
+    const context = notes.offsetHeight + comparison.offsetHeight + 12;
+    const reserve = Math.min(context, Math.floor(innerHeight * 0.3));
+    frameBox.style.setProperty('--demo-inset', headerInset() + reserve + 'px');
     const top = Math.max(96, header.offsetHeight + 16);
     directory.style.setProperty('--directory-top', top + 'px');
     directory.classList.toggle('fits', top + directory.offsetHeight + 12 <= innerHeight);
@@ -150,6 +154,8 @@
     const observer = new ResizeObserver(fitDirectory);
     observer.observe(directory);
     observer.observe(header);
+    observer.observe(notes);
+    observer.observe(comparison);
   }
   window.addEventListener('resize', fitDirectory);
   fitDirectory();
@@ -194,7 +200,7 @@
   function frameChapter(fromLink = false) {
     const inset = headerInset();
     const frame = video.getBoundingClientRect();
-    const top = current.comparison ? document.querySelector('.demo-comparison').getBoundingClientRect().top : frame.top;
+    const top = current.comparison ? comparison.getBoundingClientRect().top : frame.top;
     const bottom = notes.getBoundingClientRect().bottom;
     if (!fromLink && top >= inset && bottom <= innerHeight) return;
 
@@ -227,8 +233,7 @@
     // Keep a paused moment in view, but don't pull readers back from the text or controls.
     if (video.paused && (!frameWasVisible || !video.currentTime || video.error ||
         (document.activeElement !== document.body && document.activeElement !== video))) return;
-    const frame = video.getBoundingClientRect();
-    if (frame.top < headerInset() || frame.bottom > innerHeight) frameChapter();
+    frameChapter();
   }
   let viewportWidth = innerWidth;
   window.addEventListener('resize', () => {
@@ -272,6 +277,10 @@
   });
   function seek(time) {
     frameChapter();
+    // Short screens may leave the activated button below the visible player.
+    const active = document.activeElement;
+    if (chapters.contains(active) && active.matches(':focus-visible') &&
+        active.getBoundingClientRect().bottom > innerHeight + 1) video.focus({preventScroll: true});
     if (!error.hidden || video.error) reloadVideo(time);
     else if (video.readyState >= 1) { video.currentTime = Math.min(time, video.duration); pendingTime = null; }
     else pendingTime = time;
@@ -356,7 +365,8 @@
     document.querySelector('#demo-source').href = work.source;
     updatePublication(work);
     showNeighbors(work);
-    const comparison = document.querySelector('.demo-comparison'); comparison.replaceChildren(); comparison.hidden = !work.comparison;
+    comparison.replaceChildren();
+    comparison.hidden = !work.comparison;
     work.comparison?.forEach((label) => { const span = document.createElement('span'); span.textContent = label; comparison.append(span); });
     chapters.replaceChildren();
     notes.replaceChildren();
@@ -393,8 +403,8 @@
     if (workspace.hidden) {
       document.querySelector('.direct-demos').remove();
       workspace.hidden = false;
-      fitDirectory();
     }
+    fitDirectory();
     if (switching || (time && !previous && !returning)) {
       const target = frameChapter(true);
       if (fromFooter) target.focus({preventScroll: true});
