@@ -134,6 +134,7 @@ function setDemoMoment(link, work, position, label, action) {
       .replace(/[\u0300-\u036f\u00ad\u200b]/g, '').replace(/[-\u2010-\u2015\u2212_]/g, '')
       .replace(/[^\p{L}\p{N}+]+/gu, ' ').trim();
     const compact = text => text.replaceAll(' ', '');
+    const projectNames = new Set();
     const rows = [...section.querySelectorAll('.resource-list li')].map(row => {
       const name = row.querySelector('.resource-name');
       const topic = row.querySelector('span');
@@ -142,9 +143,15 @@ function setDemoMoment(link, work, position, label, action) {
       const heading = normalize(title);
       const code = row.querySelector('a[href^="https://github.com/"][aria-label^="Code"]');
       const {keys: resources, names} = researchResources(row.querySelectorAll('.resource-links a'));
+      const prefix = title.match(/^([\w+-]+):/);
+      const projects = new Set([name.textContent, ...names].map(normalize));
+      if (prefix) projects.add(normalize(prefix[1]));
+      for (const project of projects) projectNames.add(project);
+      // A family name such as IMPACT also matches IMPACT-HOI, not arbitrary substrings.
+      if (prefix) projects.add(normalize(prefix[1].split(/[-_+]/)[0]));
       const labels = Array.from(row.querySelectorAll('a, span'), item => item.textContent);
       const text = normalize([...labels, aliases, ...names, code?.getAttribute('aria-label')].join(' '));
-      return {row, id: name.hash.slice(1), resources, text, topic, summary: topic.textContent, title, heading, key: compact(heading)};
+      return {row, id: name.hash.slice(1), resources, projects, text, topic, summary: topic.textContent, title, heading, key: compact(heading)};
     });
 
     // Only offer a direct paper for an unambiguous title or project name.
@@ -209,11 +216,13 @@ function setDemoMoment(link, work, position, label, action) {
       const key = compact(query);
       // A full title takes precedence over a longer paper title containing the same words.
       const exact = !!reference || bib;
+      const projectTerms = terms.filter(term => projectNames.has(term));
       let matches = 0;
-      for (const {row, id, resources, text, topic, summary, title, heading, key: titleKey} of rows) {
+      for (const {row, id, resources, projects, text, topic, summary, title, heading, key: titleKey} of rows) {
         const direct = terms.every(term => text.includes(term));
         const matched = linked ? id === linked.id || resources.has(linked.resource)
-          : exact ? titleKey === key : direct || terms.every(term => text.includes(term) || heading.includes(term));
+          : exact ? titleKey === key : projectTerms.every(term => projects.has(term)) &&
+            (direct || terms.every(term => text.includes(term) || heading.includes(term)));
         row.hidden = !matched;
         const description = matched && !linked && (exact || !direct) ? title : summary;
         if (topic.textContent !== description) topic.textContent = description;

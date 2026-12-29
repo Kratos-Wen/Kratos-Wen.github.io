@@ -96,6 +96,7 @@
       const title = element.querySelector('strong');
       const heading = title.textContent;
       const prefix = heading.match(/^([\w+-]+):/);
+      const family = prefix && projectKey(normalize(prefix[1].split(/[-_+]/)[0]));
       const projects = new Map();
       const links = [...element.querySelectorAll('.citation-actions a[href]')];
       const repos = typeof researchResources === 'function' ? researchResources(links) : {keys: new Set(), names: []};
@@ -120,7 +121,7 @@
       const ids = [...links.map(a => a.href), arxiv, doi].filter(Boolean).map(identifier)
         .filter(id => id?.startsWith('arxiv:') || id?.startsWith('doi:'));
       return {
-        element, ids, projects,
+        element, ids, projects, family,
         resourceKeys: repos.keys,
         resources: new Set(links.map(a => a.textContent.trim())),
         text: normalize(element.textContent),
@@ -373,12 +374,15 @@
         return matched.length > 0;
       }
       const {word, id} = term;
+      const key = projectKey(word);
+      // Match INSPECT as a project, not as the first letters of "inspection".
+      if (projectNames.has(key) && !paper.projects.has(key) && key !== paper.family) return false;
       if (paper.text.includes(word)) return true;
       if (id && paper.ids.includes(id)) {
         hints.add(id.replace('arxiv:', 'arXiv:').replace('doi:', 'DOI: '));
         return true;
       }
-      const project = paper.projects.get(projectKey(word));
+      const project = paper.projects.get(key);
       if (project) {
         hints.add(project);
         return true;
