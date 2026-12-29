@@ -4,20 +4,40 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Page Not Found · Di Wen</title>
-    <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="256x256" />
-    <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
-    <link rel="stylesheet" href="assets/css/styles.css?v=334" />
+    <link rel="icon" href="/assets/images/favicon.png" type="image/png" sizes="256x256" />
+    <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/assets/css/styles.css?v=334" />
+    <style>
+      .link-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: 40rem;
+      }
+      .link-row a {
+        min-height: 44px;
+        justify-content: center;
+        text-align: center;
+        overflow-wrap: anywhere;
+      }
+      @container page-title (width >= 40rem) {
+        .link-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      }
+      @container page-title (width < 18rem) {
+        .link-row { grid-template-columns: minmax(0, 1fr); }
+      }
+    </style>
   </head>
   <body>
     <main class="section page-title">
-      <p class="eyebrow">404</p>
+      <p class="eyebrow">Di Wen &middot; 404</p>
       <h1>Page Not Found</h1>
       <p class="lead">The page you are looking for is not available.</p>
-      <div class="link-row">
-        <a href="index.html">Back to Home</a>
-        <a href="publications.html">Publications</a>
-        <a href="collaborate.html">Collaborate</a>
-      </div>
+      <nav class="link-row" aria-label="Site navigation">
+        <a href="/">Back to Home</a>
+        <a href="/publications.html">Publications</a>
+        <a href="/demos.html">Demos</a>
+        <a href="/collaborate.html">Collaborate</a>
+      </nav>
     </main>
   </body>
 </html>
