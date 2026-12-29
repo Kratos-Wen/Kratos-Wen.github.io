@@ -164,6 +164,10 @@ function setDemoMoment(link, work, position, label, action) {
       .replace(/[^\p{L}\p{N}+]+/gu, ' ').trim();
     const compact = text => text.replaceAll(' ', '');
     const projectNames = new Set();
+    const typeWords = new Map([
+      ['demo', 'demo'], ['demos', 'demo'], ['code', 'code'],
+      ['dataset', 'dataset'], ['datasets', 'dataset'], ['project', 'project'], ['projects', 'project']
+    ]);
     const rows = [...section.querySelectorAll('.resource-list li')].map(row => {
       const name = row.querySelector('.resource-name');
       const topic = row.querySelector('span');
@@ -171,7 +175,9 @@ function setDemoMoment(link, work, position, label, action) {
       const title = typeof citationTitle === 'function' ? citationTitle(name.hash.slice(1)) : '';
       const heading = normalize(title);
       const code = row.querySelector('a[href^="https://github.com/"][aria-label^="Code"]');
-      const {keys: resources, names} = researchResources(row.querySelectorAll('.resource-links a'));
+      const links = row.querySelectorAll('.resource-links a');
+      const {keys: resources, names} = researchResources(links);
+      const types = new Set(Array.from(links, link => normalize(link.textContent).replace(/^request /, '')));
       const prefix = title.match(/^([\w+-]+):/);
       const projects = new Set([name.textContent, ...names].map(normalize));
       if (prefix) projects.add(normalize(prefix[1]));
@@ -180,7 +186,7 @@ function setDemoMoment(link, work, position, label, action) {
       if (prefix) projects.add(normalize(prefix[1].split(/[-_+]/)[0]));
       const labels = Array.from(row.querySelectorAll('a, span'), item => item.textContent);
       const text = normalize([...labels, aliases, ...names, code?.getAttribute('aria-label')].join(' '));
-      return {row, id: name.hash.slice(1), resources, projects, text, topic, summary: topic.textContent, title, heading, key: compact(heading)};
+      return {row, id: name.hash.slice(1), resources, types, projects, text, topic, summary: topic.textContent, title, heading, key: compact(heading)};
     });
 
     // Only offer a direct paper for an unambiguous title or project name.
@@ -241,19 +247,23 @@ function setDemoMoment(link, work, position, label, action) {
       // Restore results by public title, without persisting a visitor's BibTeX notes.
       resourceQuery = reference?.heading || (bib ? '' : input.value);
       const query = normalize(resourceQuery);
-      const terms = query.split(' ').filter(Boolean);
+      const words = query.split(' ').filter(Boolean);
       const key = compact(query);
       // A full title takes precedence over a longer paper title containing the same words.
       const exact = !!reference || bib;
       const excerpt = !linked && !exact && titleExcerpt(value);
+      // Only treat resource labels as filters in ordinary keyword searches.
+      const requested = linked || exact || excerpt ? [] : words.filter(word => typeWords.has(word));
+      const kinds = requested.map(word => typeWords.get(word));
+      const terms = kinds.length ? words.filter(word => !typeWords.has(word)) : words;
       const projectTerms = terms.filter(term => projectNames.has(term));
       let matches = 0;
-      for (const {row, id, resources, projects, text, topic, summary, title, heading, key: titleKey} of rows) {
+      for (const {row, id, resources, types, projects, text, topic, summary, title, heading, key: titleKey} of rows) {
         const direct = terms.every(term => text.includes(term));
         const matched = linked ? id === linked.id || resources.has(linked.resource)
           : exact ? titleKey === key
           : excerpt?.quoted ? excerpt.matches(title)
-          : projectTerms.every(term => projects.has(term)) &&
+          : kinds.every(kind => types.has(kind)) && projectTerms.every(term => projects.has(term)) &&
             (direct || excerpt?.matches(title) || terms.every(term => text.includes(term) || heading.includes(term)));
         row.hidden = !matched;
         const description = matched && !linked && (exact || excerpt || !direct) ? title : summary;
@@ -262,9 +272,9 @@ function setDemoMoment(link, work, position, label, action) {
       }
 
       // Keep the user's disclosure state intact while showing matches from the full list.
-      if (terms.length && more.contains(list)) more.after(list);
-      if (!terms.length && !more.contains(list)) more.append(list);
-      more.hidden = terms.length > 0 || bib;
+      if (words.length && more.contains(list)) more.after(list);
+      if (!words.length && !more.contains(list)) more.append(list);
+      more.hidden = words.length > 0 || bib;
       groups.forEach(group => {
         group.hidden = !group.querySelector('li:not([hidden])');
       });
@@ -272,7 +282,7 @@ function setDemoMoment(link, work, position, label, action) {
       datasets.previousElementSibling.hidden = datasets.hidden;
       code.previousElementSibling.hidden = code.hidden && extra.hidden;
       clear.hidden = !input.value;
-      if ((key || bib) && !matches) showAlternative(key, linked);
+      if ((key || bib) && !matches) showAlternative(terms.join(''), linked);
       else status.textContent = key ? matches + ' of ' + rows.length + ' projects' : '';
 
       if (linked?.moment) {
