@@ -91,7 +91,12 @@
     const projectNames = new Set();
     const projectKey = word => word.replaceAll('-', '');
 
-    function indexPaper(element) {
+    const venueCodes = new Set();
+    function indexPaper(element, year) {
+      const venue = element.querySelector('em')?.textContent || '';
+      for (const code of venue.match(/\b[A-Z][a-zA-Z]*[A-Z][a-zA-Z]*\b/g) || []) {
+        venueCodes.add(code.toLowerCase());
+      }
       const {authors, project, arxiv, doi} = element.dataset;
       const title = element.querySelector('strong');
       const heading = title.textContent;
@@ -121,7 +126,7 @@
       const ids = [...links.map(a => a.href), arxiv, doi].filter(Boolean).map(identifier)
         .filter(id => id?.startsWith('arxiv:') || id?.startsWith('doi:'));
       return {
-        element, ids, projects, family,
+        element, year, ids, projects, family,
         resourceKeys: repos.keys,
         resources: new Set(links.map(a => a.textContent.trim())),
         text: normalize(element.textContent),
@@ -138,7 +143,7 @@
         block,
         year: value,
         link: document.querySelector('[aria-label="Publication years"] a[href="#' + block.id + '"]'),
-        entries: [...block.querySelectorAll('.citation-list > li')].map(indexPaper),
+        entries: [...block.querySelectorAll('.citation-list > li')].map(row => indexPaper(row, value)),
       };
     });
     const papers = groups.flatMap(group => group.entries);
@@ -332,8 +337,15 @@
     });
     count.tabIndex = -1;
     const longestName = Math.max(0, ...[...names.keys()].map(name => name.split(' ').length));
+    // Expand venue shorthand only, keeping project names and identifiers intact.
+    function expandVenue(match, space, code, year) {
+      if (code === 'acmmm') return space + 'acm mm 20' + year;
+      return venueCodes.has(code) ? space + code + ' 20' + year : match;
+    }
+
     function terms(value) {
       const words = value.replace(/\b(arxiv|doi):\s+(?=\d)/g, '$1:')
+        .replace(/(^|\s)([a-z]+)\s*['\u2019-]?(?:20)?(\d{2})(?=\s|$)/g, expandVenue)
         .replace(/(?:^|\s)(?:[a-z]\.)+(?=[a-z])/g, initials => initials.replaceAll('.', '. '))
         .split(/\s+/).filter(Boolean);
       // Prefer "IMPACT HOI" to separate matches for "IMPACT" and "HOI".
@@ -388,6 +400,8 @@
         return matched.length > 0;
       }
       const {word, id} = term;
+      // Use the archive year, not an earlier online publication date.
+      if (/^20\d{2}$/.test(word)) return paper.year === word;
       const key = projectKey(word);
       // Match INSPECT as a project, not as the first letters of "inspection".
       if (projectNames.has(key) && !paper.projects.has(key) && key !== paper.family) return false;
