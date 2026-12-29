@@ -406,6 +406,7 @@
   const zoomIn = viewer.querySelector('.frame-in');
   const zoomOut = viewer.querySelector('.frame-out');
   let magnification = 1;
+  let frameAnchor, fittedStage;
   function fitFrame(level = 1, x = .5, y = .5) {
     if (!viewer.open) return;
     magnification = Math.max(1, Math.min(8, level));
@@ -420,6 +421,8 @@
     canvas.classList.toggle('enlarged', magnification > 1);
     stage.scrollLeft = canvas.offsetWidth * x - stage.clientWidth / 2;
     stage.scrollTop = canvas.offsetHeight * y - stage.clientHeight / 2;
+    frameAnchor = [x, y];
+    fittedStage = {width: stage.clientWidth, height: stage.clientHeight, left: stage.scrollLeft, top: stage.scrollTop};
     zoomIn.setAttribute('aria-disabled', String(magnification === 8));
     zoomOut.setAttribute('aria-disabled', String(magnification === 1));
   }
@@ -458,8 +461,17 @@
       stage.scrollTop -= event.movementY;
     }
   });
+  // Keep the intended point even when the new viewport clamps scrolling near an edge.
+  stage.addEventListener('scroll', () => {
+    if (!viewer.open || !fittedStage || stage.clientWidth !== fittedStage.width ||
+        stage.clientHeight !== fittedStage.height) return;
+    if (stage.scrollLeft === fittedStage.left && stage.scrollTop === fittedStage.top) return;
+    frameAnchor = frameCenter();
+    fittedStage.left = stage.scrollLeft;
+    fittedStage.top = stage.scrollTop;
+  });
   window.addEventListener('resize', () => {
-    if (viewer.open) scaleFrame(1);
+    if (viewer.open) fitFrame(magnification, ...frameAnchor);
   });
   viewer.querySelector('.frame-close').addEventListener('click', () => viewer.close());
   viewer.addEventListener('click', event => {
