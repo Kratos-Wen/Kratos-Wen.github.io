@@ -512,6 +512,56 @@
       group.promoted = next;
     }
 
+    // Paint ranges without wrapping links or changing copied citation text.
+    const highlights = window.CSS?.highlights && window.Highlight ? new Highlight() : null;
+    if (highlights) CSS.highlights.set('publication-match', highlights);
+
+    function highlightMatches(paper, keywords, phrase) {
+      const nodes = document.createTreeWalker(paper.element, NodeFilter.SHOW_TEXT);
+      const title = normalize(paper.heading);
+      let offset = 0;
+      // A PDF excerpt can omit punctuation, spaces or a line-end hyphen.
+      const letters = phrase && [...title.matchAll(/[\p{L}\p{N}+]/gu)];
+      const start = phrase && letters.findIndex(({index}, i) => {
+        if (!paper.title.startsWith(phrase, i)) return false;
+        const last = letters[i + phrase.length - 1];
+        return last && !/[\p{L}\p{N}+]/u.test(title[index - 1] || '') &&
+          !/[\p{L}\p{N}+]/u.test(title[last.index + last[0].length] || '');
+      });
+      while (nodes.nextNode()) {
+        const node = nodes.currentNode;
+        if (node.parentElement.closest('.citation-actions, button, .search-match')) continue;
+        // A title can span several text nodes, as in M2-Occ with a superscript.
+        const inTitle = node.parentElement.closest('strong:first-child');
+        const text = inTitle ? title : normalize(node.data);
+        const from = inTitle ? offset : 0;
+        if (inTitle) offset += node.length;
+        if (text.length !== (inTitle ? paper.heading.length : node.length)) continue;
+
+        function paint(left, right) {
+          if (left >= from + node.length || right <= from) return;
+          const range = new Range();
+          range.setStart(node, Math.max(0, left - from));
+          range.setEnd(node, Math.min(node.length, right - from));
+          highlights.add(range);
+        }
+
+        if (phrase) {
+          if (inTitle && start >= 0) {
+            const last = letters[start + phrase.length - 1];
+            paint(letters[start].index, last.index + last[0].length);
+          }
+          continue;
+        }
+        for (const word of keywords) {
+          for (let i = text.indexOf(word); i !== -1; i = text.indexOf(word, i + word.length)) {
+            if (i && /\p{L}/u.test(text[i - 1])) continue;
+            paint(i, i + word.length);
+          }
+        }
+      }
+    }
+
     let visible;
     function updateCount() {
       count.textContent = visible === total ? `${total} entries` : `${visible} of ${total}`;
@@ -531,6 +581,10 @@
       const excerpt = !reference && typeof titleExcerpt === 'function' ? titleExcerpt(input) : null;
       const words = reference || excerpt?.quoted ? [] : terms(input);
       const project = words.length === 1 && words[0].word ? projectKey(words[0].word) : '';
+      highlights?.clear();
+      const keywords = new Set(words.map(term => term.word).filter(word => word?.length > 1));
+      const authorTerms = words.filter(term => term.authors);
+      const phrase = excerpt && titleKey(input);
       const alternatives = [];
       let otherPositions;
       visible = 0;
@@ -579,6 +633,15 @@
         if (inYear) visible += countInYear;
         else if (countInYear) alternatives.push({year: group.year, size: countInYear});
       });
+      // Moving a promoted project invalidates live ranges, so paint after sorting.
+      if (highlights && (keywords.size || authorTerms.length || phrase?.length > 1)) {
+        for (const paper of papers) {
+          if (paper.element.hidden) continue;
+          const names = paper.authors.filter(a => authorTerms.some(term => term.authors.has(a.display)));
+          const labels = names.length ? [...keywords, ...names.map(a => a.printed)] : keywords;
+          highlightMatches(paper, labels, phrase && excerpt.matches(paper.heading) ? phrase : null);
+        }
+      }
       shareVersion++;
       manual.hidden = true;
       manual.value = '';

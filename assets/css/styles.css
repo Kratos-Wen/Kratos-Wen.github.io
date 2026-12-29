@@ -2808,6 +2808,20 @@ body.figure-open {
   }
 }
 
+@media screen {
+  ::highlight(publication-match) {
+    background-color: #ffedac;
+    color: var(--text);
+  }
+}
+
+@media (forced-colors: active) {
+  ::highlight(publication-match) {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
+
 .citation-list .search-match {
   display: block;
   margin-top: 0.25rem;
