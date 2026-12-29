@@ -257,7 +257,7 @@
     for (const kind of ['Demo', 'Code', 'Dataset', 'Figure']) {
       if (papers.some(paper => paper.resources.has(kind))) {
         const word = kind.toLowerCase();
-        resource.add(new Option('With ' + word, kind));
+        resource.add(new Option(kind, kind));
         resourceWords.set(word, kind);
         if (kind !== 'Code') resourceWords.set(word + 's', kind);
       }
@@ -596,6 +596,7 @@
       const alternatives = [];
       let otherPositions;
       visible = 0;
+      const resourceCounts = new Map();
       let sameYear = 0, allYears = 0;
       groups.forEach((group) => {
         let countInYear = 0;
@@ -620,7 +621,13 @@
           }
           if (found) {
             allYears++;
-            if (inYear) sameYear++;
+            if (inYear) {
+              sameYear++;
+              // Count before applying the resource dropdown so each option predicts a switch.
+              for (const kind of paper.resources) {
+                resourceCounts.set(kind, (resourceCounts.get(kind) || 0) + 1);
+              }
+            }
           }
           const matched = found && (!resource.value || paper.resources.has(resource.value));
           if (matched) countInYear++;
@@ -641,6 +648,11 @@
         if (inYear) visible += countInYear;
         else if (countInYear) alternatives.push({year: group.year, size: countInYear});
       });
+      for (const option of resource.options) {
+        if (!option.value) continue;
+        const label = `${option.value} (${resourceCounts.get(option.value) || 0})`;
+        if (option.text !== label) option.text = label;
+      }
       // Moving a promoted project invalidates live ranges, so paint after sorting.
       if (highlights && (keywords.size || authorTerms.length || phrase?.length > 1)) {
         for (const paper of papers) {
