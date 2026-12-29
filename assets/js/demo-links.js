@@ -236,7 +236,7 @@ function setDemoMoment(link, work, position, label, action) {
       status.append(links);
     }
 
-    let restoreDemo, resourceQuery;
+    let restoreDemo, resourceQuery = '';
     function filter() {
       restoreDemo?.();
       restoreDemo = null;
@@ -296,7 +296,7 @@ function setDemoMoment(link, work, position, label, action) {
 
     function remember(position) {
       try {
-        history.replaceState({...history.state, resourceQuery, resourceReturn: position}, '');
+        history.replaceState({...history.state, resourcesOpen: more.open, resourceQuery, resourceReturn: position}, '');
       } catch {
         // The list remains searchable when history writes are restricted.
       }
@@ -308,8 +308,16 @@ function setDemoMoment(link, work, position, label, action) {
     }
 
     function restore() {
-      const query = history.state?.resourceQuery || '';
-      if (query === input.value) return;
+      // New fragments inherit the current filter. Back and Forward restore
+      // their own snapshot, including an explicitly cleared search.
+      const state = history.state;
+      if (state?.resourceQuery === undefined) {
+        remember(state?.resourceReturn);
+        return;
+      }
+      if (state.resourcesOpen !== undefined) more.open = state.resourcesOpen;
+      const query = state.resourceQuery;
+      if (query === resourceQuery && query === input.value) return;
       input.value = query;
       filter();
     }
@@ -348,6 +356,7 @@ function setDemoMoment(link, work, position, label, action) {
       });
     });
     window.addEventListener('popstate', restore);
+    window.addEventListener('hashchange', restore);
     restore();
   }
 
