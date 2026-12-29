@@ -577,11 +577,29 @@
       }
       paper.scrollIntoView({behavior: 'instant'});
     }
+    // Add the return time after indexing so the link still counts as a Demo resource.
+    function showDemoPosition() {
+      if (typeof demoPosition !== 'function') return;
+      const params = new URLSearchParams(location.search);
+      const time = params.get('t');
+      if (!/^\d{1,5}(?:\.\d{1,3})?$/.test(time) || !params.has('demo')) return;
+      const work = researchDemos.find(item => item.id === params.get('demo') && '#' + item.key === location.hash);
+      if (!work) return;
+      const link = document.getElementById(work.key)?.querySelector(`.citation-actions a[href="demos.html#${work.id}"]`);
+      const {seconds, label} = demoPosition(work.id, Number(time));
+      if (!link || !seconds) return;
+      link.href = `demos.html#${work.id}&t=${seconds}`;
+      link.textContent = 'Demo\u00a0' + label;
+      link.title = `Return to ${work.name} demo at ${label}`;
+      link.setAttribute('aria-label', link.title);
+    }
+
     // Native form restoration can otherwise change the year after results are rendered.
     year.autocomplete = 'off';
     tools.hidden = false;
     restoreFilters();
     filter(true);
+    showDemoPosition();
     window.addEventListener('popstate', event => {
       restoreFilters();
       filter(true);

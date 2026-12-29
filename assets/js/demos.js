@@ -1,15 +1,3 @@
-// The InterEdit comparison exposes individual 20 fps frames, including half-tenths.
-function demoPosition(id, seconds) {
-  const rate = id === 'interedit' ? 20 : 10;
-  const ticks = Math.floor(seconds * rate);
-  const minutes = Math.floor(seconds / 60);
-  const whole = String(Math.floor(seconds) % 60).padStart(2, '0');
-  const fraction = String((ticks % rate) / rate).slice(1);
-  const label = minutes + ':' + whole + fraction;
-  const url = 'https://diwen.ai/demos.html#' + id;
-  return {label, url, timed: ticks ? url + '&t=' + ticks / rate : url};
-}
-
 (() => {
   const video = document.querySelector('#demo-video');
   const index = document.querySelector('.demo-index');
@@ -63,8 +51,8 @@ function demoPosition(id, seconds) {
   const card = document.querySelector('#share-card');
   const cites = document.querySelectorAll('.demo-detail [data-cite-key]');
   for (const cite of cites) cite.addEventListener('click', () => video.pause());
+  const record = document.querySelector('#demo-citation');
   function updatePublication(work) {
-    const record = document.querySelector('#demo-citation');
     record.href = `publications.html#${work.key}`;
     record.textContent = work.paperTitle || 'Publication & Citation';
     for (const kind of ['paper', 'code', 'dataset']) {
@@ -171,7 +159,9 @@ function demoPosition(id, seconds) {
   function updateChapter() {
     if (!current) return;
     const seconds = pendingTime ?? video.currentTime;
-    const {label} = demoPosition(current.id, seconds);
+    const {label, seconds: start} = demoPosition(current.id, seconds);
+    const query = start && !video.ended && !video.error ? `?demo=${current.id}&t=${start}` : '';
+    record.href = `publications.html${query}#${current.key}`;
     if (clock.textContent !== label) clock.textContent = label;
     const found = current.chapters.findLastIndex((chapter) => seconds >= chapter.time);
     if (found === activeChapter) return;
@@ -523,6 +513,7 @@ function demoPosition(id, seconds) {
   video.addEventListener('canplay', hideRetry);
   video.addEventListener('playing', hideRetry);
   video.addEventListener('timeupdate', updateChapter);
+  record.addEventListener('click', updateChapter);
   video.addEventListener('seeked', () => {
     updateChapter();
     if (viewer.open && !video.seeking && video.readyState >= 2) {

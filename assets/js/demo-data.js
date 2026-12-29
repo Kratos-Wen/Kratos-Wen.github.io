@@ -190,3 +190,15 @@ const researchDemos = [
     ]
   }
 ];
+
+// The InterEdit comparison exposes individual 20 fps frames, including half-tenths.
+function demoPosition(id, seconds) {
+  const rate = id === 'interedit' ? 20 : 10;
+  const ticks = Math.floor(seconds * rate);
+  const minutes = Math.floor(seconds / 60);
+  const whole = String(Math.floor(seconds) % 60).padStart(2, '0');
+  const fraction = String((ticks % rate) / rate).slice(1);
+  const label = minutes + ':' + whole + fraction;
+  const url = 'https://diwen.ai/demos.html#' + id;
+  return {label, url, seconds: ticks / rate, timed: ticks ? url + '&t=' + ticks / rate : url};
+}
