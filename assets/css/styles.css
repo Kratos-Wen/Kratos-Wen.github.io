@@ -167,6 +167,7 @@ img {
 
 .hero-heading {
   grid-area: heading;
+  container: identity / inline-size;
   min-width: 0;
 }
 
@@ -1322,6 +1323,7 @@ h3 {
 }
 
 .page-title {
+  container: page-title / inline-size;
   padding-bottom: 24px;
 }
 
@@ -2880,6 +2882,25 @@ body.figure-open {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* Leave room for "Wen" and "Collaboration" as browser text size increases. */
+@container identity (width < 200px) {
+  .hero-heading h1 { font-size: min(2.75rem, 72px); }
+}
+@media (min-width: 561px) {
+  @container page-title (width < 672px) {
+    .page-title h1 { font-size: min(3rem, 72px); }
+  }
+}
+@container page-title (width < 504px) {
+  .page-title h1 { font-size: min(2.25rem, 60px); }
+}
+@container page-title (width < 420px) {
+  .page-title h1 { font-size: min(2.25rem, 52px); }
+}
+@container page-title (width < 364px) {
+  .page-title h1 { font-size: min(2.25rem, 42px); }
 }
 
 .hero-heading .eyebrow {
