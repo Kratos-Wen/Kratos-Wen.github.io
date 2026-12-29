@@ -835,6 +835,9 @@ if (citeButtons.length) {
         <img src="assets/icons/link.svg" alt="" width="17" height="17">
         <span>Copy link</span>
       </button>
+      <button class="cite-qr icon-button" type="button" aria-label="Show publication QR code" title="Show publication QR code" aria-haspopup="dialog">
+        <img src="assets/icons/qr-code.svg" alt="" width="19" height="19">
+      </button>
       <button class="cite-close" type="button" aria-label="Close citation" title="Close citation" autofocus>
         <img src="assets/icons/x.svg" alt="" width="20" height="20">
       </button>
@@ -855,6 +858,23 @@ if (citeButtons.length) {
     </div>`;
   document.body.append(dialog);
 
+  const code = document.createElement("dialog");
+  code.className = "share-card paper-code";
+  code.setAttribute("aria-labelledby", "paper-code-heading");
+  code.setAttribute("aria-describedby", "paper-code-title");
+  code.innerHTML = `
+    <form method="dialog">
+      <button class="icon-button" aria-label="Close publication QR code" title="Close" autofocus>
+        <img src="assets/icons/x.svg" alt="" width="18" height="18">
+      </button>
+    </form>
+    <div class="share-identity"><h2 class="share-name" id="paper-code-heading">Publication</h2></div>
+    <div class="share-codes">
+      <canvas width="820" height="820" role="img" aria-label="Publication QR code"></canvas>
+    </div>
+    <div class="share-details"><a id="paper-code-title"></a></div>`;
+  document.body.append(code);
+
   const body = dialog.querySelector(".cite-body");
   const text = dialog.querySelector(".cite-text");
   const bib = dialog.querySelector(".cite-bibtex");
@@ -868,6 +888,55 @@ if (citeButtons.length) {
   const status = dialog.querySelector(".cite-status");
   let trigger, resetTimer;
   let request = 0;
+
+  // Demos already load this script. Other pages need it only when sharing a paper.
+  const qr = dialog.querySelector(".cite-qr");
+  let loadingQr;
+  function loadQr() {
+    if (window.QrCreator) return Promise.resolve();
+    if (loadingQr) return loadingQr;
+    loadingQr = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "assets/js/qr-creator.min.js";
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.append(script);
+    });
+    return loadingQr;
+  }
+
+  qr.addEventListener("click", async () => {
+    const id = request;
+    if (qr.hasAttribute("aria-disabled")) return;
+    qr.setAttribute("aria-disabled", "true");
+    clearTimeout(resetTimer);
+    status.textContent = "";
+    try {
+      await loadQr();
+      if (!dialog.open || request !== id) return;
+      const title = code.querySelector("a");
+      title.href = url.value;
+      title.textContent = citationTitle(trigger.dataset.citeKey) || url.value;
+      QrCreator.render({
+        text: url.value, size: 820, quiet: 4, radius: 0, ecLevel: "M", background: "#fff"
+      }, code.querySelector("canvas"));
+      qr.focus({preventScroll: true});
+      code.showModal();
+      code.scrollTop = 0;
+    } catch {
+      loadingQr = null;
+      if (dialog.open && request === id) {
+        clearTimeout(resetTimer);
+        status.textContent = "QR code unavailable. Use Copy link.";
+      }
+    } finally {
+      qr.removeAttribute("aria-disabled");
+    }
+  });
+  code.querySelector("a").addEventListener("click", () => {
+    code.close();
+    dialog.close();
+  });
 
   citeButtons.forEach(button => {
     const title = citationTitle(button.dataset.citeKey);
@@ -922,6 +991,7 @@ if (citeButtons.length) {
   });
   dialog.addEventListener("close", () => {
     if (dialog.open) return;
+    code.close();
     document.body.classList.remove("modal-open");
     clearTimeout(resetTimer);
     trigger?.focus({preventScroll: true});
