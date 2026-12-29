@@ -999,7 +999,7 @@ if (collaborationForm && inquiryEmail) {
     const signature = [name, affiliation, email].filter(Boolean).join("\n");
     const body = [message, reference?.url, signature].filter(Boolean).join("\n\n");
     const text = [`To: ${recipient}\nSubject: ${subject}`, body].filter(Boolean).join("\n\n");
-    return {subject, body, text};
+    return {recipient, subject, body, text};
   }
 
   collaborationForm.addEventListener("submit", (event) => {
@@ -1088,9 +1088,16 @@ if (collaborationForm && inquiryEmail) {
   }
 
   const preview = collaborationForm.querySelector(".draft-preview");
+  const parts = collaborationForm.querySelectorAll(".draft-preview [data-part]");
   if (preview) {
-    const content = preview.querySelector("div");
-    const refresh = () => { content.textContent = preview.open ? draft().text : ""; };
+    const refresh = () => {
+      const current = preview.open ? draft() : null;
+      for (const part of parts) {
+        const value = current?.[part.dataset.part] || "";
+        part.querySelector("dd").textContent = value;
+        part.hidden = !value;
+      }
+    };
     preview.addEventListener("toggle", refresh);
     collaborationForm.addEventListener("input", refresh);
     window.addEventListener("pageshow", refresh);
@@ -1103,32 +1110,43 @@ if (collaborationForm && inquiryEmail) {
   function resetCopy() {
     revision++;
     status.textContent = "";
+    for (const part of parts) part.querySelector('[role="status"]').textContent = "";
     manual.hidden = true;
     manual.value = "";
   }
 
   if (copy && status && manual) {
     collaborationForm.addEventListener("input", resetCopy);
-    copy.addEventListener("click", async () => {
+    async function copyDraft(part) {
       resetCopy();
       const version = revision;
-      const {text} = draft();
+      const key = part?.dataset.part || "text";
+      const text = draft()[key];
+      if (!text) return;
       try {
         await navigator.clipboard.writeText(text);
         if (version !== revision) return;
-        status.textContent = "Draft copied. Not sent.";
-        status.scrollIntoView({block: "nearest", behavior: "instant"});
+        if (part) {
+          part.querySelector('[role="status"]').textContent = "Copied";
+        } else {
+          status.textContent = "Draft copied. Not sent.";
+          status.scrollIntoView({block: "nearest", behavior: "instant"});
+        }
       } catch {
         if (version !== revision) return;
-        status.textContent = "Copy blocked. Draft selected.";
-        if (preview) preview.open = false;
+        status.textContent = part ? "Copy blocked. Text selected." : "Copy blocked. Draft selected.";
+        if (!part && preview) preview.open = false;
         manual.value = text;
         manual.hidden = false;
         manual.focus({preventScroll: true});
         manual.select();
         manual.scrollIntoView({block: "nearest", behavior: "instant"});
       }
-    });
+    }
+    copy.addEventListener("click", () => copyDraft());
+    for (const part of parts) {
+      part.querySelector("button").addEventListener("click", () => copyDraft(part));
+    }
   }
 
   // Attach the handler before a native GET could expose the inquiry in the URL.
