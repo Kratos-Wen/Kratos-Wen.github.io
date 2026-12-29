@@ -150,7 +150,8 @@ img {
 }
 
 .section {
-  padding: 56px 0;
+  --section-space: 56px;
+  padding: var(--section-space) 0;
 }
 
 .intro-band {
@@ -865,6 +866,12 @@ h3 {
   text-wrap: pretty;
 }
 
+@media screen and (orientation: landscape) and (max-height: 350px) {
+  .research-heading { row-gap: 0; }
+  .research-heading .eyebrow { margin-bottom: 0; }
+  .research-intro { margin-top: .375rem; }
+}
+
 .inquiry-directions {
   padding-bottom: 0;
 }
@@ -1551,6 +1558,11 @@ h3 {
 .section[id],
 .year-block {
   scroll-margin-top: 100px;
+}
+
+/* The section's own padding already separates its heading from the sticky nav. */
+:is(#research, #publications, #resources) {
+  scroll-margin-top: calc(max(92px, 42px + 3.25rem) - var(--section-space));
 }
 
 /* Open shared paper links without animating through the entire archive. */
@@ -2996,7 +3008,8 @@ body.figure-open {
   }
 
   .section {
-    padding: 40px 0;
+    --section-space: 40px;
+    padding: var(--section-space) 0;
   }
 
   .hero {
