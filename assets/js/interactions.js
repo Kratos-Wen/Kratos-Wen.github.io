@@ -253,9 +253,13 @@
     }
 
     const total = papers.length;
+    const resourceWords = new Map();
     for (const kind of ['Demo', 'Code', 'Dataset', 'Figure']) {
       if (papers.some(paper => paper.resources.has(kind))) {
-        resource.add(new Option('With ' + kind.toLowerCase(), kind));
+        const word = kind.toLowerCase();
+        resource.add(new Option('With ' + word, kind));
+        resourceWords.set(word, kind);
+        if (kind !== 'Code') resourceWords.set(word + 's', kind);
       }
     }
     if (resource.length > 1) year.after(resource);
@@ -385,13 +389,16 @@
           i = end;
         } else {
           const word = words[i++];
-          result.push({word, id: identifier(word)});
+          // Match standalone resource terms against links, not title prefixes like "demonstrations".
+          const kind = resourceWords.get(word);
+          result.push(kind ? {kind} : {word, id: identifier(word)});
         }
       }
       return result;
     }
 
     function matches(paper, term, hints) {
+      if (term.kind) return paper.resources.has(term.kind);
       if (term.authors) {
         const matched = paper.authors.filter(a => term.authors.has(a.display));
         for (const author of matched) {
@@ -580,7 +587,8 @@
       showDemoPosition(linked);
       const excerpt = !reference && typeof titleExcerpt === 'function' ? titleExcerpt(input) : null;
       const words = reference || excerpt?.quoted ? [] : terms(input);
-      const project = words.length === 1 && words[0].word ? projectKey(words[0].word) : '';
+      const textTerms = words.filter(term => !term.kind);
+      const project = textTerms.length === 1 && textTerms[0].word ? projectKey(textTerms[0].word) : '';
       highlights?.clear();
       const keywords = new Set(words.map(term => term.word).filter(word => word?.length > 1));
       const authorTerms = words.filter(term => term.authors);
