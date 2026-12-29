@@ -16,7 +16,9 @@
     firstAuthor.autocomplete = 'off';
     const order = document.createElement('label');
     order.className = 'publication-order';
-    order.append(firstAuthor, 'Di Wen listed first');
+    const orderLabel = document.createElement('span');
+    orderLabel.innerHTML = 'Di Wen <span class="order-detail">listed </span>first';
+    order.append(firstAuthor, orderLabel);
     const clear = tools.querySelector('.search-clear');
     const count = tools.querySelector('.publication-count');
     const empty = document.querySelector('.publication-empty');
@@ -228,7 +230,21 @@
     manual.readOnly = true;
     manual.hidden = true;
     manual.setAttribute('aria-label', 'Results link selected for copying');
-    results.append(reset, count, share);
+    const download = document.createElement('button');
+    download.hidden = typeof citations === 'undefined' || papers.some(({element}) => !citations[element.id]?.bibtex);
+    download.type = 'button';
+    download.className = 'icon-button download-results';
+    download.innerHTML = icon('download') + '<span>.bib</span>';
+    download.addEventListener('click', () => {
+      // Read the displayed order, including any exact project match promoted within a year.
+      const rows = document.querySelectorAll('.citation-list > li:not([hidden])');
+      const entries = Array.from(rows, row => citations[row.id].bibtex.trim());
+      const file = document.createElement('a');
+      file.download = entries.length === 1 ? rows[0].id + '.bib' : 'di-wen-' + entries.length + '-publications.bib';
+      file.href = 'data:application/x-bibtex;charset=utf-8,' + encodeURIComponent(entries.join('\n\n') + '\n');
+      file.click();
+    });
+    results.append(reset, count, share, download);
     tools.append(manual);
 
     // Only explicit shares include filters. A fragment keeps them out of HTTP requests.
@@ -492,6 +508,9 @@
       shareVersion++;
       manual.hidden = true;
       manual.value = '';
+      download.disabled = !visible;
+      download.title = visible ? `Download BibTeX for ${visible} ${visible === 1 ? 'entry' : 'entries'}` : 'No entries to download';
+      download.setAttribute('aria-label', download.title);
       share.disabled = !visible || !(input || year.value || resource.value || firstAuthor.checked);
       updateCount();
       empty.hidden = visible > 0;
