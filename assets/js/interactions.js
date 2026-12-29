@@ -111,6 +111,22 @@
       };
     });
     const papers = groups.flatMap(group => group.entries);
+
+    // Native tab navigation can leave the previous paper's actions under the sticky header.
+    const header = document.querySelector('.site-header');
+    tools.closest('.publication-archive').addEventListener('focusin', ({target}) => {
+      const row = target.closest('.citation-list > li');
+      if (!row || !target.matches(':focus-visible')) return;
+      const top = header.getBoundingClientRect().bottom + 8;
+      const bottom = document.documentElement.clientHeight - 8;
+      const box = target.getBoundingClientRect();
+      // Keep the title in view unless the entry is too tall for the viewport.
+      const start = row.getBoundingClientRect().top;
+      const first = box.bottom - start <= bottom - top ? start : box.top;
+      if (first < top) window.scrollBy({top: first - top, behavior: 'instant'});
+      else if (box.bottom > bottom) window.scrollBy({top: box.bottom - bottom, behavior: 'instant'});
+    });
+
     function linkedPublication(input) {
       const match = typeof researchLink === 'function' && researchLink(input);
       // Keep the existing publication arXiv and DOI match labels.
