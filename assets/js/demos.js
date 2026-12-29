@@ -436,6 +436,8 @@
   const stage = viewer.querySelector('.figure-stage');
   const canvas = stage.querySelector('canvas');
   const frameNote = viewer.querySelector('.frame-note');
+  const annotations = viewer.querySelector('.frame-annotations');
+  const targets = annotations.querySelectorAll('button');
   const framePrev = viewer.querySelector('.frame-prev');
   const frameNext = viewer.querySelector('.frame-next');
   const frameShare = viewer.querySelector('.frame-share');
@@ -445,6 +447,24 @@
   const zoomOut = viewer.querySelector('.frame-out');
   let magnification = 1;
   let frameAnchor, fittedStage, frameVisit, fromSharedView;
+  function updateAnnotation() {
+    if (annotations.hidden) return;
+    const view = frameView(frameAnchor);
+    for (const button of targets) {
+      const selected = String(view === '&view=' + button.dataset.view);
+      if (button.getAttribute('aria-pressed') !== selected) button.setAttribute('aria-pressed', selected);
+    }
+  }
+  for (const button of targets) {
+    button.addEventListener('click', () => {
+      if (video.seeking || video.error) return;
+      token++;
+      clearFeedback();
+      if (button.getAttribute('aria-pressed') === 'true') return fitFrame();
+      const [level, x, y] = button.dataset.view.split(',').map(Number);
+      fitFrame(level, x / 1000, y / 1000);
+    });
+  }
   function fitFrame(level = 1, x = .5, y = .5) {
     if (!viewer.open) return;
     magnification = Math.max(1, Math.min(8, level));
@@ -460,6 +480,7 @@
     stage.scrollLeft = canvas.offsetWidth * x - stage.clientWidth / 2;
     stage.scrollTop = canvas.offsetHeight * y - stage.clientHeight / 2;
     frameAnchor = [x, y];
+    updateAnnotation();
     fittedStage = {width: stage.clientWidth, height: stage.clientHeight, left: stage.scrollLeft, top: stage.scrollTop};
     zoomIn.setAttribute('aria-disabled', String(magnification === 8));
     zoomOut.setAttribute('aria-disabled', String(magnification === 1));
@@ -478,7 +499,9 @@
   }
   function frameLink() {
     const {seconds: time, url: base} = demoPosition(current.id, video.currentTime);
-    const url = base + '&t=' + time + frameView(frameCenter());
+    // A tall viewport can clamp the scroll position above the selected annotation.
+    const point = annotations.hidden ? frameCenter() : frameAnchor;
+    const url = base + '&t=' + time + frameView(point);
     return {time, url};
   }
   frameShare.addEventListener('click', () => {
@@ -520,6 +543,7 @@
         stage.clientHeight !== fittedStage.height) return;
     if (stage.scrollLeft === fittedStage.left && stage.scrollTop === fittedStage.top) return;
     frameAnchor = frameCenter();
+    updateAnnotation();
     fittedStage.left = stage.scrollLeft;
     fittedStage.top = stage.scrollTop;
   });
@@ -583,9 +607,13 @@
     canvas.getContext('2d').drawImage(video, 0, 0);
     updateChapter();
     const {label} = demoPosition(current.id, video.currentTime);
-    viewer.querySelector('#frame-label').textContent = current.name + ' · ' + label;
     const chapter = current.chapters[activeChapter];
     setNote(frameNote, chapter?.detail || current.reading, chapter?.label);
+    // These two annotations describe one verified frame, not the whole chapter.
+    annotations.hidden = current.id !== 'impact' || video.currentTime !== 6;
+    frameNote.hidden = !annotations.hidden;
+    const subject = annotations.hidden ? current.name : current.name + ' · Model A';
+    viewer.querySelector('#frame-label').textContent = subject + ' · ' + label;
     frameNote.scrollTop = 0;
     labelStep(framePrev, 'Previous', current.chapters[activeChapter - 1]);
     labelStep(frameNext, 'Next', current.chapters[activeChapter + 1]);
