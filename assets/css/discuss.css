@@ -99,14 +99,24 @@ body:has(:is(#discussion, #manual-link)[open]) { overflow: hidden; }
 #discussion dd { margin: 0; font-weight: 600; }
 #include-time { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
 #include-time input { margin: 0; width: 18px; height: 18px; flex: none; accent-color: var(--accent-dark); }
-#context {
-  white-space: pre-line;
+#context { white-space: pre-line; user-select: all; }
+#manual-details {
+  display: block;
+  width: 100%;
+  max-height: 45dvh;
+  font: inherit;
+  color: inherit;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  border: 0;
+  resize: vertical;
+}
+#context, #manual-details {
   background: var(--surface-muted);
   border-inline-start: 2px solid var(--accent);
   margin: 8px 0 20px;
   padding: 10px 12px;
   font-size: 0.94em;
-  user-select: all;
 }
 .discussion-actions { flex-wrap: wrap; }
 .discussion-actions .text-link {
@@ -133,6 +143,7 @@ body:has(:is(#discussion, #manual-link)[open]) { overflow: hidden; }
   }
   .demo-contact { padding: 0 0 4px; }
   #discussion dl { margin-top: 4px; }
-  #context { margin: 0 0 8px; padding-block: 4px; line-height: 1.4; }
+  #context, #manual-details { margin: 0 0 8px; padding-block: 4px; line-height: 1.4; }
+  #manual-details { height: calc(5lh + 8px); }
   #feedback:empty { min-height: 0; margin: 0; }
 }
