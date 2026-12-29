@@ -1627,6 +1627,13 @@ body.modal-open {
 }
 .cite-body:focus-visible { outline-offset: -3px; }
 .cite-text { margin: 0 0 14px; font-size: .975rem; line-height: 1.55; }
+.cite-text a {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
 .cite-bibtex {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

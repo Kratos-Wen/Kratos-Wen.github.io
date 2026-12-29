@@ -897,6 +897,13 @@ if (citeButtons.length) {
         text.textContent = entry.citation;
         dialog.removeAttribute("aria-describedby");
       }
+      const doi = entry.bibtex.match(/^\s*doi=\{(10\.\d{4,9}\/[^\s}]+)\}/m)?.[1];
+      if (doi && !entry.citation.includes(doi)) {
+        const resolver = document.createElement("a");
+        resolver.href = "https://doi.org/" + doi;
+        resolver.append("https://doi.org/", document.createElement("wbr"), doi);
+        text.append(" ", resolver);
+      }
       bib.textContent = entry.bibtex;
       save.href = "data:application/x-bibtex;charset=utf-8," + encodeURIComponent(entry.bibtex);
       save.download = key + ".bib";
