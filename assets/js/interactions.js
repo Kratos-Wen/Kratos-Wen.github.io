@@ -87,7 +87,7 @@
 
     const identifier = typeof citationIdentifier === 'function' ? citationIdentifier : () => null;
 
-    // Single-token title prefixes and explicit aliases are the only names we can join across spaces.
+    // Single-token title prefixes, repository names and explicit aliases are the only names we can join across spaces.
     const projectNames = new Set();
     const projectKey = word => word.replaceAll('-', '');
 
@@ -97,7 +97,10 @@
       const heading = title.textContent;
       const prefix = heading.match(/^([\w+-]+):/);
       const projects = new Map();
-      const labels = project ? project.split(/\s+/) : [];
+      const links = [...element.querySelectorAll('.citation-actions a[href]')];
+      const repos = typeof researchResources === 'function' ? researchResources(links) : {keys: new Set(), names: []};
+      const labels = [...repos.names];
+      if (project) labels.push(...project.split(/\s+/));
       if (prefix) labels.push(prefix[1]);
       for (const label of labels) {
         const key = projectKey(normalize(label));
@@ -105,7 +108,6 @@
         projectNames.add(key);
       }
       const bylineNames = authors ? authors.split('; ').map(indexName) : [];
-      const links = [...element.querySelectorAll('.citation-actions a[href]')];
       const paper = links.find(a => a.textContent.trim() === 'Paper') ||
         links.find(a => a.textContent.trim() === 'PDF');
       if (paper && !title.querySelector('a')) {
@@ -119,7 +121,7 @@
         .filter(id => id?.startsWith('arxiv:') || id?.startsWith('doi:'));
       return {
         element, ids, projects,
-        resourceKeys: new Set(typeof researchResourceKey === 'function' ? links.map(researchResourceKey).filter(Boolean) : []),
+        resourceKeys: repos.keys,
         resources: new Set(links.map(a => a.textContent.trim())),
         text: normalize(element.textContent),
         heading, title: titleKey(normalize(heading)),

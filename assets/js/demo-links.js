@@ -1,17 +1,36 @@
 // Both search boxes resolve pasted links against the page's public resources only.
-function researchResourceKey(url) {
+function researchResource(url) {
   const host = url.host.replace(/^www\./, '');
   if (host === 'github.com') {
     const path = url.pathname.match(/^\/([\w-]+\/[\w.-]+)(?:\/|$)/);
-    if (path) return 'github:' + path[1].replace(/\.git$/i, '').toLowerCase();
+    if (path) {
+      const repo = path[1].replace(/\.git$/i, '');
+      return {key: 'github:' + repo.toLowerCase(), repo};
+    }
   }
   if (host === 'huggingface.co') {
     const path = url.pathname.match(/^\/datasets\/([\w.-]+\/[\w.-]+)(?:\/|$)/);
-    if (path) return 'dataset:' + path[1].toLowerCase();
+    if (path) return {key: 'dataset:' + path[1].toLowerCase(), repo: path[1]};
   }
   if ((host === 'diwen.ai' || host === 'kratos-wen.github.io') && /^\/[\w-]+\/?$/.test(url.pathname)) {
-    return 'project:' + url.pathname.replace(/\/$/, '');
+    return {key: 'project:' + url.pathname.replace(/\/$/, '')};
   }
+}
+
+// Index owner/name alongside platform-specific URLs without conflating full links.
+function researchResources(links) {
+  const keys = new Set();
+  const names = new Set();
+  for (const link of links) {
+    const resource = researchResource(link);
+    if (!resource) continue;
+    keys.add(resource.key);
+    if (resource.repo) {
+      keys.add('repo:' + resource.repo.toLowerCase());
+      names.add(resource.repo.split('/')[1]);
+    }
+  }
+  return {keys, names};
 }
 
 const citationIndex = typeof buildCitationIndex === 'function' && buildCitationIndex();
@@ -21,9 +40,15 @@ function researchLink(input) {
     const id = citationIndex.get(identifier);
     if (id) return {id, identifier};
   }
-  if (/\s/.test(input) || !/^(?:https?:\/\/)?(?:www\.)?(?:github\.com|huggingface\.co|diwen\.ai|kratos-wen\.github\.io)\//i.test(input)) return;
+  if (/\s/.test(input)) return;
+  if (!/^(?:https?:\/\/)?(?:www\.)?(?:github\.com|huggingface\.co|diwen\.ai|kratos-wen\.github\.io)\//i.test(input)) {
+    if (/^[\w.-]+\/[\w.-]+\/?$/.test(input)) {
+      return {resource: 'repo:' + input.toLowerCase().replace(/\/$/, '').replace(/\.git$/, '')};
+    }
+    return;
+  }
   const url = new URL(/^https?:/i.test(input) ? input : 'https://' + input);
-  const resource = researchResourceKey(url);
+  const resource = researchResource(url)?.key;
   if (resource) return {resource};
   if (!/^(?:www\.)?(?:diwen\.ai|kratos-wen\.github\.io)$/.test(url.host)) return;
   if (url.pathname === '/publications.html' && url.hash) return {id: url.hash.slice(1)};
@@ -116,10 +141,9 @@ function setDemoMoment(link, work, position, label, action) {
       const title = typeof citationTitle === 'function' ? citationTitle(name.hash.slice(1)) : '';
       const heading = normalize(title);
       const code = row.querySelector('a[href^="https://github.com/"][aria-label^="Code"]');
-      const repo = code ? code.pathname.split('/').pop() : '';
+      const {keys: resources, names} = researchResources(row.querySelectorAll('.resource-links a'));
       const labels = Array.from(row.querySelectorAll('a, span'), item => item.textContent);
-      const text = normalize([...labels, aliases, repo, code?.getAttribute('aria-label')].join(' '));
-      const resources = Array.from(row.querySelectorAll('.resource-links a'), researchResourceKey).filter(Boolean);
+      const text = normalize([...labels, aliases, ...names, code?.getAttribute('aria-label')].join(' '));
       return {row, id: name.hash.slice(1), resources, text, topic, summary: topic.textContent, title, heading, key: compact(heading)};
     });
 
@@ -188,7 +212,7 @@ function setDemoMoment(link, work, position, label, action) {
       let matches = 0;
       for (const {row, id, resources, text, topic, summary, title, heading, key: titleKey} of rows) {
         const direct = terms.every(term => text.includes(term));
-        const matched = linked ? id === linked.id || resources.includes(linked.resource)
+        const matched = linked ? id === linked.id || resources.has(linked.resource)
           : exact ? titleKey === key : direct || terms.every(term => text.includes(term) || heading.includes(term));
         row.hidden = !matched;
         const description = matched && !linked && (exact || !direct) ? title : summary;
