@@ -1,4 +1,6 @@
 (() => {
+  if (typeof researchDemos === 'undefined') return;
+  const workspace = document.querySelector('.demo-workspace');
   const video = document.querySelector('#demo-video');
   const index = document.querySelector('.demo-index');
   const picker = document.querySelector('#demo-work');
@@ -383,6 +385,12 @@
     picker.setAttribute('aria-label', 'Choose demo: ' + work.name);
     updateChapter();
     status.textContent = `${work.name} demonstration selected.`;
+    // Keep direct video links available until the first work is ready to display.
+    if (workspace.hidden) {
+      document.querySelector('.direct-demos').remove();
+      workspace.hidden = false;
+      fitDirectory();
+    }
     if (switching || (time && !previous && !returning)) {
       const target = frameChapter(true);
       if (fromFooter) target.focus({preventScroll: true});

@@ -8,7 +8,7 @@
     <link rel="canonical" href="https://diwen.ai/demos.html" />
     <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="256x256" />
     <link rel="stylesheet" href="assets/css/styles.css?v=346" />
-    <link rel="stylesheet" href="assets/css/demos.css?v=331" />
+    <link rel="stylesheet" href="assets/css/demos.css?v=347" />
     <link rel="stylesheet" href="assets/css/discuss.css?v=332" />
   </head>
   <body class="demo-page">
@@ -30,7 +30,93 @@
       </nav>
     </header>
     <main id="main">
-      <div class="section demo-workspace">
+      <section class="section direct-demos" aria-labelledby="direct-heading">
+        <h1 id="direct-heading">Research Demos</h1>
+        <ul>
+          <li id="provia">
+            <a class="direct-video" href="assets/media/provia.mp4">
+              <img src="assets/icons/play.svg" width="18" height="18" alt="Play" />
+              <strong>PROVIA</strong><time datetime="PT23S">0:23</time>
+              <span>Online mistake detection</span>
+            </a>
+            <a href="publications.html#provia2026" aria-label="Paper: PROVIA">Paper</a>
+            <a href="https://github.com/Kratos-Wen/PROVIA#demo" aria-label="Source: PROVIA">Source</a>
+          </li>
+          <li id="impact">
+            <a class="direct-video" href="assets/media/impact-annotation.mp4">
+              <img src="assets/icons/play.svg" width="18" height="18" alt="Play" />
+              <strong>IMPACT</strong><time datetime="PT10S">0:10</time>
+              <span>Assembly actions and states</span>
+            </a>
+            <a href="publications.html#impact2026" aria-label="Paper: IMPACT">Paper</a>
+            <a href="https://github.com/Kratos-Wen/IMPACT/blob/main/website/assets/videos/annotation_demo.mp4" aria-label="Source: IMPACT">Source</a>
+          </li>
+          <li id="segment-to-act">
+            <a class="direct-video" href="assets/media/segment-to-act.mp4">
+              <img src="assets/icons/play.svg" width="18" height="18" alt="Play" />
+              <strong>Segment-to-Act</strong><time datetime="PT48S">0:48</time>
+              <span>Action-guided segmentation</span>
+            </a>
+            <a href="publications.html#segmenttoact2025" aria-label="Paper: Segment-to-Act">Paper</a>
+            <a href="https://github.com/mylwx/ActiSeg-NL" aria-label="Source: Segment-to-Act">Source</a>
+          </li>
+          <li id="impact-scribe">
+            <a class="direct-video" href="assets/media/impact-scribe.mp4">
+              <img src="assets/icons/play.svg" width="18" height="18" alt="Play" />
+              <strong>IMPACT-Scribe</strong><time datetime="PT34S">0:34</time>
+              <span>Action boundary correction</span>
+            </a>
+            <a href="publications.html#impactScribe2026" aria-label="Paper: IMPACT-Scribe">Paper</a>
+            <a href="https://github.com/BanzQians/IMPACT_SCRIBE#demo" aria-label="Source: IMPACT-Scribe">Source</a>
+          </li>
+          <li id="impact-hoi">
+            <a class="direct-video" href="assets/media/impact-hoi.mp4">
+              <img src="assets/icons/play.svg" width="18" height="18" alt="Play" />
+              <strong>IMPACT-HOI</strong><time datetime="PT107S">1:47</time>
+              <span>Hand-object event labeling</span>
+            </a>
+            <a href="publications.html#impactHoi2026" aria-label="Paper: IMPACT-HOI">Paper</a>
+            <a href="https://github.com/541741106/IMPACT_HOI" aria-label="Source: IMPACT-HOI">Source</a>
+          </li>
+          <li id="impact-cycle">
+            <a class="direct-video" href="assets/media/impact-cycle.mp4">
+              <img src="assets/icons/play.svg" width="18" height="18" alt="Play" />
+              <strong>IMPACT-CYCLE</strong><time datetime="PT49S">0:49</time>
+              <span>Long-video claim verification</span>
+            </a>
+            <a href="publications.html#impactCycle2026" aria-label="Paper: IMPACT-CYCLE">Paper</a>
+            <a href="https://github.com/MKong17/IMPACT_CYCLE" aria-label="Source: IMPACT-CYCLE">Source</a>
+          </li>
+          <li id="coref-gs">
+            <a class="direct-video" href="assets/media/coref-gs.mp4">
+              <img src="assets/icons/play.svg" width="18" height="18" alt="Play" />
+              <strong>CoRef-GS</strong><time datetime="PT84S">1:24</time>
+              <span>Multi-robot scene mapping</span>
+            </a>
+            <a href="publications.html#corefgs2026" aria-label="Paper: CoRef-GS">Paper</a>
+            <a href="https://github.com/ruojiruoli17/CoRef-GS#demo" aria-label="Source: CoRef-GS">Source</a>
+          </li>
+          <li id="interedit">
+            <a class="direct-video" href="assets/media/interedit.mp4">
+              <img src="assets/icons/play.svg" width="18" height="18" alt="Play" />
+              <strong>InterEdit</strong><time datetime="PT3S">0:03</time>
+              <span>Two-person motion editing</span>
+            </a>
+            <a href="publications.html#interedit2026" aria-label="Paper: InterEdit">Paper</a>
+            <a href="https://github.com/YNG916/InterEdit#dual-person-motion-editing-demos" aria-label="Source: InterEdit">Source</a>
+          </li>
+          <li id="rolo">
+            <a class="direct-video" href="assets/media/rolo.mp4">
+              <img src="assets/icons/play.svg" width="18" height="18" alt="Play" />
+              <strong>ROLO</strong><time datetime="PT110S">1:50</time>
+              <span>Panoramic object localization</span>
+            </a>
+            <a href="publications.html#rolo2026" aria-label="Paper: ROLO">Paper</a>
+            <a href="https://cloudtenacity.github.io/ROLO/" aria-label="Source: ROLO">Source</a>
+          </li>
+        </ul>
+      </section>
+      <div class="section demo-workspace" hidden>
         <header class="demo-directory">
           <h1 id="demo-directory-title">Research Demos</h1>
           <button type="button" id="demo-work" aria-expanded="false" aria-controls="demo-index" hidden>
@@ -51,7 +137,7 @@
           <p class="demo-thesis" id="demo-thesis">Recognizing a step is not the same as accepting progress.</p>
           <div class="demo-comparison" hidden></div>
           <div class="demo-video-frame">
-            <video id="demo-video" controls playsinline preload="none" poster="assets/media/provia-poster.jpg" aria-label="PROVIA research demonstration"></video>
+            <video id="demo-video" controls playsinline preload="none" aria-label="PROVIA research demonstration"></video>
           </div>
           <p class="demo-error" role="status" hidden>The video could not be loaded. The original demonstration is available from the source below.</p>
           <section class="demo-moments" aria-labelledby="moments-title" hidden>
@@ -104,7 +190,6 @@
             </div>
           </section>
           <p class="visually-hidden" id="demo-status" role="status" aria-live="polite"></p>
-          <noscript><p>Original public demonstrations: <a href="https://github.com/Kratos-Wen/PROVIA#demo">PROVIA</a>, <a href="https://github.com/Kratos-Wen/IMPACT">IMPACT</a>, <a href="https://github.com/mylwx/ActiSeg-NL">Segment-to-Act</a>, <a href="https://github.com/BanzQians/IMPACT_SCRIBE">IMPACT-Scribe</a>, <a href="https://github.com/541741106/IMPACT_HOI">IMPACT-HOI</a>, <a href="https://github.com/MKong17/IMPACT_CYCLE">IMPACT-CYCLE</a>, <a href="https://github.com/ruojiruoli17/CoRef-GS">CoRef-GS</a>, <a href="https://github.com/YNG916/InterEdit">InterEdit</a>, <a href="https://cloudtenacity.github.io/ROLO/">ROLO</a>.</p></noscript>
         </article>
       </div>
     </main>
@@ -196,7 +281,7 @@
     <script src="assets/js/contact-card.js?v=345"></script>
     <script src="assets/js/demo-data.js?v=343"></script>
     <script defer src="assets/js/qr-creator.min.js"></script>
-    <script src="assets/js/demos.js?v=343"></script>
+    <script src="assets/js/demos.js?v=347"></script>
     <script src="assets/js/discuss.js?v=332"></script>
   </body>
 </html>
