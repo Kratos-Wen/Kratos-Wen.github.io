@@ -25,7 +25,7 @@ const researchDemos = [
     title: 'Actions, component states, and mistakes in one recording.',
     question: 'What must be annotated to understand an assembly beyond its action labels?',
     method: 'IMPACT connects synchronized views of industrial assembly with annotations at multiple temporal and semantic granularities, including hand actions, component states, and procedural anomalies.',
-    reading: 'The public demo pairs assembly footage with changing annotation fields. Hand-specific interactions and component status describe different aspects of the same procedure.',
+    reading: 'In the upper example (Model A), the green rows track hand actions and the yellow grid lists component states. Holding a part does not tell us whether it is installed.',
     caveat: 'This is a dataset annotation demonstration. Its visible fields should not be interpreted as accuracy measurements or predictions from a newly deployed model.',
     provenance: 'Complete public 10-second annotation demo; audio omitted in the web copy.',
     source: 'https://github.com/Kratos-Wen/IMPACT/blob/main/website/assets/videos/annotation_demo.mp4',
@@ -36,8 +36,8 @@ const researchDemos = [
     video: 'assets/media/impact-annotation.mp4', duration: 10, poster: 'assets/media/impact-poster.jpg',
     chapters: [
       {time: 0, label: 'Video and annotations', detail: 'Two examples pair the visible assembly with structured annotation panels.'},
-      {time: 4, label: 'Hand-level interactions', detail: 'Left- and right-hand fields describe concurrent interactions.'},
-      {time: 6, label: 'Procedure context', detail: 'Component and anomaly fields add information that action labels alone do not capture.'}
+      {time: 4, label: 'Hand-level interactions', detail: 'At 0:04 in Model A, the right hand aligns a tool while the left hand holds the assembly.'},
+      {time: 6, label: 'Action and state', detail: 'At 0:06 in the upper example, the left hand holds the lever. The yellow grid marks it as installed.'}
     ]
   },
   {
