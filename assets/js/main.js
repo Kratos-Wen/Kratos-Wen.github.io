@@ -871,6 +871,11 @@ if (citeButtons.length) {
         <img src="assets/icons/x.svg" alt="" width="18" height="18">
       </button>
     </form>
+    <button type="button" class="icon-button paper-code-copy" aria-label="Copy publication link" title="Copy publication link">
+      <img src="assets/icons/copy.svg" alt="" width="18" height="18">
+      <span aria-hidden="true" hidden>&#10003;</span>
+    </button>
+    <span class="visually-hidden" role="status"></span>
     <div class="share-identity"><h2 class="share-name" id="paper-code-heading">Publication</h2></div>
     <div class="share-codes">
       <canvas width="820" height="820" role="img" aria-label="Publication QR code"></canvas>
@@ -886,7 +891,9 @@ if (citeButtons.length) {
   const plain = dialog.querySelector(".cite-plain");
   const discuss = dialog.querySelector(".cite-discuss");
   const link = dialog.querySelector(".cite-link");
-  const copyButtons = [plain, copy, link];
+  const codeCopy = code.querySelector(".paper-code-copy");
+  const codeStatus = code.querySelector('[role="status"]');
+  const copyButtons = [plain, copy, link, codeCopy];
   const url = dialog.querySelector(".cite-url");
   const status = dialog.querySelector(".cite-status");
   let trigger, resetTimer;
@@ -910,7 +917,7 @@ if (citeButtons.length) {
 
   qr.addEventListener("click", async () => {
     const id = request;
-    if (qr.hasAttribute("aria-disabled")) return;
+    if (qr.hasAttribute("aria-disabled") || copy.hasAttribute("aria-disabled")) return;
     qr.setAttribute("aria-disabled", "true");
     clearTimeout(resetTimer);
     status.textContent = "";
@@ -935,6 +942,19 @@ if (citeButtons.length) {
     } finally {
       qr.removeAttribute("aria-disabled");
     }
+  });
+  function resetCodeCopy() {
+    codeCopy.querySelector("img").hidden = false;
+    codeCopy.querySelector("span").hidden = true;
+    codeStatus.textContent = "";
+  }
+  code.addEventListener("close", () => {
+    if (code.open) return;
+    if (codeCopy.hasAttribute("aria-disabled")) {
+      request++;
+      copyButtons.forEach(control => control.removeAttribute("aria-disabled"));
+    }
+    resetCodeCopy();
   });
   code.querySelector("a").addEventListener("click", () => {
     code.close();
@@ -1011,12 +1031,15 @@ if (citeButtons.length) {
 
   async function copyReference(event) {
     if (copy.hasAttribute("aria-disabled")) return;
-    const isLink = event.currentTarget === link;
+    const fromCode = event.currentTarget === codeCopy;
+    const isLink = fromCode || event.currentTarget === link;
     const source = event.currentTarget === plain ? text : bib;
     const id = ++request;
     clearTimeout(resetTimer);
     copyButtons.forEach(control => control.setAttribute("aria-disabled", "true"));
-    status.textContent = "Copying...";
+    if (fromCode) resetCodeCopy();
+    const feedback = fromCode ? codeStatus : status;
+    feedback.textContent = "Copying...";
     let copied = false;
     try {
       if (navigator.clipboard?.writeText && window.isSecureContext) {
@@ -1030,13 +1053,19 @@ if (citeButtons.length) {
     }
 
     // Do not announce a late response in another paper's dialog.
-    if (!dialog.open || request !== id) return;
+    if (!dialog.open || request !== id || (fromCode && !code.open)) return;
     copyButtons.forEach(control => control.removeAttribute("aria-disabled"));
     url.hidden = true;
-    if (copied) {
+    if (copied && fromCode) {
+      codeCopy.querySelector("img").hidden = true;
+      codeCopy.querySelector("span").hidden = false;
+      codeStatus.textContent = "Link copied";
+      resetTimer = setTimeout(resetCodeCopy, 1800);
+    } else if (copied) {
       status.textContent = isLink ? "Link copied" : source === text ? "Citation copied" : "BibTeX copied";
       resetTimer = setTimeout(() => { status.textContent = ""; }, 1800);
     } else if (isLink) {
+      if (fromCode) code.close();
       url.hidden = false;
       body.scrollTop = 0;
       url.focus({preventScroll: true});
