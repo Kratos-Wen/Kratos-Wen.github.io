@@ -11,7 +11,9 @@
   const demo = find('figcaption a[href$="#interedit"]');
   const startUrl = demo.getAttribute('href');
   const trails = find('input[type=checkbox]');
-  const play = find('button');
+  const play = find('.study-play');
+  const previous = find('.study-prev');
+  const nextFrame = find('.study-next');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const cursor=document.createElement('span');
   cursor.className='study-time';
@@ -54,6 +56,8 @@
       }
     }
     slider.value = index;
+    previous.setAttribute('aria-disabled', String(index === 0));
+    nextFrame.setAttribute('aria-disabled', String(index === last));
     const time=(index*frameMs/1000).toFixed(2);
     slider.setAttribute('aria-valuetext',time+' seconds');
     rail.style.setProperty('--moment',position(index));
@@ -73,6 +77,9 @@
     if (raf) pause();
     show(value);
   }
+  // Step from the requested frame so rapid taps aren't lost during decoding.
+  previous.onclick = () => { if (target > 0) stopAndShow(target - 1); };
+  nextFrame.onclick = () => { if (target < last) stopAndShow(target + 1); };
   play.onclick = () => {
     if (raf) return pause();
 

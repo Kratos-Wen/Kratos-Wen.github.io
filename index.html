@@ -26,7 +26,7 @@
     <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="256x256" />
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
     <link rel="stylesheet" href="assets/css/styles.css?v=312" />
-    <link rel="stylesheet" href="assets/css/motion.css" />
+    <link rel="stylesheet" href="assets/css/motion.css?v=313" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -253,7 +253,11 @@
                 <div class="study-actions">
                   <label><input type="checkbox" checked> Motion trails</label>
                   <output aria-live="off">0.00 s</output>
-                  <button type="button" aria-label="Play" title="Play"><img alt="" width="18" height="18" src="assets/icons/play.svg"></button>
+                  <div class="study-transport">
+                    <button type="button" class="study-prev" aria-label="Previous frame" title="Previous frame"><img alt="" width="18" height="18" src="assets/icons/chevron-left.svg"></button>
+                    <button type="button" class="study-play" aria-label="Play" title="Play"><img alt="" width="18" height="18" src="assets/icons/play.svg"></button>
+                    <button type="button" class="study-next" aria-label="Next frame" title="Next frame"><img alt="" width="18" height="18" src="assets/icons/chevron-right.svg"></button>
+                  </div>
                 </div>
               </figcaption>
               <div class="study-scene">
@@ -874,6 +878,6 @@
     <script src="assets/js/demo-data.js?v=305"></script>
     <script src="assets/js/demo-links.js?v=308"></script>
     <script src="assets/js/interactions.js?v=302"></script>
-    <script src="assets/js/motion.js"></script>
+    <script src="assets/js/motion.js?v=313"></script>
   </body>
 </html>
