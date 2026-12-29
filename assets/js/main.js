@@ -1024,36 +1024,60 @@ if (collaborationForm && inquiryEmail) {
 
   if (includePaper) {
     const field = includePaper.closest("label");
-    function selectPaper(key, name) {
-      paper = {name, url: "https://diwen.ai/publications.html#" + key};
-      field.querySelector("span").textContent = "Include paper: " + name;
-      field.hidden = false;
-      includePaper.checked = true;
+    const names = new Map();
+    const message = document.getElementById("message");
+    includePaper.autocomplete = "off";
+    function selectPaper(key, checked = true) {
+      const title = key && Object.hasOwn(citations, key) ? citationTitle(key) : null;
+      const name = names.get(key) || title?.split(": ")[0];
+      paper = name ? {name, url: "https://diwen.ai/publications.html#" + key} : null;
+      field.querySelector("span").textContent = paper ? "Include paper: " + name : "";
+      field.hidden = !paper;
+      includePaper.checked = Boolean(paper && checked);
       includePaper.dispatchEvent(new Event("input", {bubbles: true}));
     }
 
-    const requested = new URLSearchParams(location.search).get("paper");
+    function restorePaper() {
+      selectPaper(new URLSearchParams(location.search).get("paper"), !history.state?.omitPaper);
+    }
+    // Only the checkbox preference belongs to a history entry, never the draft.
+    includePaper.addEventListener("change", () => {
+      try {
+        history.replaceState({...history.state, omitPaper: !includePaper.checked}, "");
+      } catch {
+        // The current draft still reflects the checkbox in restricted browsers.
+      }
+    });
+
     const arrow = document.querySelector("#draft-link img");
     for (const link of document.querySelectorAll(".inquiry-topics .research-papers a")) {
       const key = link.hash.slice(1);
       const name = link.textContent.trim();
-      if (requested === key) selectPaper(key, name);
+      names.set(key, name);
       const discuss = document.createElement("a");
       discuss.className = "discuss-paper";
-      discuss.href = "#message";
+      discuss.href = "?paper=" + encodeURIComponent(key) + "#message";
       discuss.setAttribute("aria-label", "Discuss " + name);
       discuss.textContent = "Discuss";
       if (arrow) discuss.append(arrow.cloneNode());
       discuss.addEventListener("click", event => {
         if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        selectPaper(key, name);
+        event.preventDefault();
+        // Keep the live form intact while giving new tabs a self-contained link.
+        try {
+          if (location.href !== discuss.href) history.pushState(null, "", discuss.href);
+          else history.replaceState({...history.state, omitPaper: false}, "");
+        } catch {
+          // A denied history update must not discard the visitor's message.
+        }
+        selectPaper(key);
+        message.focus({preventScroll: true});
+        message.scrollIntoView();
       });
       link.after(discuss);
     }
-    if (!paper && requested && Object.hasOwn(citations, requested)) {
-      const title = citationTitle(requested);
-      if (title) selectPaper(requested, title.split(": ")[0]);
-    }
+    restorePaper();
+    window.addEventListener("popstate", restorePaper);
   }
 
   const preview = collaborationForm.querySelector(".draft-preview");
