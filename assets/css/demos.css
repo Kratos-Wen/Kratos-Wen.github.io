@@ -150,9 +150,14 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
 #frame-viewer canvas { flex: none; margin: auto; cursor: zoom-in; }
 #frame-viewer canvas.enlarged { cursor: grab; }
 #frame-viewer canvas.enlarged:active { cursor: grabbing; }
-@media (width < 390px) {
+@media (width < 434px) {
   .frame-caption { flex-basis: 100%; padding-block: 4px; }
   .frame-close { margin-left: auto; }
+}
+@media (width < 332px) {
+  #frame-viewer { width: calc(100% - 8px); }
+  .frame-tools { padding-inline: 2px; }
+  #frame-viewer .icon-button { flex-shrink: 1; }
 }
 #manual-link textarea { width: 100%; margin-top: 12px; font: inherit; resize: none; padding: 8px; }
 #demo-status.copied {

@@ -404,6 +404,7 @@
   const frameNext = viewer.querySelector('.frame-next');
   const frameShare = viewer.querySelector('.frame-share');
   const frameQr = viewer.querySelector('.frame-qr');
+  const frameDiscuss = viewer.querySelector('.frame-discuss');
   const zoomIn = viewer.querySelector('.frame-in');
   const zoomOut = viewer.querySelector('.frame-out');
   let magnification = 1;
@@ -449,6 +450,10 @@
   frameQr.addEventListener('click', () => {
     if (frameQr.getAttribute('aria-disabled') === 'true') return;
     showQr(frameLink());
+  });
+  frameDiscuss.addEventListener('click', () => {
+    if (frameDiscuss.getAttribute('aria-disabled') === 'true') return;
+    frameDiscuss.dispatchEvent(new CustomEvent('discussview', {detail: frameLink()}));
   });
   zoomIn.addEventListener('click', () => scaleFrame(2));
   zoomOut.addEventListener('click', () => scaleFrame(.5));
@@ -525,7 +530,7 @@
     token++;
     clearFeedback();
     frameFeedback.textContent = 'Loading...';
-    for (const button of [framePrev, frameNext, frameShare, frameQr]) button.setAttribute('aria-disabled', 'true');
+    for (const button of [framePrev, frameNext, frameShare, frameQr, frameDiscuss]) button.setAttribute('aria-disabled', 'true');
     video.currentTime = step.time;
   }
   framePrev.addEventListener('click', () => moveFrame(-1));
@@ -544,6 +549,7 @@
     labelStep(frameNext, 'Next', current.chapters[activeChapter + 1]);
     frameShare.removeAttribute('aria-disabled');
     frameQr.removeAttribute('aria-disabled');
+    frameDiscuss.removeAttribute('aria-disabled');
   }
   function inspectFrame() {
     if (!video.paused || viewer.open || video.error) return;
