@@ -221,8 +221,12 @@
     return target;
   }
   // Rotation can leave a correctly sized player below the old scroll position.
+  let frameWasVisible = false;
   function keepPlaybackVisible() {
-    if (video.paused || document.fullscreenElement || document.querySelector('dialog[open]')) return;
+    if (document.fullscreenElement || document.querySelector('dialog[open]')) return;
+    // Keep a paused moment in view, but don't pull readers back from the text or controls.
+    if (video.paused && (!frameWasVisible || !video.currentTime || video.error ||
+        (document.activeElement !== document.body && document.activeElement !== video))) return;
     const frame = video.getBoundingClientRect();
     if (frame.top < headerInset() || frame.bottom > innerHeight) frameChapter();
   }
@@ -610,7 +614,11 @@
     updateChapter();
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) video.pause(); });
-  new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) video.pause(); }, {threshold: 0.1}).observe(video);
+  new IntersectionObserver(entries => {
+    const entry = entries.at(-1);
+    frameWasVisible = entry.intersectionRatio >= 0.999;
+    if (!entry.isIntersecting) video.pause();
+  }, {threshold: [0.1, 0.999]}).observe(video);
   window.addEventListener('hashchange', render);
   const frameFeedback = viewer.querySelector('#frame-feedback');
   function clearFeedback() {
