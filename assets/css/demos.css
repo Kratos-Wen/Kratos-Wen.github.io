@@ -41,6 +41,7 @@
   color: var(--accent-dark);
   font: inherit;
   font-size: .9375rem;
+  line-height: 1.35;
   font-weight: 600;
 }
 .demo-actions :focus-visible { outline-offset: -2px; }
@@ -340,7 +341,7 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
   .demo-title-row .eyebrow { width: 100%; }
   .demo-title-row { column-gap: 6px; }
   .demo-actions { gap: 4px; }
-  .demo-actions :is(.demo-quick-paper, .cite-button) { padding: 0; font-size: .875rem; }
+  .demo-actions :is(.demo-quick-paper, .cite-button) { padding-inline: 4px; font-size: .875rem; }
 }
 @media (max-width: 370px) {
   .demo-title-row h2 { font-size: 22px; }
