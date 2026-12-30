@@ -297,6 +297,7 @@
       if (video.error || video.readyState >= 3 || video.ended) return;
       retry.removeAttribute('aria-disabled');
       if (viewer.open && video.seeking) viewer.close();
+      cancelInspection();
       message.textContent = 'Still loading video.';
       error.hidden = false;
     }, 8000);
@@ -320,15 +321,38 @@
     reloadVideo(pendingTime ?? video.currentTime);
     frameChapter();
   });
-  function seek(time) {
-    frameChapter();
+  let pendingInspection;
+  function cancelInspection() {
+    pendingInspection?.opener.removeAttribute('aria-busy');
+    pendingInspection = null;
+  }
+  // A slow seek must not open a dialog after the reader has moved on.
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' || event.key === 'Tab') cancelInspection();
+  });
+  document.addEventListener('pointerdown', cancelInspection, true);
+
+  function seek(time, opener = null) {
+    sharedFrame = null;
+    cancelInspection();
+    if (opener) {
+      pendingInspection = {time, opener};
+      opener.setAttribute('aria-busy', 'true');
+      video.pause();
+      video.preload = 'auto';
+    }
+    if (!opener?.matches(':focus-visible')) frameChapter();
     // Short screens may leave the activated button below the visible player.
     const active = document.activeElement;
-    if (chapters.contains(active) && active.matches(':focus-visible') &&
+    if (!opener && chapters.contains(active) && active.matches(':focus-visible') &&
         active.getBoundingClientRect().bottom > innerHeight + 1) video.focus({preventScroll: true});
     if (!error.hidden || video.error) reloadVideo(time);
     else if (video.readyState >= 1) { video.currentTime = Math.min(time, video.duration); pendingTime = null; }
     else pendingTime = time;
+    if (opener) {
+      watchBuffer();
+      return;
+    }
     const selected = current;
     video.play().catch(() => {
       if (current === selected && !video.error) status.textContent = 'Playback is paused.';
@@ -388,6 +412,7 @@
     const linkedTime = validTime && (view === undefined || focusArea) ? Number(param.slice(2)) : 0;
     const time = previous?.time ?? (returning ? resume.time : linkedTime);
     returnView = '';
+    cancelInspection();
     sharedFrame = focusArea && !previous && !returning ? focusArea.slice(1).map(Number) : null;
     token++;
     clearFeedback();
@@ -439,7 +464,20 @@
       summary.textContent = chapter.detail;
       // The play button already exposes this text through aria-describedby.
       summary.setAttribute('aria-hidden', 'true');
-      row.append(button, copy, summary);
+      row.append(button);
+      if (viewer.showModal && frameDetails[work.id]?.time === chapter.time) {
+        const zoom = document.createElement('button');
+        zoom.type = 'button';
+        zoom.className = 'chapter-inspect';
+        zoom.title = `Inspect ${chapter.label} at ${time.textContent}`;
+        zoom.setAttribute('aria-label', zoom.title);
+        zoom.setAttribute('aria-haspopup', 'dialog');
+        zoom.setAttribute('aria-controls', viewer.id);
+        zoom.append(inspect.querySelector('img').cloneNode());
+        zoom.addEventListener('click', () => seek(chapter.time, zoom));
+        row.append(zoom);
+      }
+      row.append(copy, summary);
       chapters.append(row);
     });
     document.querySelector('.demo-moments').hidden = work.chapters.length === 0;
@@ -633,14 +671,21 @@
       // A closed dialog has no layout. Use the last focus point from zoom or pan.
       returnView = magnification > 1 && video.paused && !video.seeking ? frameView(frameAnchor) : '';
       updateChapter();
-      const frame = video.getBoundingClientRect();
-      if (frame.top < headerInset() || frame.bottom > innerHeight) frameChapter(true);
-      // Native focus restoration can finish before close fires and the reader may already have tabbed on.
-      const opener = notes.contains(document.activeElement) ? document.activeElement
-        : detailOpener && notes.classList.contains('has-details') ? detailOpener : inspect;
-      const button = opener.getBoundingClientRect();
-      const returnToButton = !fromSharedView && button.top >= headerInset() && button.bottom <= innerHeight;
-      (returnToButton ? opener : video).focus({preventScroll: true});
+      // Keep keyboard navigation in the chapter list, even if the player is taller than the viewport.
+      if (chapters.contains(detailOpener) && document.activeElement.matches(':focus-visible')) {
+        const source = chapters.contains(document.activeElement) ? document.activeElement : detailOpener;
+        source.focus({preventScroll: true});
+        source.scrollIntoView({block: 'nearest', behavior: 'instant'});
+      } else {
+        const frame = video.getBoundingClientRect();
+        if (frame.top < headerInset() || frame.bottom > innerHeight) frameChapter(true);
+        // Native focus restoration can finish before close fires and the reader may already have tabbed on.
+        const opener = notes.contains(document.activeElement) ? document.activeElement
+          : detailOpener && notes.classList.contains('has-details') ? detailOpener : inspect;
+        const button = opener.getBoundingClientRect();
+        const returnToButton = !fromSharedView && button.top >= headerInset() && button.bottom <= innerHeight;
+        (returnToButton ? opener : video).focus({preventScroll: true});
+      }
     }
     detailOpener = null;
     canvas.width = canvas.height = 0;
@@ -749,11 +794,19 @@
       drawFrame();
       if (focusedDetail) fitFrame();
       else fitFrame(magnification, ...center);
+    } else if (pendingInspection && !video.seeking && video.readyState >= 2) {
+      const {time, opener} = pendingInspection;
+      cancelInspection();
+      if (video.paused && video.currentTime === time && !document.querySelector('dialog[open]')) {
+        detailOpener = opener;
+        inspectFrame();
+      }
     } else if (sharedFrame && viewer.showModal && video.readyState >= 2) {
       inspectFrame();
     }
   });
   video.addEventListener('play', () => {
+    if (!video.paused) cancelInspection();
     returnView = '';
     sharedFrame = null;
     updateChapter();
@@ -761,6 +814,7 @@
   video.addEventListener('pause', updateChapter);
   video.addEventListener('error', () => {
     if (!video.error) return;
+    cancelInspection();
     if (viewer.open) viewer.close();
     inspect.hidden = true;
     clearTimeout(waitTimer);
@@ -771,7 +825,12 @@
     error.hidden = false;
     updateChapter();
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) video.pause(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      cancelInspection();
+      video.pause();
+    }
+  });
   new IntersectionObserver(entries => {
     const entry = entries.at(-1);
     frameWasVisible = entry.intersectionRatio >= 0.999;

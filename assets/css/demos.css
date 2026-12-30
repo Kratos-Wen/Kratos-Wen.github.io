@@ -288,13 +288,16 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
   background: none;
   cursor: pointer;
 }
-.chapter-copy {
+.chapter-list > div:has(.chapter-inspect) { grid-template-columns: minmax(0, 1fr) 44px 44px; }
+.chapter-inspect, .chapter-copy {
   display: grid;
   place-items: center;
 }
+.chapter-inspect[aria-busy="true"] { cursor: progress; }
+.chapter-inspect[aria-busy="true"] img { opacity: .45; }
 .chapter-copy img { opacity: .6; }
 .chapter-copy:is(:hover, :focus-visible) img { opacity: 1; }
-.chapter-play[aria-current="true"] + .chapter-copy { background: var(--accent-soft); }
+.chapter-play[aria-current="true"] ~ button { background: var(--accent-soft); }
 .chapter-list .chapter-play {
   display: grid;
   grid-template-columns: 5.75ch minmax(0, 1fr);
