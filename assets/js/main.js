@@ -896,7 +896,10 @@ if (citeButtons.length) {
       <span aria-hidden="true" hidden>&#10003;</span>
     </button>
     <span class="visually-hidden" role="status"></span>
-    <div class="share-identity"><h2 class="share-name" id="paper-code-heading">Publication</h2></div>
+    <div class="share-identity">
+      <h2 class="share-name" id="paper-code-heading">Publication</h2>
+      <div class="qr-options" role="radiogroup" aria-label="Share destination" hidden></div>
+    </div>
     <div class="share-codes">
       <canvas width="820" height="820" role="img" aria-label="Publication QR code"></canvas>
     </div>
@@ -911,6 +914,7 @@ if (citeButtons.length) {
   const plain = dialog.querySelector(".cite-plain");
   const discuss = dialog.querySelector(".cite-discuss");
   const link = dialog.querySelector(".cite-link");
+  const destinations = code.querySelector(".qr-options");
   const codeCopy = code.querySelector(".paper-code-copy");
   const codeStatus = code.querySelector('[role="status"]');
   const copyButtons = [plain, copy, link, codeCopy];
@@ -942,7 +946,7 @@ if (citeButtons.length) {
 
   // One card for citation links and named figure views. Keep its copy target in sync with the QR.
   let selectCodeLink;
-  showPaperCode = async ({button, href, label, isCurrent, onError, selectLink, project}) => {
+  showPaperCode = async ({button, href, label, isCurrent, onError, selectLink, project, resources = []}) => {
     if (button.hasAttribute("aria-disabled")) return;
     button.setAttribute("aria-disabled", "true");
     try {
@@ -950,20 +954,46 @@ if (citeButtons.length) {
       if (!isCurrent()) return;
       const title = code.querySelector("a");
       const kind = project ? "Overview" : selectLink ? "Figure" : "Publication";
-      title.href = href;
       title.textContent = label;
       title.target = selectLink ? "_blank" : "_self";
       title.rel = "noopener";
-      selectCodeLink = selectLink;
       code.querySelector("h2").textContent = project || kind;
       code.querySelector("form button").setAttribute("aria-label", "Close " + kind.toLowerCase() + " QR code");
-      codeCopy.title = "Copy " + kind.toLowerCase() + " link";
-      codeCopy.setAttribute("aria-label", codeCopy.title);
       const canvas = code.querySelector("canvas");
-      canvas.setAttribute("aria-label", kind + " QR code");
-      QrCreator.render({
-        text: href, size: 820, quiet: 4, radius: 0, ecLevel: "M", background: "#fff"
-      }, canvas);
+      function draw(name, target) {
+        const description = name === "PDF" ? name : name.toLowerCase();
+        QrCreator.render({
+          text: target, size: 820, quiet: 4, radius: 0, ecLevel: "M", background: "#fff"
+        }, canvas);
+        title.href = target;
+        selectCodeLink = selectLink && (() => selectLink(target, description));
+        codeCopy.title = "Copy " + description + " link";
+        codeCopy.setAttribute("aria-label", codeCopy.title);
+        canvas.setAttribute("aria-label", name + " QR code");
+      }
+      destinations.replaceChildren();
+      destinations.hidden = !resources.length;
+      if (resources.length) {
+        for (const [name, target] of [[kind, href], ...resources]) {
+          const option = document.createElement("label");
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = "paper-destination";
+          radio.value = name;
+          radio.checked = name === kind;
+          radio.addEventListener("change", () => {
+            // A delayed clipboard response must not confirm a different selection.
+            request++;
+            copyButtons.forEach(control => control.removeAttribute("aria-disabled"));
+            clearTimeout(resetTimer);
+            resetCodeCopy();
+            draw(name, target);
+          });
+          option.append(radio, name);
+          destinations.append(option);
+        }
+      }
+      draw(kind, href);
       button.focus({preventScroll: true});
       code.showModal();
       code.scrollTop = 0;
@@ -1017,20 +1047,20 @@ if (citeButtons.length) {
     const href = "https://diwen.ai/" + link.hash;
     const share = qr.cloneNode(true);
     share.className = "icon-button selected-qr";
-    share.title = "Share " + project + " overview by QR code";
+    share.title = "Share " + project + " by QR code";
     share.setAttribute("aria-label", share.title);
     const row = document.createElement("div");
     row.className = "selected-meta";
     venue.before(row);
     row.append(venue, heading, share);
 
-    function selectLink() {
+    function selectLink(target = href, description = "overview") {
       const field = document.createElement("input");
       field.className = "cite-url";
       field.type = "url";
-      field.value = href;
+      field.value = target;
       field.readOnly = true;
-      field.setAttribute("aria-label", project + " overview link to copy");
+      field.setAttribute("aria-label", project + " " + description + " link to copy");
       field.addEventListener("blur", () => field.remove(), {once: true});
       row.after(field);
       field.focus();
@@ -1039,8 +1069,13 @@ if (citeButtons.length) {
 
     share.addEventListener("click", () => {
       share.focus({preventScroll: true});
+      const resources = [];
+      const pdf = article.querySelector('.paper-links a[href^="https://arxiv.org/pdf/"]');
+      const demo = article.querySelector('.paper-links a[href^="demos.html#"]');
+      if (pdf) resources.push(["PDF", pdf.href]);
+      if (demo) resources.push(["Demo", "https://diwen.ai/demos.html" + demo.hash]);
       showPaperCode({
-        button: share, href, project, label: citationTitle(cite.dataset.citeKey),
+        button: share, href, project, resources, label: citationTitle(cite.dataset.citeKey),
         isCurrent: () => document.activeElement === share,
         onError: selectLink, selectLink
       });

@@ -2131,6 +2131,12 @@ body.modal-open {
 }
 .paper-code canvas { display: block; width: 100%; height: auto; }
 .paper-code .share-name { font-size: min(1.4rem, 26px); }
+.paper-code .qr-options { margin-top: 10px; }
+.paper-code .qr-options:has(label:nth-child(3)) { grid-template-columns: 1.4fr 1fr 1fr; }
+@media (max-height: 520px) and (min-width: 520px) {
+  .paper-code .qr-options { margin-bottom: 10px; }
+}
+.paper-code .qr-options label { font-size: min(.9375rem, 17px); }
 .paper-code .share-details a {
   font-size: min(.9375rem, 19px);
   line-height: 1.4;
