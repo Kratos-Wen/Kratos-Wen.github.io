@@ -47,7 +47,7 @@
       </div>
       <div class="task-guide" role="group" hidden>
         <div></div>
-        <button class="figure-map" type="button" aria-label="Show full MICA architecture" title="Show full MICA architecture" hidden>
+        <button class="figure-map" type="button" aria-label="Show full figure" title="Show full figure" hidden>
           <img alt="" width="1200" height="900">
         </button>
         <p role="status"></p>
@@ -169,6 +169,7 @@
         }
       },
       refatomnet: {
+        locator: true,
         label: 'RefAtomNet architecture',
         previewHeight: 600,
         overview: 'RefAtomNet predicts one bounding box and multiple action labels for the person described.',
@@ -182,6 +183,7 @@
         }
       },
       gear8: {
+        locator: true,
         label: 'Gear8 training data',
         previewHeight: 540,
         overview: 'The top two rows show how we build training images. The bottom row shows test images only.',
@@ -195,6 +197,7 @@
         }
       },
       mica: {
+        locator: true,
         label: 'MICA architecture',
         overview: 'MICA combines visual evidence and a spoken question to guide an assembly worker.',
         regions: {
@@ -271,9 +274,17 @@
       scene.style.aspectRatio = crop.width + ' / 170';
     }
 
+    function figureCrop() {
+      if (tasks.hidden) return;
+      if (selectedTask) return activeGuide.regions[selectedTask];
+      // The overview uses the same content bounds as the homepage, excluding blank margins.
+      const height = activeGuide.previewHeight;
+      if (height) return {left: 0, top: (900 - height) / 2, width: 1200, height};
+    }
+
     // Use the full stage before scrollbars appear. Anchor zoom to a point in the image.
     function minimum() {
-      const example = activeGuide?.regions[selectedTask];
+      const example = figureCrop();
       if (example?.scene) {
         const width = stage.offsetWidth - 18;
         const height = stage.offsetHeight - 18;
@@ -292,6 +303,7 @@
         return Math.min(2, ratio);
       }
       if (example) {
+        if (!selectedTask) return Math.min(1, stage.offsetWidth / example.width, stage.offsetHeight / example.height);
         return Math.min(2, (stage.offsetWidth - 18) / example.width,
           (stage.offsetHeight - 18) / example.height);
       }
@@ -302,7 +314,7 @@
       const base = minimum();
       scale = Math.max(base, Math.min(2, next));
       image.style.width = Math.floor(image.naturalWidth * scale) + 'px';
-      const example = activeGuide?.regions[selectedTask];
+      const example = figureCrop();
       if (example) {
         const ratio = image.offsetWidth / image.naturalWidth;
         frame.style.width = Math.round(example.width * ratio) + 'px';
@@ -367,8 +379,11 @@
       target.style.setProperty('--region-height', region.height / height * 100 + '%');
     }
 
+    function canPreviewModule() {
+      return activeGuide?.locator && !tasks.hidden && !selectedTask && !stage.classList.contains('magnified');
+    }
     function moduleAt(event) {
-      if (activeGuide !== figureGuides.mica || selectedTask || stage.classList.contains('magnified')) return;
+      if (!canPreviewModule()) return;
       const rect = image.getBoundingClientRect();
       const x = (event.clientX - rect.left) * image.naturalWidth / rect.width;
       const y = (event.clientY - rect.top) * image.naturalHeight / rect.height;
@@ -384,14 +399,12 @@
       highlighted = key;
       frame.classList.toggle('region-marked', !!key);
       if (key) {
-        markRegion(frame, activeGuide.regions[key]);
+        markRegion(frame, activeGuide.regions[key], activeGuide.previewHeight);
         tasks.querySelector(`[data-region="${key}"]`).classList.add('previewing');
       }
     }
     function previewButton(button) {
-      if (activeGuide === figureGuides.mica && !selectedTask && !stage.classList.contains('magnified')) {
-        previewModule(button?.dataset.region);
-      }
+      if (canPreviewModule()) previewModule(button?.dataset.region);
     }
     tasks.addEventListener('focusin', event => previewButton(event.target));
     tasks.addEventListener('focusout', () => previewModule());
@@ -412,8 +425,10 @@
       const example = activeGuide.regions[key];
       showScene(example?.scene);
       previewModule();
-      map.hidden = !example || activeGuide !== figureGuides.mica;
+      map.hidden = !example || !activeGuide.locator;
       if (!map.hidden) {
+        map.title = 'Show full ' + activeGuide.label;
+        map.setAttribute('aria-label', map.title);
         map.querySelector('img').src = image.src;
         markRegion(map, example);
       }
@@ -513,7 +528,7 @@
       if (selectedTask || scale > minimum()) return reset();
       const key = moduleAt(event);
       if (key) return selectTask(key);
-      const rect = image.getBoundingClientRect();
+      const rect = frame.getBoundingClientRect();
       zoom(scale < 0.75 ? 1 : 1.5, (event.clientX - rect.left) / rect.width,
         (event.clientY - rect.top) / rect.height);
     });
@@ -568,7 +583,7 @@
         shortcuts = document.createElement('div');
         shortcuts.setAttribute('role', 'group');
         shortcuts.setAttribute('aria-label', config.label);
-        const showRegions = !!expand.closest('.region-preview');
+        const showRegions = config.locator;
         shortcuts.className = showRegions ? 'figure-regions' : 'microg-examples';
         for (const button of regionButtons(config)) {
           const region = config.regions[button.dataset.region];
