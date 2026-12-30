@@ -176,6 +176,19 @@
   function headerInset() {
     return getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
   }
+  // Keep keyboard focus clear of the sticky header, even when tabbing faster than smooth scrolling.
+  function revealControl(control) {
+    if (!control.matches(':focus-visible')) return;
+    const top = headerInset() + 8;
+    const bottom = document.documentElement.clientHeight - 8;
+    const box = control.getBoundingClientRect();
+    if (box.top < top) window.scrollBy({top: box.top - top, behavior: 'instant'});
+    else if (box.bottom > bottom) window.scrollBy({top: box.bottom - bottom, behavior: 'instant'});
+  }
+  workspace.addEventListener('focusin', event => {
+    if (event.target.matches('button, a, input, select')) revealControl(event.target);
+  });
+
   function fitDirectory() {
     // Reserve the tallest chapter note and any labels before positioning a linked frame.
     const context = notes.offsetHeight + comparison.offsetHeight + 12;
@@ -769,6 +782,7 @@
         const source = activeChapterButton || detailOpener;
         source.focus({preventScroll: true});
         source.scrollIntoView({block: 'nearest', behavior: 'instant'});
+        revealControl(source);
       } else {
         const frame = video.getBoundingClientRect();
         if (frame.top < headerInset() || frame.bottom > innerHeight) frameChapter(true);
