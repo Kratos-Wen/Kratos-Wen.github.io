@@ -37,7 +37,10 @@
       <div class="figure-stage" role="region" aria-label="Figure" tabindex="0">
         <div class="figure-pending" hidden>
           <img alt="">
-          <span role="status"></span>
+          <div class="figure-load-state">
+            <span role="status"></span>
+            <button type="button" class="text-link figure-retry" hidden>Retry</button>
+          </div>
         </div>
         <div class="figure-scene" hidden><img alt="" draggable="false"></div>
         <div class="figure-frame"><img class="figure-image" alt="" draggable="false"></div>
@@ -72,6 +75,7 @@
     const pending = stage.querySelector('.figure-pending');
     const preview = pending.querySelector('img');
     const status = pending.querySelector('span');
+    const retry = pending.querySelector('.figure-retry');
     const guide = dialog.querySelector('.figure-guide');
     const tasks = dialog.querySelector('.task-guide');
     const pair = dialog.querySelector('.corruption-pair');
@@ -80,7 +84,7 @@
     const zoomTools = dialog.querySelector('.figure-zoom');
     const note = tasks.querySelector('p');
     const map = tasks.querySelector('.figure-map');
-    let fallback = null;
+    let originalUrl, detailUrl, fallback;
     const zoomIn = dialog.querySelector('.zoom-in');
     const zoomOut = dialog.querySelector('.zoom-out');
     const fit = dialog.querySelector('.zoom-fit');
@@ -547,7 +551,21 @@
       if (tasks.hidden) zoom(0);
       else selectTask(null);
     }
+    function loadFigure() {
+      status.textContent = 'Loading full-size image…';
+      fallback = detailUrl ? originalUrl : null;
+      image.src = detailUrl || originalUrl;
+      dialog.querySelector('.figure-original').href = image.src;
+    }
+
+    retry.addEventListener('click', () => {
+      if (retry.hasAttribute('aria-disabled')) return;
+      retry.setAttribute('aria-disabled', 'true');
+      loadFigure();
+    });
+
     image.addEventListener('load', () => {
+      const restoreFocus = document.activeElement === retry;
       guide.hidden = !fallback || image.naturalWidth !== 2370 || image.naturalHeight !== 900;
       activeGuide = figureGuides[image.dataset.figure];
       tasks.hidden = !activeGuide || image.naturalWidth !== 1200 || image.naturalHeight !== 900;
@@ -588,6 +606,7 @@
           });
         }
       }
+      if (restoreFocus) (stage.hidden ? pair.querySelector('select') : stage).focus({preventScroll: true});
     });
     image.addEventListener('error', () => {
       if (fallback) {
@@ -597,6 +616,8 @@
         return;
       }
       status.textContent = 'Full-size image unavailable.';
+      retry.removeAttribute('aria-disabled');
+      retry.hidden = false;
     });
     fit.addEventListener('click', reset);
     zoomIn.addEventListener('click', () => step(1));
@@ -613,7 +634,7 @@
       new ResizeObserver(refit).observe(stage, {box: 'border-box'});
     } else window.addEventListener('resize', refit);
     dialog.addEventListener('keydown', (event) => {
-      if (event.target === field || stage.hidden || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.target === field || stage.hidden || image.hidden || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === '+' || event.key === '=') step(1);
       else if (event.key === '-') step(-1);
       else if (event.key === '0') reset();
@@ -784,13 +805,14 @@
       pending.hidden = false;
       preview.hidden = !source.naturalWidth || source.currentSrc === url;
       if (!preview.hidden) preview.src = source.currentSrc;
-      status.textContent = 'Loading full-size image…';
+      retry.hidden = true;
+      retry.removeAttribute('aria-disabled');
       selectedTask = null;
       compareSamples(false);
       guide.hidden = tasks.hidden = compare.hidden = true;
       image.dataset.figure = source.dataset.figure || '';
-      fallback = source.dataset.impactDetail ? url : null;
-      image.src = source.dataset.impactDetail || url;
+      originalUrl = url;
+      detailUrl = source.dataset.impactDetail;
       image.alt = source.alt || source.getAttribute('aria-label');
       const title = dialog.querySelector('#figure-title');
       title.textContent = heading.textContent;
@@ -800,7 +822,7 @@
       const paperLink = dialog.querySelector('.figure-paper');
       paperLink.hidden = !paper;
       if (paper) paperLink.href = paper.href;
-      dialog.querySelector('.figure-original').href = image.src;
+      loadFigure();
       document.body.classList.add('figure-open');
       dialog.showModal();
     }

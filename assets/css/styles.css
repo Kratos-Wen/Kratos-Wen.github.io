@@ -2862,12 +2862,31 @@ body.figure-open {
 }
 
 .figure-pending img {
+  min-height: 0;
+  min-width: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
-.figure-pending span { padding: 8px; }
+.figure-load-state {
+  position: relative;
+  background: white;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 8px;
+}
+
+.figure-pending img[hidden] + .figure-load-state {
+  grid-row: 1 / -1;
+}
+
+.figure-retry { min-height: 44px; cursor: pointer; }
+.figure-retry[aria-disabled] { color: var(--muted); cursor: progress; }
 
 .figure-stage:focus-visible { outline-offset: -3px; }
 
