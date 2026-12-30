@@ -1148,8 +1148,10 @@ if (citeButtons.length) {
     if (!selectCodeLink) code.close();
     document.body.classList.remove("modal-open");
     clearTimeout(resetTimer);
-    // A queued close event must not pull the reader back from a new paper.
-    if (location.hash === triggerHash) trigger?.focus({preventScroll: true});
+    // Native restoration may already have run and the reader may have tabbed on.
+    if (location.hash === triggerHash && document.activeElement === document.body) {
+      trigger?.focus({preventScroll: true});
+    }
   });
 
   function selectReference(source) {

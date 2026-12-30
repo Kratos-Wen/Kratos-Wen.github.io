@@ -1844,22 +1844,36 @@ html:has(.citation-list > li:target, .publication:target) { scroll-behavior: aut
   .citation-list li { scroll-margin-top: calc(30px + 3.5rem); }
 }
 
-.citation-list li:target {
-  position: relative;
-  isolation: isolate;
-}
-
-.citation-list li:target::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -0.35rem max(-0.5rem, -8px) -0.35rem 0;
-  border-inline-end: 3px solid var(--accent);
-  background: var(--surface-muted);
-  pointer-events: none;
-}
-
 @media screen {
+  /* Connect each paper to its actions, including the number in the left gutter. */
+  .citation-list { --reading-tint: color-mix(in srgb, var(--accent-soft) 65%, var(--surface)); }
+  .citation-list li:has(:focus-visible) { --reading-row: var(--reading-tint); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .publication-archive:not(:has(.citation-list :focus-visible)) .citation-list li:hover {
+      --reading-row: var(--reading-tint);
+    }
+  }
+
+  .citation-list li {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .citation-list li::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -0.35rem max(-0.5rem, -8px) -0.35rem -1.45rem;
+    background: var(--reading-row, transparent);
+    pointer-events: none;
+  }
+
+  .citation-list li:target::before {
+    border-inline-end: 3px solid var(--accent);
+    background: var(--reading-row, var(--surface-muted));
+  }
+
   /* Keep the year legible when the shared paper starts a year's list. */
   .citation-list li:first-child:target { scroll-margin-top: calc(69px + 3rem); }
   @media (max-width: 860px), (max-width: 53.75em) {
