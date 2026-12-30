@@ -171,7 +171,17 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
   padding: 4px;
   border-bottom: 1px solid var(--line);
 }
-.frame-caption > * { grid-area: 1 / 1; align-self: center; }
+.frame-caption > :is(strong, #frame-feedback) { grid-area: 1 / 1; }
+.frame-paper {
+  grid-area: 1 / 2;
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
 .frame-caption:has(#frame-feedback:not(:empty)) strong { opacity: 0; }
 #frame-feedback { color: var(--accent-dark); font-weight: 600; }
 #frame-viewer .icon-button { width: 44px; height: 44px; flex-basis: 44px; border: 0; }
@@ -179,7 +189,11 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
 #frame-viewer :focus-visible { outline-offset: -3px; }
 .frame-caption {
   display: grid;
-  flex: 1 1 102px;
+  flex: 1 1 164px;
+  grid-template-columns: minmax(0, auto) max-content;
+  align-items: center;
+  justify-content: start;
+  column-gap: 12px;
   padding-inline: 6px;
   font-size: min(.9375rem, 19px);
   line-height: 1.4;
@@ -247,8 +261,8 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
 #frame-viewer canvas { flex: none; margin: auto; cursor: zoom-in; }
 #frame-viewer canvas.enlarged { cursor: grab; }
 #frame-viewer canvas.enlarged:active { cursor: grabbing; }
-@media (width < 434px) {
-  .frame-caption { flex-basis: 100%; padding-block: 4px; }
+@media (width < 496px) {
+  .frame-caption { flex-basis: 100%; justify-content: space-between; }
   .frame-close { margin-left: auto; }
 }
 @media (width < 332px) {

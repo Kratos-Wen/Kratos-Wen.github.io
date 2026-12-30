@@ -220,13 +220,16 @@
     notes.append(note);
     return description.id;
   }
+  function publicationHref(time, view) {
+    const query = time || view ? `?demo=${current.id}&t=${time}${view}` : '';
+    return `publications.html${query}#${current.key}`;
+  }
   function updateChapter() {
     if (!current) return;
     const seconds = pendingTime ?? video.currentTime;
     const {label, seconds: start} = demoPosition(current.id, seconds, !video.paused);
-    const query = (start || returnView) && !video.ended && !video.error
-      ? `?demo=${current.id}&t=${start}${returnView}` : '';
-    record.href = `publications.html${query}#${current.key}`;
+    record.href = video.ended || video.error
+      ? publicationHref(0, '') : publicationHref(start, returnView);
     if (clock.textContent !== label) clock.textContent = label;
     const found = current.chapters.findLastIndex((chapter) => seconds >= chapter.time);
     const showDetails = video.paused && Boolean(detailsAt(seconds)) &&
@@ -374,7 +377,8 @@
   // Back/Forward can rebuild the document instead of restoring it from cache.
   window.addEventListener('pagehide', () => {
     if (!current || video.ended || video.error || video.readyState < 1) return;
-    markVisit({id: current.id, time: video.currentTime});
+    const view = viewer.open && !video.seeking ? [magnification, ...frameAnchor.map(n => n * 1000)] : null;
+    markVisit({id: current.id, time: video.currentTime, view});
   });
   let sharedFrame, returnView = '';
   function render() {
@@ -413,7 +417,8 @@
     const time = previous?.time ?? (returning ? resume.time : linkedTime);
     returnView = '';
     cancelInspection();
-    sharedFrame = focusArea && !previous && !returning ? focusArea.slice(1).map(Number) : null;
+    sharedFrame = returning ? resume.view : null;
+    if (focusArea && !previous && !returning) sharedFrame = focusArea.slice(1).map(Number);
     token++;
     clearFeedback();
     if (manual.open) manual.close();
@@ -559,6 +564,7 @@
   function detailsAt(time) {
     return frameDetails.find(detail => detail.id === current.id && detail.time === time);
   }
+  const framePaper = viewer.querySelector('.frame-paper');
   const framePrev = viewer.querySelector('.frame-prev');
   const frameNext = viewer.querySelector('.frame-next');
   const frameShare = viewer.querySelector('.frame-share');
@@ -568,9 +574,11 @@
   const zoomOut = viewer.querySelector('.frame-out');
   let magnification = 1;
   let frameAnchor, fittedStage, frameVisit, fromSharedView, detailOpener;
-  function updateAnnotation() {
+  function updateFrameLinks() {
+    if (video.seeking) return;
+    const view = currentView();
+    framePaper.href = publicationHref(demoPosition(current.id, video.currentTime).seconds, view);
     if (annotations.hidden) return;
-    const view = frameView(frameAnchor);
     for (const button of targets) {
       const selected = String(view === '&view=' + button.dataset.view);
       if (button.getAttribute('aria-pressed') !== selected) button.setAttribute('aria-pressed', selected);
@@ -601,7 +609,7 @@
     stage.scrollLeft = canvas.offsetWidth * x - stage.clientWidth / 2;
     stage.scrollTop = canvas.offsetHeight * y - stage.clientHeight / 2;
     frameAnchor = [x, y];
-    updateAnnotation();
+    updateFrameLinks();
     fittedStage = {width: stage.clientWidth, height: stage.clientHeight, left: stage.scrollLeft, top: stage.scrollTop};
     zoomIn.setAttribute('aria-disabled', String(magnification === 8));
     zoomOut.setAttribute('aria-disabled', String(magnification === 1));
@@ -618,12 +626,13 @@
     const center = point.map(value => Math.round(value * 1000));
     return '&view=' + [magnification, ...center].join(',');
   }
+  function currentView() {
+    // A tall viewport can clamp the scroll position above the selected annotation.
+    return frameView(annotations.hidden ? frameCenter() : frameAnchor);
+  }
   function frameLink() {
     const {seconds: time, url: base} = demoPosition(current.id, video.currentTime);
-    // A tall viewport can clamp the scroll position above the selected annotation.
-    const point = annotations.hidden ? frameCenter() : frameAnchor;
-    const url = base + '&t=' + time + frameView(point);
-    return {time, url};
+    return {time, url: base + '&t=' + time + currentView()};
   }
   frameShare.addEventListener('click', () => {
     if (frameShare.getAttribute('aria-disabled') === 'true') return;
@@ -664,7 +673,7 @@
         stage.clientHeight !== fittedStage.height) return;
     if (stage.scrollLeft === fittedStage.left && stage.scrollTop === fittedStage.top) return;
     frameAnchor = frameCenter();
-    updateAnnotation();
+    updateFrameLinks();
     fittedStage.left = stage.scrollLeft;
     fittedStage.top = stage.scrollTop;
   });
@@ -731,6 +740,7 @@
     token++;
     clearFeedback();
     frameFeedback.textContent = 'Loading...';
+    framePaper.removeAttribute('href');
     for (const button of [framePrev, frameNext, frameShare, frameQr, frameDiscuss]) button.setAttribute('aria-disabled', 'true');
     video.currentTime = step.time;
   }
@@ -760,6 +770,8 @@
       });
     }
     viewer.querySelector('#frame-label').textContent = subject + ' · ' + label;
+    framePaper.setAttribute('aria-label', 'Paper and citation for ' + current.name);
+    framePaper.title = current.paperTitle || current.name;
     frameNote.scrollTop = 0;
     labelStep(framePrev, 'Previous', current.chapters[activeChapter - 1]);
     labelStep(frameNext, 'Next', current.chapters[activeChapter + 1]);
