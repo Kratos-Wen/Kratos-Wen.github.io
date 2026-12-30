@@ -853,6 +853,18 @@ h3 {
 
 .resource-list .resource-name { justify-self: start; font-weight: 700; }
 
+.resource-list a,
+.resource-alternative a {
+  scroll-margin-block: max(86px, 5rem) 12px;
+}
+
+.resource-links .resource-match {
+  color: var(--warm);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+}
+
 .resource-links {
   display: flex;
   flex-wrap: wrap;

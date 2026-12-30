@@ -140,7 +140,7 @@ function researchLink(input) {
   }
   const url = new URL(/^https?:/i.test(input) ? input : 'https://' + input);
   const resource = researchResource(url)?.key;
-  if (resource) return {resource};
+  if (resource) return {resource, anchor: url.hash};
   if (!/^(?:www\.)?(?:diwen\.ai|kratos-wen\.github\.io)$/.test(url.host)) return;
   if (url.pathname === '/publications.html' && url.hash) return publicationLink(url);
   if (url.pathname !== '/demos.html' || typeof researchDemos === 'undefined') return;
@@ -250,6 +250,7 @@ function setDemoMoment(link, work, position, label, action) {
       ['demo', 'demo'], ['demos', 'demo'], ['code', 'code'],
       ['dataset', 'dataset'], ['datasets', 'dataset'], ['project', 'project'], ['projects', 'project']
     ]);
+    const linkType = link => normalize(link.textContent).replace(/^request /, '');
     const rows = [...section.querySelectorAll('.resource-list li')].map(row => {
       const name = row.querySelector('.resource-name');
       const topic = row.querySelector('span');
@@ -259,7 +260,7 @@ function setDemoMoment(link, work, position, label, action) {
       const code = row.querySelector('a[href^="https://github.com/"][aria-label^="Code"]');
       const links = row.querySelectorAll('.resource-links a');
       const {keys: resources, names} = researchResources(links);
-      const types = new Set(Array.from(links, link => normalize(link.textContent).replace(/^request /, '')));
+      const types = new Set(Array.from(links, linkType));
       const prefix = title.match(/^([\w+-]+):/);
       const projects = new Set([name.textContent, ...names].map(normalize));
       if (prefix) projects.add(normalize(prefix[1]));
@@ -318,10 +319,26 @@ function setDemoMoment(link, work, position, label, action) {
       status.append(links);
     }
 
+    function highlightLinks(row, kinds, linked) {
+      const links = [...row.querySelectorAll('.resource-links a')];
+      if (linked?.resource) {
+        // A dataset and its code may point to different sections of one repository.
+        const candidates = links.filter(link => researchResources([link]).keys.has(linked.resource));
+        const target = candidates.find(link => link.hash && link.hash === linked.anchor)
+          || candidates.find(link => !link.hash) || candidates[0];
+        target?.classList.add('resource-match');
+        return;
+      }
+      for (const link of links) {
+        if (kinds.includes(linkType(link))) link.classList.add('resource-match');
+      }
+    }
+
     let restoreDemo, resourceQuery = '';
     function filter() {
       restoreDemo?.();
       restoreDemo = null;
+      section.querySelectorAll('.resource-match').forEach(link => link.classList.remove('resource-match'));
       const search = publisherQuery(input.value);
       const value = search.trim();
       const linked = researchLink(value);
@@ -337,7 +354,7 @@ function setDemoMoment(link, work, position, label, action) {
       const excerpt = !linked && !exact && titleExcerpt(value);
       // Only treat resource labels as filters in ordinary keyword searches.
       const requested = linked || exact || excerpt ? [] : words.filter(word => typeWords.has(word));
-      const kinds = requested.map(word => typeWords.get(word));
+      const kinds = linked?.work ? ['demo'] : requested.map(word => typeWords.get(word));
       const terms = kinds.length ? words.filter(word => !typeWords.has(word)) : words;
       const projectTerms = terms.filter(term => projectNames.has(term));
       let matches = 0;
@@ -351,7 +368,10 @@ function setDemoMoment(link, work, position, label, action) {
         row.hidden = !matched;
         const description = matched && !linked && (exact || excerpt || !direct) ? title : summary;
         if (topic.textContent !== description) topic.textContent = description;
-        if (matched) matches++;
+        if (matched) {
+          matches++;
+          if (kinds.length || linked?.resource) highlightLinks(row, kinds, linked);
+        }
       }
 
       // Keep the user's disclosure state intact while showing matches from the full list.
@@ -413,7 +433,15 @@ function setDemoMoment(link, work, position, label, action) {
 
     input.addEventListener('input', update);
     input.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && !event.isComposing && input.value) {
+      if (event.isComposing || event.keyCode === 229 || !input.value) return;
+      if (event.key === 'Enter' && input.value.trim() && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+        const target = section.querySelector('.resource-match')
+          || section.querySelector('.resource-list li:not([hidden]) .resource-name, .resource-alternative a');
+        if (!target) return;
+        event.preventDefault();
+        target.focus({preventScroll: true});
+        target.scrollIntoView({block: 'nearest', behavior: 'instant'});
+      } else if (event.key === 'Escape') {
         event.preventDefault();
         reset();
       }
