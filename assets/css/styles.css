@@ -162,7 +162,7 @@ img {
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 240px;
-  grid-template-areas: "heading portrait" "question portrait" "copy portrait";
+  grid-template-areas: "heading portrait" "bio portrait" "question portrait" "copy portrait";
   column-gap: 64px;
   align-items: start;
   padding-top: 40px;
@@ -181,6 +181,43 @@ img {
   font-size: 3.75rem;
   font-weight: 500;
   color: #153d39;
+}
+
+.affiliation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 6px 0 0;
+  font-size: 1rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.affiliation a {
+  position: relative;
+  min-width: 36px;
+  max-width: 100%;
+  min-height: 28px;
+  font-weight: 600;
+}
+
+.affiliation a + a::before {
+  content: "\00b7" / "";
+  position: absolute;
+  right: 100%;
+  width: 1.5rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.affiliation abbr { display: none; }
+@container identity (width < 24rem) {
+  .affiliation a span { display: none; }
+  .affiliation abbr { display: inline; }
+}
+@container identity (width < 10rem) {
+  .affiliation a + a::before { display: none; }
+  .affiliation { column-gap: 0.75rem; }
 }
 
 .hero-copy {
@@ -249,7 +286,7 @@ h3 {
   font-size: 1.45rem;
   line-height: 1.5;
   max-width: 700px;
-  margin-bottom: 1.25rem;
+  margin-bottom: 0;
 }
 
 .hero .lead a {
@@ -264,6 +301,9 @@ h3 {
 }
 
 .hero .bio {
+  grid-area: bio;
+  margin: 0;
+  text-wrap: pretty;
   font-size: 0.95rem;
   max-width: 700px;
 }
@@ -3022,10 +3062,13 @@ body.figure-open {
 @media (max-width: 860px) {
   .hero {
     grid-template-columns: minmax(0, 1fr) 160px;
-    grid-template-areas: "heading portrait" "question question" "copy copy";
+    grid-template-areas: "heading portrait" "bio portrait" "question question" "copy copy";
     column-gap: 24px;
     align-items: center;
   }
+
+  .hero-heading { align-self: end; }
+  .hero .bio { align-self: start; }
 
   .publication,
   .publication-list.compact .publication {
@@ -3072,14 +3115,8 @@ body.figure-open {
   }
 
   .hero .lead {
-    margin-top: 8px;
+    margin-top: 14px;
     font-size: 1.25rem;
-    margin-bottom: 12px;
-  }
-
-  .hero .bio {
-    font-size: 0.95rem;
-    margin-bottom: 0;
   }
 
   h2 {
@@ -3127,15 +3164,18 @@ body.figure-open {
 /* Keep the question beside the portrait only when there is room for both. */
 @media (min-width: 30em) and (max-width: 860px) {
   .hero {
-    grid-template-areas: "heading portrait" "question portrait" "copy copy";
+    grid-template-areas: "heading portrait" "bio portrait" "question portrait" "copy copy";
     padding-top: 20px;
   }
-  .hero-heading { align-self: end; }
-  .hero .lead {
-    align-self: start;
-    margin-bottom: 0;
+  .hero .lead { align-self: start; }
+}
+
+@media (max-width: 860px) and (width < 22em) {
+  .hero {
+    grid-template-areas: "heading portrait" "bio bio" "question question" "copy copy";
   }
-  .hero-copy { margin-top: 16px; }
+  .hero-heading { align-self: center; }
+  .hero .bio { margin-top: 8px; }
 }
 
 @media (min-width: 561px) and (max-width: 860px) and (max-height: 340px) {
@@ -3196,14 +3236,10 @@ body.figure-open {
   text-align: center;
 }
 
-.hero .lead,
-.hero .bio {
-  text-wrap: balance;
-}
+.hero .lead { text-wrap: balance; }
 .hero .lead a,
 .hero .bio span,
-.hero .bio a[href*="scholar.google"],
-.hero .bio a[href*="cvhci"] {
+.hero .bio a {
   display: inline-block;
   max-width: 100%;
   vertical-align: top;
@@ -3215,8 +3251,8 @@ body.figure-open {
 }
 
 /* Let a long name wrap with its period when enlarged text fills the column. */
-@container (width < 12rem) {
-  .hero .bio a[href*="scholar.google"] { display: inline; }
+@media (width < 22em) {
+  .hero .bio a { display: inline; }
 }
 
 .primary-profile-links .link-icon svg {
