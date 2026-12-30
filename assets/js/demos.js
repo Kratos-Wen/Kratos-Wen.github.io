@@ -63,11 +63,11 @@
     const venue = typeof citations !== 'undefined' && citations[work.key]?.proceedings;
     const doi = venue && citationDoi(work.key);
     document.querySelector('#demo-proceedings').textContent = doi ? venue : '';
-    document.querySelector('#demo-paper').textContent = doi ? 'arXiv' : 'Paper';
     for (const kind of ['proceedings', 'paper', 'code', 'dataset']) {
       const href = kind === 'proceedings' ? doi && 'https://doi.org/' + doi : work[kind];
       const selector = kind === 'paper' ? '#demo-paper, .demo-quick-paper' : '#demo-' + kind;
       for (const link of document.querySelectorAll(selector)) {
+        if (kind === 'paper') link.textContent = doi ? 'arXiv' : 'Paper';
         link.hidden = !href || href === record.getAttribute('href');
         if (link.hidden) link.removeAttribute('href');
         else link.href = href;

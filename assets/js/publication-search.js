@@ -90,8 +90,7 @@
         projectNames.add(key);
       }
       const bylineNames = authors ? authors.split('; ').map(indexName) : [];
-      const paper = links.find(a => a.textContent.trim() === 'Paper') ||
-        links.find(a => a.textContent.trim() === 'PDF');
+      const paper = links.find(a => ['Proceedings', 'Paper', 'PDF'].includes(a.textContent.trim()));
       if (paper && !title.querySelector('a')) {
         const link = document.createElement('a');
         link.href = paper.href;
@@ -390,6 +389,7 @@
       const key = projectKey(word);
       // Match INSPECT as a project, not as the first letters of "inspection".
       if (projectNames.has(key) && !paper.projects.has(key) && key !== paper.family) return false;
+      if (word === 'paper' && paper.resources.has('Proceedings')) return true;
       if (paper.text.includes(word)) return true;
       if (id && paper.ids.includes(id)) {
         hints.add(id.replace('arxiv:', 'arXiv:').replace('doi:', 'DOI: '));

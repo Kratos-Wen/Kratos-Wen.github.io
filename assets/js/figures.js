@@ -533,7 +533,7 @@
       title.textContent = heading.textContent;
       title.scrollTop = 0;
       const paper = heading.querySelector('a') || [...heading.parentElement.querySelectorAll('.citation-actions a')]
-        .find(link => link.textContent.trim() === 'Paper');
+        .find(link => ['Proceedings', 'Paper'].includes(link.textContent.trim()));
       const paperLink = dialog.querySelector('.figure-paper');
       paperLink.hidden = !paper;
       if (paper) paperLink.href = paper.href;
