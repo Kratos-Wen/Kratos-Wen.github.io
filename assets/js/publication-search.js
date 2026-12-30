@@ -62,6 +62,7 @@ let registerFigureSearch;
 
     // Single-token title prefixes, repository names and explicit aliases are the only names we can join across spaces.
     const projectNames = new Set();
+    const publicProjects = new Map();
     const projectKey = word => word.replaceAll('-', '');
 
     const venueCodes = new Set();
@@ -87,6 +88,10 @@ let registerFigureSearch;
         if (!normalize(heading).includes(normalize(aliases[0]))) projectName = aliases[0];
       }
       if (prefix) labels.push(prefix[1]);
+      // Repository aliases help matching, but suggest only names published in the archive.
+      for (const name of [prefix?.[1], project?.split(' ')[0]]) {
+        if (name) publicProjects.set(projectKey(normalize(name)), name);
+      }
       for (const label of labels) {
         const key = projectKey(normalize(label));
         projects.set(key, label);
@@ -451,6 +456,41 @@ let registerFigureSearch;
       return false;
     }
 
+    // Allow one typo. For short acronyms only accept adjacent letter swaps.
+    function oneEdit(a, b) {
+      if (a === b || Math.abs(a.length - b.length) > 1) return false;
+      if (a.length > b.length) return oneEdit(b, a);
+      let i = 0;
+      while (i < a.length && a[i] === b[i]) i++;
+      if (a.length < b.length) return b.length >= 5 && a.slice(i) === b.slice(i + 1);
+      return (a.length >= 5 && a.slice(i + 1) === b.slice(i + 1)) ||
+        (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+    }
+
+    function projectSuggestion() {
+      const input = normalize(query.value.trim());
+      if (!/^[a-z0-9][a-z0-9+ -]{3,47}$/.test(input)) return;
+      const parts = input.split(/ +/);
+      const isFilter = word => /^20\d{2}$/.test(word) || resourceWords.has(word);
+      const nameParts = parts.filter(word => !isFilter(word));
+      const key = projectKey(nameParts.join(''));
+      if (key.length < 4 || projectNames.has(key)) return;
+      let suggestion;
+      for (const [candidate, name] of publicProjects) {
+        if (!oneEdit(key, candidate)) continue;
+        const corrected = [name, ...parts.filter(isFilter)].join(' ');
+        const words = terms(normalize(corrected));
+        if (!papers.some(paper => paper.projects.has(candidate) &&
+            (!year.value || year.value === paper.year) &&
+            (!resource.value || paper.resources.has(resource.value)) &&
+            (!firstAuthor.checked || paper.listedFirst) &&
+            words.every(term => matches(paper, term, new Set())))) continue;
+        if (suggestion) return;
+        suggestion = corrected;
+      }
+      return suggestion;
+    }
+
     function showAlternatives(years, sameYear, allYears, otherPositions) {
       const n = years.reduce((sum, item) => sum + item.size, 0);
       const relax = resource.value && allYears > 0;
@@ -462,18 +502,19 @@ let registerFigureSearch;
       const choices = document.createElement('span');
       choices.className = 'publication-alternatives';
 
-      function offer(label, nextYear, nextResource = resource.value, firstOnly = firstAuthor.checked) {
+      function offer(label, nextYear, nextResource = resource.value, firstOnly = firstAuthor.checked, nextQuery = query.value) {
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = label;
         button.addEventListener('click', () => {
           firstAuthor.checked = firstOnly;
           resource.value = nextResource;
-          if (nextYear === null) query.value = '';
-          else year.value = nextYear;
+          if (query.value !== nextQuery) query.value = nextQuery;
+          year.value = nextYear;
           filter();
           // The activated button disappeared. Continue at the first matching year.
           const first = groups.find(group => !group.block.hidden);
+          if (!first) return query.focus();
           const heading = first.block.querySelector('h3');
           heading.tabIndex = -1;
           heading.focus({preventScroll: true});
@@ -495,7 +536,9 @@ let registerFigureSearch;
         offer('Include other author positions' + (nextYear === year.value ? '' : ' across all years') +
           (nextResource === resource.value ? '' : ' without resource filter'), nextYear, nextResource, false);
       } else if (!n) {
-        offer(year.value ? `Browse ${year.value}` : 'Browse all publications', null, '', false);
+        const suggestion = projectSuggestion();
+        if (suggestion) offer(`Did you mean ${suggestion}?`, year.value, resource.value, firstAuthor.checked, suggestion);
+        offer(year.value ? `Browse ${year.value}` : 'Browse all publications', year.value, '', false, '');
       } else if (years.length === 1) {
         offer(`Show ${n} ${n === 1 ? 'result' : 'results'} from ${years[0].year}`, years[0].year);
       } else {
