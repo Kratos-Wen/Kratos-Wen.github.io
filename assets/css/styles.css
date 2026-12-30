@@ -2228,7 +2228,43 @@ body.figure-open {
   background: #248fc5;
 }
 
-.impact-timeline button:is(:hover, :focus-visible)::after { outline: 2px solid currentColor; }
+.impact-timeline button:is(:hover, :focus-visible, [aria-pressed="true"])::after {
+  outline: 2px solid var(--text);
+}
+
+.figure-dialog .impact-timeline {
+  display: grid;
+  grid-template-columns: auto repeat(2, minmax(0, 1fr)) auto;
+  padding: 8px 16px 0;
+  border-top: 1px solid var(--line);
+  font-size: min(.9375rem, 17px);
+}
+
+.figure-dialog .impact-timeline > span { margin: 0 16px 0 0; width: auto; }
+.figure-dialog .impact-timeline button { width: 100%; }
+.figure-dialog .impact-timeline [aria-pressed="true"] {
+  text-decoration: underline 2px;
+  text-underline-offset: .2em;
+}
+.figure-demo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 16px;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+@media (max-width: 36em) {
+  .figure-dialog .impact-timeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0 10px;
+    font-size: min(.875rem, 15px);
+  }
+  .figure-dialog .impact-timeline > span { margin: 0; text-align: left; }
+  .figure-dialog .impact-timeline button { grid-row: 2; }
+  .figure-demo { grid-area: 1 / 2; margin: 0; justify-self: end; }
+}
 
 #refatomnet,
 #gear8,

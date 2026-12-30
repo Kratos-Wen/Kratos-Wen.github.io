@@ -38,10 +38,11 @@
         <div class="figure-frame"><img class="figure-image" alt="" draggable="false"></div>
       </div>
       <div class="corruption-pair" hidden></div>
-      <div class="figure-guide" role="group" aria-label="Left hand timeline (PPR-L)" hidden>
+      <div class="figure-guide impact-timeline" role="group" aria-label="Left hand timeline (PPR-L)" hidden>
         <span>Left hand (PPR-L)</span>
         <button type="button" data-region="anomaly" aria-label="Anomaly: zoom to the left-hand spatial anomaly">Anomaly</button>
         <button type="button" data-region="recovery" aria-label="Recovery: zoom to the left-hand recovery interval">Recovery</button>
+        <a class="figure-demo" href="demos.html#impact" target="_blank" rel="noopener" title="Open IMPACT annotation demo in a new tab" aria-label="IMPACT annotation demo in a new tab">${siteIcon('play')}Annotation demo</a>
       </div>
       <div class="task-guide" role="group" hidden>
         <div></div>
@@ -291,14 +292,32 @@
       zoom(next, (stage.scrollLeft + stage.clientWidth / 2) / stage.scrollWidth,
         (stage.scrollTop + stage.clientHeight / 2) / stage.scrollHeight);
     }
-    // Centers of the two labeled intervals in the 2370 x 900 IMPACT overview.
-    function focusInterval(region) {
+    function selectInterval(region) {
       interval = region;
-      const x = region === 'anomaly' ? 719 : 1534;
-      zoom(Math.min(2, stage.offsetWidth / 215), x / 2370, 850 / 900);
+      for (const button of guide.querySelectorAll('button')) {
+        button.setAttribute('aria-pressed', String(button.dataset.region === region));
+      }
     }
+    // Centers of the two labeled intervals in the 2370 x 900 IMPACT overview.
+    const intervalX = {anomaly: 719, recovery: 1534};
+    function focusInterval(region) {
+      selectInterval(region);
+      zoom(Math.min(2, stage.offsetWidth / 215), intervalX[region] / 2370, 850 / 900);
+    }
+    stage.addEventListener('scroll', () => {
+      if (!interval || !dialog.open || guide.hidden) return;
+      const x = intervalX[interval] * frame.offsetWidth / 2370 - stage.scrollLeft;
+      const y = 850 * frame.offsetHeight / 900 - stage.scrollTop;
+      if (x < 0 || y < 0 || x > stage.clientWidth || y > stage.clientHeight) {
+        selectInterval(null);
+        clearCopy();
+      }
+    });
     guide.addEventListener('click', event => {
-      if (event.target.dataset.region) focusInterval(event.target.dataset.region);
+      const region = event.target.dataset.region;
+      if (!region) return;
+      if (region === interval) reset();
+      else focusInterval(region);
     });
     function selectTask(key) {
       selectedTask = key;
@@ -316,7 +335,7 @@
       else selectTask(key);
     });
     function reset() {
-      interval = null;
+      if (!guide.hidden || interval) selectInterval(null);
       if (tasks.hidden) zoom(0);
       else selectTask(null);
     }
@@ -444,7 +463,7 @@
       let shortcuts;
       if (source.dataset.impactDetail) {
         shortcuts = guide.cloneNode(true);
-        shortcuts.classList.add('impact-timeline');
+        shortcuts.querySelector('.figure-demo').remove();
         shortcuts.querySelector('span').textContent = 'Left-hand timeline';
       } else {
         const config = figureGuides[source.dataset.figure];
