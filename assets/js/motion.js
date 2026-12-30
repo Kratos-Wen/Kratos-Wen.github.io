@@ -73,7 +73,11 @@
     play.setAttribute('aria-label','Play');
     play.firstChild.src = 'assets/icons/play.svg';
   }
+  // Hover explores the clip only until the reader deliberately chooses a moment.
+  let exploring = true;
   function stopAndShow(value) {
+    exploring = false;
+    cursor.hidden = true;
     if (raf) pause();
     show(value);
   }
@@ -81,6 +85,8 @@
   previous.onclick = () => { if (target > 0) stopAndShow(target - 1); };
   nextFrame.onclick = () => { if (target < last) stopAndShow(target + 1); };
   play.onclick = () => {
+    exploring = false;
+    cursor.hidden = true;
     if (raf) return pause();
 
     if (index===last) show(0);
@@ -96,9 +102,11 @@
     }
     raf = requestAnimationFrame(step);
   };
-  function sample(e) {
+  function sample(e, preview = false) {
     const b=e.currentTarget.getBoundingClientRect();
-    stopAndShow(frameAt((e.clientX-b.left)/b.width));
+    const frame = frameAt((e.clientX-b.left)/b.width);
+    if (preview) show(frame);
+    else stopAndShow(frame);
     if(e.currentTarget===scene && e.pointerType==='mouse' && !motion.matches){
       cursor.textContent=find('output').textContent;
       cursor.hidden=false;
@@ -131,7 +139,7 @@
     });
     surface.addEventListener('pointermove', event => {
       if (pointer?.id !== event.pointerId) {
-        if (!pointer && event.pointerType === 'mouse' && !raf && !motion.matches) sample(event);
+        if (exploring && !pointer && event.pointerType === 'mouse' && !raf && !motion.matches) sample(event, true);
         return;
       }
       // A vertical swipe must not pause playback or change the selected frame.
@@ -150,11 +158,14 @@
     surface.addEventListener('pointerup', event => {
       if (pointer?.id !== event.pointerId) return;
       if (pointer.waiting) scrub(event);
+      cursor.hidden = true;
       pointer = undefined;
     });
     for (const type of ['pointercancel', 'lostpointercapture']) {
       surface.addEventListener(type, event => {
-        if (pointer?.id === event.pointerId) pointer = undefined;
+        if (pointer?.id !== event.pointerId) return;
+        cursor.hidden = true;
+        pointer = undefined;
       });
     }
   }
@@ -316,6 +327,7 @@
   const saved = performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
     ? history.state?.motionStudy : null;
   if (saved && Number.isInteger(saved.frame) && saved.frame >= 0 && saved.frame <= last) {
+    exploring = false;
     index = target = saved.frame;
     trails.checked = saved.trails;
     entry.open = saved.open;
