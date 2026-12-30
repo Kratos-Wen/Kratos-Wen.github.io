@@ -372,12 +372,12 @@ let registerFigureSearch;
     const longestName = Math.max(0, ...[...names.keys()].map(name => name.split(' ').length));
     // Expand venue shorthand only, keeping project names and identifiers intact.
     function expandVenue(match, space, code, year) {
-      if (code === 'acmmm') return space + 'acm mm 20' + year;
       return venueCodes.has(code) ? space + code + ' 20' + year : match;
     }
 
     function terms(value) {
       const words = value.replace(/\b(arxiv|doi):\s+(?=\d)/g, '$1:')
+        .replace(/(^|\s)acm-?mm(?=$|[\s'\u2019\d-])/g, '$1acm mm')
         .replace(/(^|\s)([a-z]+)\s*['\u2019-]?(?:20)?(\d{2})(?=\s|$)/g, expandVenue)
         .replace(/(?:^|\s)(?:[a-z]\.)+(?=[a-z])/g, initials => initials.replaceAll('.', '. '))
         .split(/\s+/).filter(Boolean);
