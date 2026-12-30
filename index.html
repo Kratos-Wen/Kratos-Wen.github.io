@@ -25,7 +25,7 @@
     <link rel="canonical" href="https://diwen.ai/" />
     <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="256x256" />
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
-    <link rel="stylesheet" href="assets/css/styles.css?v=391" />
+    <link rel="stylesheet" href="assets/css/styles.css?v=393" />
     <link rel="stylesheet" href="assets/css/motion.css?v=313" />
   </head>
   <body>
@@ -39,6 +39,7 @@
         </details>
         <div class="nav-links" id="nav-links">
           <a href="#research">Research</a>
+          <a href="#news">News</a>
           <a href="#publications">Publications</a>
           <a href="demos.html">Demos</a>
           <a href="#resources">Resources</a>
@@ -145,63 +146,10 @@
 
       </div>
 
-      <section class="section news-section" aria-labelledby="news-title">
-        <div class="section-heading">
-          <h2 id="news-title">News</h2>
-        </div>
-        <ol class="news-list">
-          <li>
-            <time datetime="2026-12">Dec 2026</time>
-            <span><a href="publications.html#videohoi2027">HOI-DA</a> was accepted at AAAI 2027. It unifies detection and anticipation of human-object interactions in video.</span>
-          </li>
-          <li>
-            <time datetime="2026-12">Dec 2026</time>
-            <span>Preprints: <a href="publications.html#egoproof2026">EgoProof</a> on hallucinations in procedural videos, <a href="publications.html#ocwm2026">OCWM</a> on object states, and <a href="publications.html#livecpr2026">LiveCPR</a> on time-critical mistake correction.</span>
-          </li>
-          <li>
-            <time datetime="2026-11">Nov 2026</time>
-            <span>Our paper on <a href="publications.html#impact2026">IMPACT</a>, an industrial assembly dataset, appeared at <a href="https://doi.org/10.1145/3767308.3838649">ACM Multimedia 2026</a>.</span>
-          </li>
-          <li class="release-news">
-            <time datetime="2026-09">Sep 2026</time>
-            <span>Code releases:</span>
-            <div class="code-releases">
-              <span>
-                <a href="publications.html#provia2026" aria-label="PROVIA paper">PROVIA</a>
-                <a class="link-icon" href="https://github.com/Kratos-Wen/PROVIA" aria-label="PROVIA code on GitHub" title="PROVIA code on GitHub">
-                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#github-mark" /></svg>
-                </a>
-              </span>
-              <span>
-                <a href="publications.html#inspect2026" aria-label="INSPECT paper">INSPECT</a>
-                <a class="link-icon" href="https://github.com/Kratos-Wen/INSPECT" aria-label="INSPECT code on GitHub" title="INSPECT code on GitHub">
-                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#github-mark" /></svg>
-                </a>
-              </span>
-              <span>
-                <a href="publications.html#heir2026" aria-label="HEIR paper">HEIR</a>
-                <a class="link-icon" href="https://github.com/Kratos-Wen/HEIR" aria-label="HEIR code on GitHub" title="HEIR code on GitHub">
-                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#github-mark" /></svg>
-                </a>
-              </span>
-            </div>
-          </li>
-          <li>
-            <time datetime="2026-04">Apr 2026</time>
-            <span><a href="publications.html#microg2026">Go Beyond Earth</a> was accepted at ICLR 2026 and <a href="publications.html#mica2026">MICA</a> at ICRA 2026.</span>
-          </li>
-        </ol>
-      </section>
-
       <section class="section" id="research" aria-labelledby="research-title">
         <div class="section-heading research-heading">
           <p class="eyebrow">Research</p>
           <h2 id="research-title">Grounded Visual Intelligence</h2>
-          <p class="section-note research-intro">
-            I study how vision models infer what has changed in a scene and when they need another view.
-            Seeing a worker hold a lever does not tell us whether it is installed.
-            In <a href="publications.html#impact2026" aria-label="IMPACT paper">IMPACT</a>, we annotate hand actions and component states separately.
-          </p>
           <div class="research-example">
             <a class="example-frame" href="demos.html#impact&amp;t=6" aria-label="IMPACT demo at 0:06: holding a lever and its installation state">
               <img src="assets/media/impact-6.webp" width="240" height="160" loading="lazy" decoding="async" alt="An operator holding the lever while aligning a tool with the assembly" />
@@ -218,6 +166,11 @@
               </a>
             </div>
           </div>
+          <p class="section-note research-intro">
+            I study how vision models infer what has changed in a scene and when they need another view.
+            Seeing a worker hold a lever does not tell us whether it is installed.
+            In <a href="publications.html#impact2026" aria-label="IMPACT paper">IMPACT</a>, we annotate hand actions and component states separately.
+          </p>
         </div>
         <div class="interest-grid">
           <article class="interest">
@@ -322,6 +275,54 @@
             </figure>
           </div>
         </details>
+      </section>
+
+      <section class="section news-section" id="news" aria-labelledby="news-title">
+        <div class="section-heading">
+          <h2 id="news-title">News</h2>
+        </div>
+        <ol class="news-list">
+          <li>
+            <time datetime="2026-12">Dec 2026</time>
+            <span><a href="publications.html#videohoi2027">HOI-DA</a> was accepted at AAAI 2027. It unifies detection and anticipation of human-object interactions in video.</span>
+          </li>
+          <li>
+            <time datetime="2026-12">Dec 2026</time>
+            <span>Preprints: <a href="publications.html#egoproof2026">EgoProof</a> on hallucinations in procedural videos, <a href="publications.html#ocwm2026">OCWM</a> on object states, and <a href="publications.html#livecpr2026">LiveCPR</a> on time-critical mistake correction.</span>
+          </li>
+          <li>
+            <time datetime="2026-11">Nov 2026</time>
+            <span>Our paper on <a href="publications.html#impact2026">IMPACT</a>, an industrial assembly dataset, appeared at <a href="https://doi.org/10.1145/3767308.3838649">ACM Multimedia 2026</a>.</span>
+          </li>
+          <li class="release-news">
+            <time datetime="2026-09">Sep 2026</time>
+            <span>Code releases:</span>
+            <div class="code-releases">
+              <span>
+                <a href="publications.html#provia2026" aria-label="PROVIA paper">PROVIA</a>
+                <a class="link-icon" href="https://github.com/Kratos-Wen/PROVIA" aria-label="PROVIA code on GitHub" title="PROVIA code on GitHub">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#github-mark" /></svg>
+                </a>
+              </span>
+              <span>
+                <a href="publications.html#inspect2026" aria-label="INSPECT paper">INSPECT</a>
+                <a class="link-icon" href="https://github.com/Kratos-Wen/INSPECT" aria-label="INSPECT code on GitHub" title="INSPECT code on GitHub">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#github-mark" /></svg>
+                </a>
+              </span>
+              <span>
+                <a href="publications.html#heir2026" aria-label="HEIR paper">HEIR</a>
+                <a class="link-icon" href="https://github.com/Kratos-Wen/HEIR" aria-label="HEIR code on GitHub" title="HEIR code on GitHub">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#github-mark" /></svg>
+                </a>
+              </span>
+            </div>
+          </li>
+          <li>
+            <time datetime="2026-04">Apr 2026</time>
+            <span><a href="publications.html#microg2026">Go Beyond Earth</a> was accepted at ICLR 2026 and <a href="publications.html#mica2026">MICA</a> at ICRA 2026.</span>
+          </li>
+        </ol>
       </section>
 
       <section class="section" id="publications" aria-labelledby="publications-title">

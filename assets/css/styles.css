@@ -100,6 +100,7 @@ img {
 }
 
 .nav {
+  container: navigation / inline-size;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -642,8 +643,13 @@ h3 {
   .hero .bio { line-height: 1.55; }
 }
 
-.news-section {
-  padding-top: 40px;
+#research,
+#news {
+  --section-space: 32px;
+}
+
+#news {
+  border-top: 1px solid var(--line);
 }
 
 #news-title {
@@ -900,6 +906,8 @@ h3 {
   border-top-color: #58748a;
 }
 
+.research-heading .eyebrow { margin-bottom: 0; }
+
 .research-intro {
   margin-top: 0.75rem;
   max-width: 760px;
@@ -908,7 +916,6 @@ h3 {
 
 @media screen and (orientation: landscape) and (max-height: 350px) {
   .research-heading { row-gap: 0; }
-  .research-heading .eyebrow { margin-bottom: 0; }
   .research-intro { margin-top: .375rem; }
 }
 
@@ -1666,7 +1673,7 @@ h3 {
 }
 
 /* The section's own padding already separates its heading from the sticky nav. */
-:is(#research, #publications, #resources) {
+:is(#research, #news, #publications, #resources) {
   scroll-margin-top: calc(max(92px, 42px + 3.25rem) - var(--section-space));
 }
 
@@ -3195,19 +3202,25 @@ body.figure-open {
   border-radius: var(--radius);
 }
 
-/* Collapse the links earlier when the reader uses larger type. */
+/* Without scripted dismissal, let an open menu scroll away with the page. */
+.site-header:has(.nav-menu[open]:not([data-ready])) { position: relative; }
+
 @media (max-width: 860px), (max-width: 53.75em) {
   .nav {
-    align-items: center;
     gap: 8px;
     padding: 0.9rem 0;
     min-height: auto;
   }
+}
 
+@supports not (container-type: inline-size) {
+  .nav, .nav-links { flex-wrap: wrap; }
+  .nav-links { gap: 4px 12px; }
+}
+
+/* The content column stops growing at 1080px, even on large displays. */
+@container navigation (width <= 828px) or (width < 44rem) {
   .nav-menu { display: flex; }
-
-  /* Without scripted dismissal, let an open menu scroll away with the page. */
-  .site-header:has(.nav-menu:not([data-ready])) { position: relative; }
 
   .nav-menu[open] .nav-toggle {
     color: var(--accent-dark);
@@ -3512,11 +3525,11 @@ body.figure-open {
   border-radius: var(--radius);
 }
 .nav:has(.show-qr) .back-to-top { margin-inline-end: 0; }
-@media (min-width: 861px) and (min-width: 53.76em) {
+@container navigation (width > 828px) and (width >= 44rem) {
   .nav:has(.show-qr) .back-to-top { order: 1; }
   .nav:has(.show-qr) .nav-links { order: 2; }
 }
-@media (max-width: 860px), (max-width: 53.75em) {
+@container navigation (width <= 828px) or (width < 44rem) {
   .nav .show-qr { margin-inline: auto 0; }
   .nav:has(.show-qr) .brand { white-space: nowrap; font-size: min(1.125rem, 24px); }
   .nav .back-to-top:not([hidden]) + .show-qr { margin-inline-start: 0; }
