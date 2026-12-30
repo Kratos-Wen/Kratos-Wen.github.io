@@ -80,26 +80,71 @@
   const manual = card.querySelector('.manual-home');
   const status = card.querySelector('[role="status"]');
   manual.value = card.querySelector('.home-url').href;
-  const email = card.querySelector('.card-email a');
-  const copyEmail = card.querySelector('.card-email button');
-  const manualEmail = card.querySelector('.card-email input');
-  manualEmail.value = email.textContent;
-  manualEmail.addEventListener('blur', () => {
-    manualEmail.hidden = true;
-    email.hidden = false;
-  });
-  let request = 0, resetTimer;
-  function resetCopy() {
-    request++;
-    clearTimeout(resetTimer);
-    label.textContent = 'Copy link';
-    status.textContent = '';
-    manual.hidden = manualEmail.hidden = true;
-    email.hidden = false;
-    copyEmail.querySelector('img').hidden = false;
-    copyEmail.querySelector('span').hidden = true;
-    copy.hidden = !website.checked;
+  const emailRow = card.querySelector('.card-email');
+  const primaryLinks = '.primary-profile-links, .contact-actions, .invitation';
+  for (const group of document.querySelectorAll(primaryLinks)) {
+    const link = group.querySelector('a[href^="mailto:"]');
+    if (!link) continue;
+    const row = emailRow.cloneNode(true);
+    link.replaceWith(row);
+    row.querySelector('a').replaceWith(link);
+    const feedback = status.cloneNode(false);
+    row.append(feedback);
+    enableCopy(row, feedback);
   }
+
+  // The card shares feedback between its email and website controls.
+  function enableCopy(row, feedback) {
+    const inCard = row === emailRow;
+    const email = row.querySelector('a');
+    const copyEmail = row.querySelector('button');
+    const manualEmail = row.querySelector('input');
+    manualEmail.value = email.textContent.trim();
+    let request = 0, resetTimer;
+    function reset() {
+      request++;
+      clearTimeout(resetTimer);
+      feedback.textContent = '';
+      manualEmail.hidden = true;
+      email.hidden = false;
+      copyEmail.querySelector('img').hidden = false;
+      copyEmail.querySelector('span').hidden = true;
+      if (inCard) {
+        label.textContent = 'Copy link';
+        manual.hidden = true;
+        copy.hidden = !website.checked;
+      }
+    }
+    async function copyValue(field, name) {
+      reset();
+      const id = request;
+      const source = document.activeElement;
+      try {
+        await navigator.clipboard.writeText(field.value);
+        if (id !== request || (inCard && !card.open)) return;
+        if (field === manualEmail) {
+          copyEmail.querySelector('img').hidden = true;
+          copyEmail.querySelector('span').hidden = false;
+        } else label.textContent = 'Copied';
+        feedback.textContent = name + ' copied.';
+        resetTimer = setTimeout(reset, 2000);
+      } catch {
+        if (id !== request || source !== document.activeElement || (inCard && !card.open)) return;
+        if (field === manualEmail) email.hidden = true;
+        else copy.hidden = true;
+        field.hidden = false;
+        field.focus();
+        field.select();
+        feedback.textContent = name + ' selected for manual copying.';
+      }
+    }
+    manualEmail.addEventListener('blur', reset);
+    copyEmail.addEventListener('click', () => copyValue(manualEmail, 'Email address'));
+    if (inCard) copy.addEventListener('click', () => copyValue(manual, 'Website link'));
+    return reset;
+  }
+
+  const resetCopy = enableCopy(emailRow, status);
   function selectCode() {
     codes[0].hidden = website.checked;
     codes[1].hidden = !website.checked;
@@ -108,30 +153,6 @@
     save.hidden = website.checked;
     resetCopy();
   }
-  async function copyValue(field, name) {
-    resetCopy();
-    const id = request;
-    try {
-      await navigator.clipboard.writeText(field.value);
-      if (id !== request || !card.open) return;
-      if (field === manualEmail) {
-        copyEmail.querySelector('img').hidden = true;
-        copyEmail.querySelector('span').hidden = false;
-      } else label.textContent = 'Copied';
-      status.textContent = name + ' copied.';
-      resetTimer = setTimeout(resetCopy, 2000);
-    } catch {
-      if (id !== request || !card.open) return;
-      if (field === manualEmail) email.hidden = true;
-      else copy.hidden = true;
-      field.hidden = false;
-      field.focus();
-      field.select();
-      status.textContent = name + ' selected for manual copying.';
-    }
-  }
-  copy.addEventListener('click', () => copyValue(manual, 'Website link'));
-  copyEmail.addEventListener('click', () => copyValue(manualEmail, 'Email address'));
   trigger.addEventListener('click', () => {
     document.getElementById('demo-video')?.pause();
     selectCode();
