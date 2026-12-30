@@ -1100,14 +1100,14 @@ h3 {
   line-height: 1.4;
 }
 
-.research-clip > img {
+.clip-play > img {
   width: 100%;
   height: auto;
   aspect-ratio: 14 / 5;
   object-fit: contain;
 }
 
-.research-clip > span {
+.clip-play > span {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1116,7 +1116,7 @@ h3 {
   font-weight: 700;
 }
 
-.research-clip span span {
+.clip-play span span {
   margin-left: auto;
   font-variant-numeric: tabular-nums;
   font-size: .875rem;
@@ -1124,8 +1124,20 @@ h3 {
   font-weight: 400;
 }
 
-.research-clip:hover { text-decoration: none; }
-.research-clip:hover > span { text-decoration: underline; }
+.clip-play { display: block; }
+.clip-play:hover { text-decoration: none; }
+.clip-play:hover > span { text-decoration: underline; }
+
+.clip-detail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--muted);
+}
+
+.clip-detail img { flex: none; }
+.clip-detail:hover { color: var(--accent-dark); }
 
 @container (width < 51rem) {
   .interest { grid-column: 1 / -1; }
@@ -1165,25 +1177,14 @@ h3 {
   }
 }
 
-/* Stack narrow previews so the annotations remain legible. */
 @container research (28rem <= width < 37rem) {
   .research-clip {
     display: grid;
     grid-template-columns: 60% minmax(0, 1fr);
     max-width: none;
-    gap: 2px 12px;
+    gap: 12px;
     align-items: center;
     font-size: .875rem;
-  }
-
-  .research-clip > img {
-    grid-area: 1 / 1 / 3;
-  }
-
-  .research-clip > span {
-    align-self: end;
-    flex-wrap: wrap;
-    margin: 0;
   }
 }
 
