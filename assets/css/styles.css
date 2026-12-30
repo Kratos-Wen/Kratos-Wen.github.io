@@ -1035,8 +1035,27 @@ h3 {
   text-decoration: none;
 }
 
-.example-annotation + .example-annotation { border-color: #dfab2e; }
-.example-annotation:hover { text-decoration: underline; }
+.example-annotation[aria-describedby="impact-state"] { border-color: #dfab2e; }
+
+/* Connect each observation to the same annotation in both frames. */
+.research-heading:has([aria-describedby="impact-action"]:is(:focus-visible, :active)) { --action-mark: var(--accent-soft); }
+.research-heading:has([aria-describedby="impact-state"]:is(:focus-visible, :active)) { --state-mark: #fff1c8; }
+
+@media (hover: hover) {
+  .research-heading:not(:has(.example-annotation:focus-visible)):has([aria-describedby="impact-action"]:hover, #impact-action:hover) {
+    --action-mark: var(--accent-soft);
+  }
+  .research-heading:not(:has(.example-annotation:focus-visible)):has([aria-describedby="impact-state"]:hover, #impact-state:hover) {
+    --state-mark: #fff1c8;
+  }
+}
+
+#impact-action,
+.example-annotation[aria-describedby="impact-action"] { background-color: var(--action-mark, transparent); }
+#impact-state,
+.example-annotation[aria-describedby="impact-state"] { background-color: var(--state-mark, transparent); }
+
+.example-annotation:hover { color: var(--accent-dark); text-decoration: underline; }
 .example-annotation span {
   display: block;
   color: var(--muted);
