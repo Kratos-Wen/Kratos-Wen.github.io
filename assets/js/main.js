@@ -1149,7 +1149,8 @@ if (collaborationForm && inquiryEmail) {
     const reference = includePaper?.checked ? paper : null;
     const subject = `[Collaboration] ${topic}${reference ? ": " + reference.name : ""}`;
     const signature = [name, affiliation, email].filter(Boolean).join("\n");
-    const body = [message, reference?.url, signature].filter(Boolean).join("\n\n");
+    const paperDetails = reference ? `Paper: ${reference.title}\n${reference.url}` : "";
+    const body = [message, paperDetails, signature].filter(Boolean).join("\n\n");
     const text = [`To: ${recipient}\nSubject: ${subject}`, body].filter(Boolean).join("\n\n");
     return {recipient, subject, body, text};
   }
@@ -1196,6 +1197,22 @@ if (collaborationForm && inquiryEmail) {
     const toggle = collaborationForm.querySelector(".paper-toggle");
     const picker = collaborationForm.querySelector("#paper-picker");
     const names = new Map();
+    // First name is the project label; additional archive aliases are searchable.
+    const aliases = {
+      videohoi2027: "HOI-DA",
+      ocwm2026: "OCWM",
+      egoproof2026: "EgoProof",
+      rolo2026: "ROLO",
+      hact2026: "HACT",
+      microg2026: "MicroG-4M",
+      refatomnetpp2025: "RefAVA++",
+      gear8_2025: "Gear8",
+      graphdoc2025: "GraphDoc",
+      refatom2024: "RefAtomNet RAVAR",
+      ebhds2024: "EBiL-HaDS",
+      skeletonNoisy2024: "NoiseEraSAR",
+      featfsda2023: "RelaMiX FeatFSDA FSDA-AR"
+    };
     const message = document.getElementById("message");
     includePaper.autocomplete = "off";
     function setPickerOpen(open) {
@@ -1204,10 +1221,14 @@ if (collaborationForm && inquiryEmail) {
       if (!open) picker.querySelector("input").value = "";
     }
 
+    function paperName(key, title) {
+      return names.get(key) || aliases[key]?.split(" ")[0] || title.split(": ")[0];
+    }
+
     function selectPaper(key, checked = true) {
       const title = key && Object.hasOwn(citations, key) ? citationTitle(key) : null;
-      const name = names.get(key) || title?.split(": ")[0];
-      paper = name ? {name, url: "https://diwen.ai/publications.html#" + key} : null;
+      const name = title && paperName(key, title);
+      paper = name ? {name, title, url: "https://diwen.ai/publications.html#" + key} : null;
       field.querySelector("span").textContent = paper ? "Include paper: " + name : "";
       field.hidden = !paper;
       if (toggle) toggle.querySelector("span").textContent = paper ? "Change paper" : "Add paper";
@@ -1265,28 +1286,12 @@ if (collaborationForm && inquiryEmail) {
       const search = picker.querySelector("input");
       const status = picker.querySelector('[role="status"]');
       const matches = picker.querySelector(".paper-matches");
-      // Project names in the publication archive that aren't in the paper title.
-      const aliases = {
-        videohoi2027: "HOI-DA",
-        ocwm2026: "OCWM",
-        egoproof2026: "EgoProof",
-        rolo2026: "ROLO",
-        hact2026: "HACT",
-        microg2026: "MicroG-4M",
-        refatomnetpp2025: "RefAVA++",
-        gear8_2025: "Gear8",
-        graphdoc2025: "GraphDoc",
-        refatom2024: "RefAtomNet RAVAR",
-        ebhds2024: "EBiL-HaDS",
-        skeletonNoisy2024: "NoiseEraSAR",
-        featfsda2023: "RelaMiX FeatFSDA FSDA-AR"
-      };
       const normalize = value => value.toLowerCase().replace(/[^\p{L}\p{N}+]/gu, "");
       const papers = Object.keys(citations).map(key => {
         const title = citationTitle(key);
         const alias = aliases[key];
         const label = alias ? alias + " · " + title : title;
-        return {key, label, name: normalize(alias || title.split(": ")[0]), text: normalize(label)};
+        return {key, label, name: normalize(paperName(key, title)), text: normalize(label)};
       });
 
       function filterPapers() {
