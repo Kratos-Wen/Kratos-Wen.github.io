@@ -509,7 +509,7 @@ h3 {
   gap: 1rem;
 }
 
-#publications .section-heading.with-action { flex-wrap: wrap; }
+#publications .section-heading.with-action { flex-wrap: wrap; margin-bottom: 0.5rem; }
 #publications .heading-actions { justify-content: flex-start; }
 
 .heading-actions {
@@ -1177,6 +1177,32 @@ h3 {
   text-transform: uppercase;
 }
 
+.selected-index {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+}
+
+.selected-index a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  outline-offset: -2px;
+}
+
+.selected-index a:is(:hover, :focus-visible) { background: var(--surface-muted); }
+
+@media (width < 42rem) {
+  .selected-index { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (width < 19rem) {
+  .selected-index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 .publication-list {
   display: grid;
   gap: 0;
@@ -1748,7 +1774,7 @@ h3 {
 }
 
 /* Open shared paper links without animating through the entire archive. */
-html:has(.citation-list > li:target) { scroll-behavior: auto; }
+html:has(.citation-list > li:target, .publication:target) { scroll-behavior: auto; }
 
 /* Land within the gap between papers, below the sticky navigation. */
 .citation-list li { scroll-margin-top: calc(69px + 0.9rem); }
@@ -2343,10 +2369,8 @@ body.figure-open {
   .figure-demo { grid-area: 1 / 2; margin: 0; justify-self: end; }
 }
 
-#refatomnet,
-#gear8,
-#mica,
-#microg4m { scroll-margin-top: max(80px, calc(30px + 2.8rem)); }
+.publication[id] { scroll-margin-top: max(80px, calc(30px + 2.8rem)); }
+.publication:target { border-top-color: var(--accent); }
 
 /* The frame strip is y=112..446 in the 1200 x 900 overview. */
 .microg-preview .figure-expand picture {
