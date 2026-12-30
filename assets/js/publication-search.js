@@ -787,6 +787,23 @@ let registerFigureSearch;
       }
     };
     query.addEventListener('input', () => filter());
+    query.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229 ||
+          event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      // Use display order: an exact project match can move ahead of other results.
+      const row = document.querySelector('.citation-list > li:not([hidden])');
+      const title = row?.querySelector('strong:first-child a');
+      if (!title) return;
+      event.preventDefault();
+      title.focus({preventScroll: true});
+      const top = header.getBoundingClientRect().bottom + 12;
+      const box = row.getBoundingClientRect();
+      if (box.top < top || box.bottom > innerHeight - 8) {
+        const yearTop = row.closest('.year-block').querySelector('h3').getBoundingClientRect().top;
+        const start = box.bottom - yearTop <= innerHeight - top - 8 ? yearTop : box.top;
+        window.scrollBy({top: start - top, behavior: 'instant'});
+      }
+    });
     year.addEventListener('change', () => filter());
     resource.addEventListener('change', () => filter());
     firstAuthor.addEventListener('change', () => filter());
