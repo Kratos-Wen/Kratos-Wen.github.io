@@ -161,9 +161,11 @@
     const byTitle = [...papers].sort((a, b) => b.title.length - a.title.length);
     const citedPaper = input => typeof referenceTitle === 'function' && referenceTitle(input, byTitle);
 
+    const searchQuery = typeof publisherQuery === 'function' ? publisherQuery : value => value;
+
     // Keep an editable paste in the field, but never carry BibTeX notes into history or shared links.
     function publicQuery(value = '') {
-      if (!value.trimStart().startsWith('@')) return value;
+      if (!value.trimStart().startsWith('@')) return searchQuery(value);
       return citedPaper(normalize(value).trim())?.heading || '';
     }
 
@@ -560,8 +562,9 @@
     }
 
     const filter = (navigating = false) => {
-      const input = normalize(query.value).trim();
-      const linked = linkedPublication(query.value.trim());
+      const search = searchQuery(query.value).trim();
+      const input = normalize(search);
+      const linked = linkedPublication(search);
       const reference = linked?.paper || citedPaper(input);
       showDemoPosition(linked);
       const excerpt = !reference && typeof titleExcerpt === 'function' ? titleExcerpt(input) : null;

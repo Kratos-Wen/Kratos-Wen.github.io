@@ -52,6 +52,62 @@ function publicationLink(url) {
 }
 
 const citationIndex = typeof buildCitationIndex === 'function' && buildCitationIndex();
+
+// Resolve publisher landing pages locally. Keep only the public DOI in saved searches.
+function publisherQuery(value) {
+  const input = value.trim();
+  if (!citationIndex || !/^https?:\/\/\S+$/i.test(input)) return value;
+  let url, path;
+  try {
+    url = new URL(input);
+    path = decodeURIComponent(url.pathname).toLowerCase().replace(/\/$/, '');
+  } catch {
+    return value;
+  }
+  if (url.username || url.password) return value;
+  let doi;
+  switch (url.host) {
+    case 'ieeexplore.ieee.org': {
+      const number = path.match(/^\/(?:abstract\/)?document\/(\d+)$/)?.[1];
+      if (!number) break;
+      // IEEE document numbers are the final component of these proceedings DOIs.
+      for (const id of citationIndex.keys()) {
+        if (!id.startsWith('doi:10.1109/') || !id.endsWith('.' + number)) continue;
+        if (doi) return value;
+        doi = id.slice(4);
+      }
+      break;
+    }
+    case 'dl.acm.org':
+      doi = path.match(/^\/doi\/(?:abs\/|full\/|pdf\/)?(10\.1145\/[\d.]+)$/)?.[1];
+      break;
+    case 'link.springer.com':
+      doi = path.match(/^\/(?:article\/|chapter\/|content\/pdf\/)?(10\.1007\/[\w-]+)(?:\.pdf)?$/)?.[1];
+      break;
+    case 'publikationen.bibliothek.kit.edu': {
+      const number = path.match(/^\/(?:en\/)?(\d+)$/)?.[1];
+      if (number) doi = '10.5445/ir/' + number;
+      break;
+    }
+    case 'www.proceedings.com':
+    case 'proceedings.com': {
+      const number = path.match(/^\/(\d+-\d+)\.html$/)?.[1];
+      if (number) doi = '10.52202/' + number;
+      break;
+    }
+    case 'linkinghub.elsevier.com':
+    case 'www.sciencedirect.com':
+      // This article's PII is independent of its DOI.
+      if (url.host === 'linkinghub.elsevier.com' ? path === '/retrieve/pii/s0278612526002918'
+        : /^\/science\/article\/(?:abs\/)?pii\/s0278612526002918$/.test(path)) {
+        doi = '10.1016/j.jmsy.2026.11.002';
+      }
+      break;
+  }
+  const key = doi && citationIndex.get('doi:' + doi);
+  return key ? 'doi:' + citationDoi(key) : value;
+}
+
 function researchLink(input) {
   if (citationIndex) {
     const identifier = citationIdentifier(input);
@@ -249,12 +305,13 @@ function setDemoMoment(link, work, position, label, action) {
     function filter() {
       restoreDemo?.();
       restoreDemo = null;
-      const value = input.value.trim();
+      const search = publisherQuery(input.value);
+      const value = search.trim();
       const linked = researchLink(value);
       const bib = bibEntry.test(value);
       const reference = referenceTitle(value.normalize('NFKD').toLowerCase(), byTitle);
       // Restore results by public title, without persisting a visitor's BibTeX notes.
-      resourceQuery = reference?.heading || (bib ? '' : input.value);
+      resourceQuery = reference?.heading || (bib ? '' : search);
       const query = normalize(resourceQuery);
       const words = query.split(' ').filter(Boolean);
       const key = compact(query);
