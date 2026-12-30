@@ -47,6 +47,9 @@
       </div>
       <div class="task-guide" role="group" hidden>
         <div></div>
+        <button class="figure-map" type="button" aria-label="Show full MICA architecture" title="Show full MICA architecture" hidden>
+          <img alt="" width="1200" height="900">
+        </button>
         <p role="status"></p>
       </div>`;
     document.body.append(dialog);
@@ -69,6 +72,7 @@
     const modes = dialog.querySelector('.comparison-mode');
     const zoomTools = dialog.querySelector('.figure-zoom');
     const note = tasks.querySelector('p');
+    const map = tasks.querySelector('.figure-map');
     let fallback = null;
     const zoomIn = dialog.querySelector('.zoom-in');
     const zoomOut = dialog.querySelector('.zoom-out');
@@ -311,6 +315,7 @@
       }
       stage.scrollLeft = x * frame.offsetWidth - stage.clientWidth / 2;
       stage.scrollTop = y * frame.offsetHeight - stage.clientHeight / 2;
+      if (scale > base) previewModule();
       stage.classList.toggle('magnified', scale > base);
       fit.querySelector('span').textContent = Math.round(scale * 100) + '%';
       zoomOut.setAttribute('aria-disabled', String(scale === base));
@@ -353,11 +358,66 @@
       if (region === interval) reset();
       else focusInterval(region);
     });
+    // Use the same coordinates for the homepage preview, overview and detail locator.
+    function markRegion(target, region, height = 900) {
+      const offset = (900 - height) / 2;
+      target.style.setProperty('--region-top', (region.top - offset) / height * 100 + '%');
+      target.style.setProperty('--region-left', region.left / 12 + '%');
+      target.style.setProperty('--region-width', region.width / 12 + '%');
+      target.style.setProperty('--region-height', region.height / height * 100 + '%');
+    }
+
+    function moduleAt(event) {
+      if (activeGuide !== figureGuides.mica || selectedTask || stage.classList.contains('magnified')) return;
+      const rect = image.getBoundingClientRect();
+      const x = (event.clientX - rect.left) * image.naturalWidth / rect.width;
+      const y = (event.clientY - rect.top) * image.naturalHeight / rect.height;
+      return Object.keys(activeGuide.regions).find(key => {
+        const {left, top, width, height} = activeGuide.regions[key];
+        return x >= left && x <= left + width && y >= top && y <= top + height;
+      });
+    }
+    let highlighted;
+    function previewModule(key) {
+      if (key === highlighted) return;
+      if (highlighted) tasks.querySelector('.previewing')?.classList.remove('previewing');
+      highlighted = key;
+      frame.classList.toggle('region-marked', !!key);
+      if (key) {
+        markRegion(frame, activeGuide.regions[key]);
+        tasks.querySelector(`[data-region="${key}"]`).classList.add('previewing');
+      }
+    }
+    function previewButton(button) {
+      if (activeGuide === figureGuides.mica && !selectedTask && !stage.classList.contains('magnified')) {
+        previewModule(button?.dataset.region);
+      }
+    }
+    tasks.addEventListener('focusin', event => previewButton(event.target));
+    tasks.addEventListener('focusout', () => previewModule());
+    tasks.addEventListener('pointerover', event => previewButton(event.target));
+    tasks.addEventListener('pointerleave', () => previewButton(tasks.querySelector(':focus-visible')));
+    image.addEventListener('pointermove', event => {
+      if (event.pointerType === 'mouse') previewModule(moduleAt(event));
+    });
+    image.addEventListener('pointerleave', () => previewButton(tasks.querySelector(':focus-visible')));
+    map.addEventListener('click', () => {
+      const button = tasks.querySelector('[aria-pressed="true"]');
+      reset();
+      button.focus({preventScroll: true});
+    });
+
     function selectTask(key) {
       selectedTask = key;
       const example = activeGuide.regions[key];
       showScene(example?.scene);
-      for (const button of tasks.querySelectorAll('button')) {
+      previewModule();
+      map.hidden = !example || activeGuide !== figureGuides.mica;
+      if (!map.hidden) {
+        map.querySelector('img').src = image.src;
+        markRegion(map, example);
+      }
+      for (const button of tasks.querySelectorAll('[data-region]')) {
         button.setAttribute('aria-pressed', String(button.dataset.region === key));
       }
       note.textContent = example?.text || activeGuide.overview;
@@ -451,6 +511,8 @@
     image.addEventListener('click', (event) => {
       if (moved) return;
       if (selectedTask || scale > minimum()) return reset();
+      const key = moduleAt(event);
+      if (key) return selectTask(key);
       const rect = image.getBoundingClientRect();
       zoom(scale < 0.75 ? 1 : 1.5, (event.clientX - rect.left) / rect.width,
         (event.clientY - rect.top) / rect.height);
@@ -522,12 +584,7 @@
           const highlight = (button) => {
             const region = config.regions[button?.dataset.region];
             if (!region) return;
-            const height = config.previewHeight || 900;
-            const offset = (900 - height) / 2;
-            picture.style.setProperty('--region-top', (region.top - offset) / height * 100 + '%');
-            picture.style.setProperty('--region-left', region.left / 12 + '%');
-            picture.style.setProperty('--region-width', region.width / 12 + '%');
-            picture.style.setProperty('--region-height', region.height / height * 100 + '%');
+            markRegion(picture, region, config.previewHeight);
           };
           shortcuts.addEventListener('focusin', event => highlight(event.target));
           shortcuts.addEventListener('pointerover', event => highlight(event.target));
@@ -570,6 +627,7 @@
       expand.focus({preventScroll: true});
       // Archive links have no thumbnail. Load the full image only on request.
       image.hidden = true;
+      previewModule();
       scene.hidden = true;
       fit.disabled = zoomIn.disabled = zoomOut.disabled = true;
       fit.querySelector('span').textContent = '';
