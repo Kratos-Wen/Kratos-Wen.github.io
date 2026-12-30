@@ -179,14 +179,44 @@
     }
     note.append(text);
   }
-  function chapterNote(text, label) {
+  function detailCaption(details) {
+    const caption = document.createElement('span');
+    caption.className = 'detail-caption';
+    function zoomButton(text, view) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = text;
+      button.title = 'Zoom in on ' + text;
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.setAttribute('aria-controls', viewer.id);
+      const icon = inspect.querySelector('img').cloneNode();
+      icon.width = icon.height = 15;
+      button.prepend(icon);
+      button.addEventListener('click', () => {
+        if (video.readyState < 2 || video.seeking || video.error || !video.paused || video.currentTime !== details.time) return;
+        detailOpener = button;
+        inspectFrame(view.split(',').map(Number));
+      });
+      return button;
+    }
+    const [start, first, between, second, end] = details.caption;
+    caption.append(start, zoomButton(first, details.views[0][2]), between, zoomButton(second, details.views[1][2]), end);
+    return caption;
+  }
+  function chapterNote(text, label, time) {
     const note = document.createElement('span');
     note.className = 'chapter-detail';
     note.id = 'chapter-note-' + notes.childElementCount;
     const description = document.createElement('span');
     description.id = note.id + '-text';
     description.textContent = text;
-    setNote(note, description, label);
+    const details = frameDetails[current.id];
+    if (details && details.time === time && viewer.showModal) {
+      note.classList.add('with-details');
+      const plain = document.createElement('span');
+      setNote(plain, description, label);
+      note.append(plain, detailCaption(details));
+    } else setNote(note, description, label);
     notes.append(note);
     return description.id;
   }
@@ -199,6 +229,9 @@
     record.href = `publications.html${query}#${current.key}`;
     if (clock.textContent !== label) clock.textContent = label;
     const found = current.chapters.findLastIndex((chapter) => seconds >= chapter.time);
+    const showDetails = frameDetails[current.id]?.time === seconds && video.paused &&
+      !video.seeking && video.readyState >= 2 && !video.error;
+    notes.classList.toggle('has-details', showDetails);
     if (found === activeChapter) return;
     activeChapter = found;
     chapters.querySelectorAll('.chapter-play').forEach((button, i) => {
@@ -389,7 +422,7 @@
       const time = mediaTime(chapter.time);
       const label = document.createElement('span'); label.textContent = chapter.label;
       button.append(time, label); button.setAttribute('aria-label', `${chapter.label}, ${time.getAttribute('aria-label')}`);
-      button.setAttribute('aria-describedby', chapterNote(chapter.detail, chapter.label));
+      button.setAttribute('aria-describedby', chapterNote(chapter.detail, chapter.label, chapter.time));
       button.className = 'chapter-play';
       button.addEventListener('click', () => seek(chapter.time));
 
@@ -444,22 +477,38 @@
   const targets = annotations.querySelectorAll('button');
   // Coordinates use the full video frame, in thousandths, just like shared views.
   const frameDetails = {
-    impact: {time: 6, subject: 'Model A', views: [
-      ['Left hand', 'Hold lever', '8,596,108'],
-      ['Lever state', 'Installed', '8,800,482']
-    ]},
-    provia: {time: 6.7, views: [
-      ['Dashed line', 'Limit: 1.13', '2,748,281'],
-      ['Red triangles', 'Two alarms', '4,618,618']
-    ]},
-    rolo: {time: 22, views: [
-      ['Input', 'Green cabinet', '4,139,330'],
-      ['White box', 'Target', '4,634,729']
-    ]},
-    'coref-gs': {time: 12.5, views: [
-      ['Agent A', 'Left view', '2,328,330'],
-      ['Agent B', 'Right view', '2,682,330']
-    ]}
+    impact: {
+      time: 6, subject: 'Model A',
+      caption: ['The ', 'left hand', ' holds the lever. The yellow grid marks it as ', 'installed', '.'],
+      views: [
+        ['Left hand', 'Hold lever', '8,596,108'],
+        ['Lever state', 'Installed', '8,800,482']
+      ]
+    },
+    provia: {
+      time: 6.7,
+      caption: ['The ', 'dashed line', ' marks the alarm threshold. ', 'Red triangles', ' mark alarms.'],
+      views: [
+        ['Dashed line', 'Limit: 1.13', '2,748,281'],
+        ['Red triangles', 'Two alarms', '4,618,618']
+      ]
+    },
+    rolo: {
+      time: 22,
+      caption: ['The ', 'green cabinet', ' in the panorama appears inside the ', 'white box', ' in the output.'],
+      views: [
+        ['Input', 'Green cabinet', '4,139,330'],
+        ['White box', 'Target', '4,634,729']
+      ]
+    },
+    'coref-gs': {
+      time: 12.5,
+      caption: ['', 'Agent A', ' and ', 'Agent B', ' see different parts of the same room.'],
+      views: [
+        ['Agent A', 'Left view', '2,328,330'],
+        ['Agent B', 'Right view', '2,682,330']
+      ]
+    }
   };
   const framePrev = viewer.querySelector('.frame-prev');
   const frameNext = viewer.querySelector('.frame-next');
@@ -469,7 +518,7 @@
   const zoomIn = viewer.querySelector('.frame-in');
   const zoomOut = viewer.querySelector('.frame-out');
   let magnification = 1;
-  let frameAnchor, fittedStage, frameVisit, fromSharedView;
+  let frameAnchor, fittedStage, frameVisit, fromSharedView, detailOpener;
   function updateAnnotation() {
     if (annotations.hidden) return;
     const view = frameView(frameAnchor);
@@ -586,27 +635,33 @@
       updateChapter();
       const frame = video.getBoundingClientRect();
       if (frame.top < headerInset() || frame.bottom > innerHeight) frameChapter(true);
-      const button = inspect.getBoundingClientRect();
+      // Native focus restoration can finish before close fires and the reader may already have tabbed on.
+      const opener = notes.contains(document.activeElement) ? document.activeElement
+        : detailOpener && notes.classList.contains('has-details') ? detailOpener : inspect;
+      const button = opener.getBoundingClientRect();
       const returnToButton = !fromSharedView && button.top >= headerInset() && button.bottom <= innerHeight;
-      (returnToButton ? inspect : video).focus({preventScroll: true});
+      (returnToButton ? opener : video).focus({preventScroll: true});
     }
+    detailOpener = null;
     canvas.width = canvas.height = 0;
     token++;
     clearFeedback();
   });
   video.addEventListener('loadeddata', () => {
     inspect.hidden = !viewer.showModal || !video.videoWidth;
+    updateChapter();
   });
   inspect.addEventListener('click', () => {
     if (video.readyState < 2 || video.seeking || video.error) return;
     video.pause();
     // With a poster, loadeddata can fire before the first frame is presented.
     if (!video.currentTime) {
-      video.addEventListener('seeked', inspectFrame, {once: true});
+      video.addEventListener('seeked', inspectFirstFrame, {once: true});
       video.currentTime = 0;
     } else inspectFrame();
   });
-  video.addEventListener('emptied', () => video.removeEventListener('seeked', inspectFrame));
+  function inspectFirstFrame() { inspectFrame(); }
+  video.addEventListener('emptied', () => video.removeEventListener('seeked', inspectFirstFrame));
   function labelStep(button, direction, step) {
     const target = step ? ': ' + step.label + ' (' + demoPosition(current.id, step.time).label + ')' : '';
     button.title = direction + ' chapter' + target;
@@ -655,14 +710,14 @@
     frameQr.removeAttribute('aria-disabled');
     frameDiscuss.removeAttribute('aria-disabled');
   }
-  function inspectFrame() {
+  function inspectFrame(view = sharedFrame) {
     if (!video.paused || viewer.open || video.error) return;
     frameVisit = visit;
     fromSharedView = Boolean(sharedFrame);
     drawFrame();
     viewer.showModal();
-    if (sharedFrame) {
-      const [level, x, y] = sharedFrame;
+    if (view) {
+      const [level, x, y] = view;
       sharedFrame = null;
       fitFrame(level, x / 1000, y / 1000);
     } else fitFrame();
@@ -678,6 +733,7 @@
   video.addEventListener('waiting', watchBuffer);
   video.addEventListener('seeking', () => {
     returnView = '';
+    notes.classList.remove('has-details');
     watchBuffer();
   });
   video.addEventListener('canplay', hideRetry);

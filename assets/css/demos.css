@@ -355,6 +355,26 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
 .chapter-detail { grid-area: 1 / 1; margin: 12px 0 0; font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
 .chapter-notes .chapter-detail[hidden] { display: block !important; visibility: hidden; }
 .chapter-detail strong { color: var(--accent-dark); }
+.chapter-notes .chapter-detail.with-details { display: grid !important; }
+.with-details > * { grid-area: 1 / 1; }
+.detail-caption, .has-details .with-details > :first-child { visibility: hidden; }
+.has-details .with-details:not([hidden]) .detail-caption { visibility: visible; }
+.detail-caption button {
+  display: inline-block;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent-dark);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  cursor: pointer;
+}
+.detail-caption img { display: inline; vertical-align: -.2em; margin-right: 4px; }
+.detail-caption button:hover { color: var(--accent); }
 @media (max-width: 360px) {
   .demo-detail .demo-moments { margin-top: 0; }
   .chapter-detail { margin-top: 8px; line-height: 1.45; }
