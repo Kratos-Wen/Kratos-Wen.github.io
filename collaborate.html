@@ -11,7 +11,7 @@
     <link rel="canonical" href="https://diwen.ai/collaborate.html" />
     <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="256x256" />
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
-    <link rel="stylesheet" href="assets/css/styles.css?v=403" />
+    <link rel="stylesheet" href="assets/css/styles.css?v=408" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -124,7 +124,18 @@
         <a id="inquiry-email" href="mailto:di.wen@kit.edu">di.wen@kit.edu</a>
         <template id="inquiry-template">
           <form class="collaboration-form" id="collaboration-form">
-            <p class="draft-recipient">To: <a href="mailto:di.wen@kit.edu">di.wen@kit.edu</a></p>
+            <div class="draft-heading">
+              <p class="draft-recipient">To: <a href="mailto:di.wen@kit.edu">di.wen@kit.edu</a></p>
+              <button type="button" class="paper-toggle" aria-controls="paper-picker" aria-expanded="false">
+                <img class="ui-icon" src="assets/icons/chevron-right.svg" alt="" width="18" height="18" />
+                <span>Add paper</span>
+              </button>
+            </div>
+            <div id="paper-picker" hidden>
+              <input type="search" aria-label="Search papers" placeholder="Title or project name" autocomplete="off" />
+              <p role="status"></p>
+              <div class="paper-matches"></div>
+            </div>
             <label class="draft-paper" hidden>
               <input type="checkbox" name="includePaper" />
               <span></span>
@@ -207,7 +218,7 @@
       <p>© <span id="year"></span> Di Wen.</p>
     </footer>
 
-    <script src="assets/js/main.js?v=391"></script>
+    <script src="assets/js/main.js?v=408"></script>
     <script src="assets/js/contact-card.js?v=400"></script>
     <script src="assets/js/interactions.js?v=370"></script>
   </body>

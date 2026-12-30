@@ -1193,17 +1193,40 @@ if (collaborationForm && inquiryEmail) {
 
   if (includePaper) {
     const field = includePaper.closest("label");
+    const toggle = collaborationForm.querySelector(".paper-toggle");
+    const picker = collaborationForm.querySelector("#paper-picker");
     const names = new Map();
     const message = document.getElementById("message");
     includePaper.autocomplete = "off";
+    function setPickerOpen(open) {
+      picker.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      if (!open) picker.querySelector("input").value = "";
+    }
+
     function selectPaper(key, checked = true) {
       const title = key && Object.hasOwn(citations, key) ? citationTitle(key) : null;
       const name = names.get(key) || title?.split(": ")[0];
       paper = name ? {name, url: "https://diwen.ai/publications.html#" + key} : null;
       field.querySelector("span").textContent = paper ? "Include paper: " + name : "";
       field.hidden = !paper;
+      if (toggle) toggle.querySelector("span").textContent = paper ? "Change paper" : "Add paper";
+      if (picker && !picker.hidden) setPickerOpen(false);
       includePaper.checked = Boolean(paper && checked);
       includePaper.dispatchEvent(new Event("input", {bubbles: true}));
+    }
+
+    const paperLink = key => "?paper=" + encodeURIComponent(key) + "#message";
+    function choosePaper(key) {
+      const href = paperLink(key);
+      // Keep the live form intact while giving new tabs a self-contained link.
+      try {
+        if (location.search + location.hash !== href) history.pushState(null, "", href);
+        else history.replaceState({...history.state, omitPaper: false}, "");
+      } catch {
+        // A denied history update must not discard the visitor's message.
+      }
+      selectPaper(key);
     }
 
     function restorePaper() {
@@ -1225,26 +1248,104 @@ if (collaborationForm && inquiryEmail) {
       names.set(key, name);
       const discuss = document.createElement("a");
       discuss.className = "discuss-paper";
-      discuss.href = "?paper=" + encodeURIComponent(key) + "#message";
+      discuss.href = paperLink(key);
       discuss.setAttribute("aria-label", "Discuss " + name);
       discuss.textContent = "Discuss";
       if (arrow) discuss.append(arrow.cloneNode());
       discuss.addEventListener("click", event => {
         if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        // Keep the live form intact while giving new tabs a self-contained link.
-        try {
-          if (location.href !== discuss.href) history.pushState(null, "", discuss.href);
-          else history.replaceState({...history.state, omitPaper: false}, "");
-        } catch {
-          // A denied history update must not discard the visitor's message.
-        }
-        selectPaper(key);
+        choosePaper(key);
         message.focus({preventScroll: true});
         message.scrollIntoView();
       });
       link.after(discuss);
     }
+    if (picker && toggle) {
+      const search = picker.querySelector("input");
+      const status = picker.querySelector('[role="status"]');
+      const matches = picker.querySelector(".paper-matches");
+      // Project names in the publication archive that aren't in the paper title.
+      const aliases = {
+        videohoi2027: "HOI-DA",
+        ocwm2026: "OCWM",
+        egoproof2026: "EgoProof",
+        rolo2026: "ROLO",
+        hact2026: "HACT",
+        microg2026: "MicroG-4M",
+        refatomnetpp2025: "RefAVA++",
+        gear8_2025: "Gear8",
+        graphdoc2025: "GraphDoc",
+        refatom2024: "RefAtomNet RAVAR",
+        ebhds2024: "EBiL-HaDS",
+        skeletonNoisy2024: "NoiseEraSAR",
+        featfsda2023: "RelaMiX FeatFSDA FSDA-AR"
+      };
+      const normalize = value => value.toLowerCase().replace(/[^\p{L}\p{N}+]/gu, "");
+      const papers = Object.keys(citations).map(key => {
+        const title = citationTitle(key);
+        const alias = aliases[key];
+        const label = alias ? alias + " · " + title : title;
+        return {key, label, name: normalize(alias || title.split(": ")[0]), text: normalize(label)};
+      });
+
+      function filterPapers() {
+        const words = search.value.toLowerCase().match(/[\p{L}\p{N}+]+/gu) || [];
+        const query = words.join("");
+        const results = papers.filter(item => words.every(word => item.text.includes(word)));
+        results.sort((a, b) => Number(b.name === query) - Number(a.name === query));
+        matches.replaceChildren(...results.map(item => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = item.label;
+          if (item !== results[0]) button.tabIndex = -1;
+          button.addEventListener("click", () => {
+            choosePaper(item.key);
+            includePaper.focus();
+          });
+          return button;
+        }));
+        matches.scrollTop = 0;
+        status.textContent = results.length ? results.length + (results.length === 1 ? " paper" : " papers") : "No matching papers";
+      }
+
+      // Keep a single result in the tab order, even with the whole archive open.
+      matches.addEventListener("focusin", event => {
+        const current = matches.querySelector("button:not([tabindex])");
+        if (current) current.tabIndex = -1;
+        event.target.removeAttribute("tabindex");
+      });
+      toggle.addEventListener("click", () => {
+        setPickerOpen(picker.hidden);
+        if (!picker.hidden) {
+          filterPapers();
+          search.focus();
+        }
+      });
+      search.addEventListener("input", event => {
+        event.stopPropagation(); // Searching doesn't change the draft or its copy status.
+        filterPapers();
+      });
+      picker.addEventListener("keydown", event => {
+        if (event.isComposing) return;
+        const first = matches.firstElementChild;
+        if (event.key === "Escape") {
+          event.preventDefault();
+          setPickerOpen(false);
+          toggle.focus();
+        } else if (event.target === search && event.key === "Enter") {
+          event.preventDefault();
+          if (matches.childElementCount === 1) first.click();
+          else first?.focus();
+        } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          const down = event.key === "ArrowDown";
+          if (event.target === search) (down ? first : matches.lastElementChild)?.focus();
+          else (down ? event.target.nextElementSibling : event.target.previousElementSibling)?.focus();
+        }
+      });
+    }
+
     restorePaper();
     window.addEventListener("popstate", restorePaper);
   }

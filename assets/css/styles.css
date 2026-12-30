@@ -1445,8 +1445,61 @@ h3 {
   gap: 1rem;
 }
 
+.draft-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  margin: -0.5rem 0 0.5rem;
+}
+
+.paper-toggle,
+.paper-matches button {
+  min-height: 44px;
+  background: transparent;
+  border: none;
+  color: var(--accent-dark);
+  font: inherit;
+  cursor: pointer;
+}
+
+.paper-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.paper-toggle[aria-expanded="true"] img { transform: rotate(90deg); }
+.paper-toggle:hover { text-decoration: underline; }
+
+#paper-picker { margin-bottom: 1.25rem; }
+#paper-picker p { color: var(--muted); font-size: 0.875rem; margin: 0.4rem 0; }
+
+.paper-matches {
+  max-height: min(17rem, 42vh);
+  overflow: auto;
+}
+
+.paper-matches button {
+  display: block;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  padding: 0.6rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+
+.paper-matches button:is(:hover, :focus-visible) {
+  background: var(--surface-muted);
+  outline-offset: -2px;
+}
+
 .draft-recipient {
-  margin: 0 0 1rem;
+  margin: 0;
   color: var(--muted);
 }
 
@@ -1469,6 +1522,7 @@ h3 {
   text-transform: uppercase;
 }
 
+#paper-picker input,
 .form-grid input,
 .form-grid select,
 .form-grid textarea,
@@ -1526,6 +1580,7 @@ h3 {
   scroll-margin-top: max(80px, calc(30px + 2.8rem));
 }
 
+#paper-picker input:focus,
 .form-grid input:focus,
 .form-grid select:focus,
 .form-grid textarea:focus {
