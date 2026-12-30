@@ -1,3 +1,4 @@
+let registerFigureSearch;
 (() => {
   const tools = document.querySelector('.publication-tools');
   if (tools) {
@@ -157,7 +158,16 @@
       if (!match || /^(arxiv|doi):/.test(match.identifier)) return;
       const paper = papers.find(item => match.resource
         ? item.resourceKeys.has(match.resource) : item.element.id === match.id);
-      if (paper) return {...match, paper};
+      if (!paper) return;
+      if (match.figure && describeView) {
+        const link = paper.element.querySelector('.paper-figure');
+        const label = link && describeView(link, match.figure);
+        if (label) {
+          const href = 'https://diwen.ai/publications.html?figure=' + match.figure + '#' + match.id;
+          return {...match, paper, view: {link, label, href}};
+        }
+      }
+      return {...match, paper};
     }
 
     const byTitle = [...papers].sort((a, b) => b.title.length - a.title.length);
@@ -331,10 +341,10 @@
       const input = publicQuery(query.value).trim();
       const linked = linkedPublication(input);
       const paper = linked?.paper || citedPaper(normalize(input));
-      // Rebuild a recognized demo position without forwarding the pasted URL's query string.
+      // Rebuild public views without forwarding unrelated parameters from the pasted URL.
       const sharedQuery = linked?.moment
         ? `https://diwen.ai/demos.html#${linked.work.id}&${linked.moment[0]}`
-        : paper?.heading || input;
+        : linked?.view?.href || paper?.heading || input;
       const url = 'https://diwen.ai/publications.html' + resultsFragment(sharedQuery);
       try {
         await navigator.clipboard.writeText(url);
@@ -602,6 +612,7 @@
       const linked = linkedPublication(search);
       const reference = linked?.paper || citedPaper(input);
       showDemoPosition(linked);
+      showFigurePosition(linked);
       const excerpt = !reference && typeof titleExcerpt === 'function' ? titleExcerpt(input) : null;
       const words = reference || excerpt?.quoted ? [] : terms(input);
       const textTerms = words.filter(term => !term.kind);
@@ -702,7 +713,7 @@
         new URLSearchParams(location.hash.slice(sharedPrefix.length)).get('q')?.trimStart().startsWith('@');
       const dropTarget = !navigating && (target?.hidden || shared);
       const saved = history.state?.publicationFilters;
-      const savedQuery = publicQuery(query.value);
+      const savedQuery = linked?.view?.href || publicQuery(query.value);
       updatePaperTitle();
       if (!pasted && !dropTarget && saved?.query === savedQuery && saved.year === year.value &&
           saved.resource === resource.value && saved.firstOnly === firstAuthor.checked) return;
@@ -760,6 +771,34 @@
       }
       paper.scrollIntoView({behavior: 'instant'});
     }
+    // The viewer loads after the archive has indexed the original resource names.
+    let describeView, restoreFigure;
+    registerFigureSearch = describe => {
+      describeView = describe;
+      if (query.value) filter(true);
+    };
+    function showFigurePosition(linked) {
+      restoreFigure?.();
+      restoreFigure = null;
+      if (!linked?.view) return;
+      const {link, label, href} = linked.view;
+      const text = link.textContent;
+      const alt = link.getAttribute('aria-label');
+      const original = link.getAttribute('href');
+      link.dataset.originalImage = link.href;
+      link.dataset.searchView = linked.figure;
+      link.href = href;
+      link.textContent = linked.figure === 'full' ? label : text + ' · ' + label;
+      link.setAttribute('aria-label', link.textContent + alt.slice(text.length));
+      restoreFigure = () => {
+        link.textContent = text;
+        link.setAttribute('aria-label', alt);
+        link.setAttribute('href', original);
+        delete link.dataset.originalImage;
+        delete link.dataset.searchView;
+      };
+    }
+
     // A pasted link overrides the incoming demo position only while searching.
     let restoreDemo;
     function showDemoPosition(linked) {

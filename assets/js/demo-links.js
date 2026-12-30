@@ -38,8 +38,10 @@ const demoMoment = /^t=(\d{1,5}(?:\.\d{1,3})?)(?:&view=[1248],(?:\d{1,3}|1000),(
 // A paper URL may carry a return time, but only for its own demo.
 function publicationLink(url) {
   const id = url.hash.slice(1);
-  if (!url.search || typeof researchDemos === 'undefined') return {id};
+  if (!url.search) return {id};
   const params = new URLSearchParams(url.search);
+  if (params.has('figure')) return {id, figure: params.get('figure')};
+  if (typeof researchDemos === 'undefined') return {id};
   const work = researchDemos.find(item => item.key === id && item.id === params.get('demo'));
   if (!work) return {id};
   const time = 't=' + params.get('t');

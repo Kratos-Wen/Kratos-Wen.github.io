@@ -94,6 +94,15 @@
       'Screen Crack', 'Elastic Transform', 'Perspective Distortion', 'Pixelation', 'Zoom Blur'
     ];
     const slugs = corruptions.map(name => name.toLowerCase().replaceAll(' ', '-'));
+    function comparison(view) {
+      const parts = view?.split(',') || [];
+      const indices = parts.slice(0, 2).map(name => slugs.indexOf(name));
+      const split = parts.length === 3 && /^(?:100|[1-9]?\d)$/.test(parts[2]);
+      if ((parts.length === 2 || split) && !indices.includes(-1)) {
+        return {indices, divider: split ? parts[2] : null};
+      }
+    }
+
     function buildPair() {
       for (const [side, initial] of [['Left', 1], ['Right', 13]]) {
         const sample = document.createElement('div');
@@ -504,14 +513,12 @@
       if (!guide.hidden && ['anomaly', 'recovery'].includes(linkedView)) focusInterval(linkedView);
       if (!compare.hidden && linkedView !== 'full') {
         compareSamples(true);
-        const parts = linkedView?.split(',') || [];
-        const indices = parts.slice(0, 2).map(name => slugs.indexOf(name));
-        const split = parts.length === 3 && /^(?:100|[1-9]?\d)$/.test(parts[2]);
-        if ((parts.length === 2 || split) && !indices.includes(-1)) {
-          modes.querySelector(split ? '[value="split"]' : '[value="pair"]').checked = true;
-          pair.querySelector('.split-range').value = split ? parts[2] : 50;
+        const samples = comparison(linkedView);
+        if (samples) {
+          modes.querySelector(samples.divider !== null ? '[value="split"]' : '[value="pair"]').checked = true;
+          pair.querySelector('.split-range').value = samples.divider ?? 50;
           pair.querySelectorAll('select').forEach((select, i) => {
-            select.selectedIndex = indices[i];
+            select.selectedIndex = samples.indices[i];
             select.dispatchEvent(new Event('change'));
           });
         }
@@ -650,6 +657,20 @@
       expand.after(shortcuts);
     });
 
+    // Resolve only views supported by this paper. Never render pasted text as a label.
+    function describeView(link, view) {
+      if (view === 'full') return 'Full figure';
+      if (link.dataset.impactDetail && Object.hasOwn(intervalX, view)) {
+        return guide.querySelector('[data-region="' + view + '"]').textContent;
+      }
+      const config = figureGuides[link.dataset.figure];
+      if (config && Object.hasOwn(config.regions, view)) return config.regions[view].label;
+      if (link.dataset.figure === 'rohoi') {
+        const samples = comparison(view);
+        if (samples) return samples.divider === null ? 'Pair' : 'Split ' + samples.divider + '%';
+      }
+    }
+
     figureLinks.forEach(link => {
       // Keep Figure and Cite together after demo links have been populated.
       const cite = link.parentElement.querySelector('.cite-button');
@@ -661,10 +682,10 @@
       }
       link.setAttribute('aria-haspopup', 'dialog');
       link.addEventListener('click', event => {
-        // Keep modified clicks and the no-script link pointing to the original image.
+        // Modified clicks follow the matched view, or the original image outside a figure search.
         if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        openFigure(link, link.closest('li').querySelector('strong'));
+        openFigure(link, link.closest('li').querySelector('strong'), link, link.dataset.searchView);
       });
     });
 
@@ -672,7 +693,7 @@
       linkedView = view ?? archiveViews.get(expand);
       qr.disabled = share.disabled = true;
       clearCopy();
-      const url = source.src || source.href;
+      const url = source.src || source.dataset.originalImage || source.href;
       opener = expand;
       openerPosition = expand.getBoundingClientRect().top / innerHeight;
       expand.focus({preventScroll: true});
@@ -705,6 +726,8 @@
       document.body.classList.add('figure-open');
       dialog.showModal();
     }
+
+    if (typeof registerFigureSearch === 'function') registerFigureSearch(describeView);
 
     // Preserve the paper anchor as a no-script fallback and after the reader closes.
     const url = new URL(location.href);
