@@ -75,21 +75,31 @@
   const cites = document.querySelectorAll('.demo-detail [data-cite-key]');
   for (const cite of cites) cite.addEventListener('click', () => video.pause());
   const record = document.querySelector('#demo-citation');
+  const quickPaper = document.querySelector('.demo-quick-paper');
+  const proceedings = document.querySelector('#demo-proceedings');
+  const paper = document.querySelector('#demo-paper');
   function updatePublication(work) {
     record.href = `publications.html#${work.key}`;
     record.textContent = work.paperTitle || 'Publication & Citation';
     const venue = typeof citations !== 'undefined' && citations[work.key]?.proceedings;
     const doi = venue && citationDoi(work.key);
-    document.querySelector('#demo-proceedings').textContent = doi ? venue : '';
-    for (const kind of ['proceedings', 'paper', 'code', 'dataset']) {
-      const href = kind === 'proceedings' ? doi && 'https://doi.org/' + doi : work[kind];
-      const selector = kind === 'paper' ? '#demo-paper, .demo-quick-paper' : '#demo-' + kind;
-      for (const link of document.querySelectorAll(selector)) {
-        if (kind === 'paper') link.textContent = doi ? 'arXiv' : 'Paper';
-        link.hidden = !href || href === record.getAttribute('href');
-        if (link.hidden) link.removeAttribute('href');
-        else link.href = href;
-      }
+    proceedings.textContent = doi ? venue : '';
+    const arxiv = /^https:\/\/arxiv\.org\/abs\/\d{4}\.\d{4,5}(?:v\d+)?$/.test(work.paper);
+    const fullText = arxiv ? work.paper.replace('/abs/', '/pdf/') : work.paper;
+    quickPaper.textContent = arxiv ? 'PDF' : 'Paper';
+    quickPaper.title = (arxiv ? 'arXiv PDF: ' : 'Paper: ') + work.name;
+    quickPaper.setAttribute('aria-label', quickPaper.title);
+    paper.textContent = arxiv ? 'arXiv' : 'Paper';
+    for (const [link, href] of [
+      [quickPaper, fullText],
+      [proceedings, doi && 'https://doi.org/' + doi],
+      [paper, work.paper],
+      [document.querySelector('#demo-code'), work.code],
+      [document.querySelector('#demo-dataset'), work.dataset],
+    ]) {
+      link.hidden = !href || href === record.getAttribute('href');
+      if (link.hidden) link.removeAttribute('href');
+      else link.href = href;
     }
     for (const cite of cites) {
       cite.dataset.citeKey = work.key;
@@ -393,11 +403,12 @@
     }
   }
   // Back/Forward can rebuild the document instead of restoring it from cache.
-  window.addEventListener('pagehide', () => {
+  function savePlayback() {
     if (!current || video.ended || video.error || video.readyState < 1) return;
     const view = viewer.open && !video.seeking ? [magnification, ...frameAnchor.map(n => n * 1000)] : null;
-    markVisit({id: current.id, time: video.currentTime, view});
-  });
+    markVisit({id: current.id, time: video.currentTime, rate: video.playbackRate, view});
+  }
+  window.addEventListener('pagehide', savePlayback);
   let sharedFrame, returnView = '';
   function render() {
     const [id, param, view, extra] = location.hash.slice(1).split('&');
@@ -446,7 +457,9 @@
     document.querySelector('.cite-dialog[open]')?.close();
     moment.hidden = qrButton.hidden = true;
     pendingTime = time || sharedFrame ? time : null;
-    if (current !== work) video.defaultPlaybackRate = 1;
+    if (current !== work) {
+      video.defaultPlaybackRate = returning && resume.rate >= 0.25 && resume.rate <= 2 ? resume.rate : 1;
+    }
     activeChapter = -2; video.pause(); current = work;
     const fields = {name: work.name, area: work.area, thesis: work.title, question: work.question, method: work.method, reading: work.reading, caveat: work.caveat, provenance: work.provenance};
     Object.entries(fields).forEach(([key, value]) => { document.querySelector(`#demo-${key}`).textContent = value; });
@@ -585,6 +598,14 @@
     return frameDetails.find(detail => detail.id === current.id && detail.time === time);
   }
   const framePaper = viewer.querySelector('.frame-paper');
+  // A browser rebuilding the page on Back may miss history changes made during pagehide.
+  function pauseForPaper() {
+    video.pause();
+    savePlayback();
+  }
+  for (const link of [quickPaper, record, framePaper, paper, proceedings]) {
+    link.addEventListener('click', pauseForPaper);
+  }
   const framePrev = viewer.querySelector('.frame-prev');
   const frameNext = viewer.querySelector('.frame-next');
   const frameShare = viewer.querySelector('.frame-share');
