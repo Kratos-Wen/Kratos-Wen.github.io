@@ -354,10 +354,18 @@
       }
       return Math.min(1, stage.offsetWidth / image.naturalWidth, stage.offsetHeight / image.naturalHeight);
     }
-    function zoom(next, x = 0.5, y = 0.5) {
+    let readingPosition, lastViewport;
+    function rememberViewport() {
+      lastViewport = {
+        width: stage.clientWidth, height: stage.clientHeight,
+        left: stage.scrollLeft, top: stage.scrollTop
+      };
+    }
+    function zoom(next, x = 0.5, y = 0.5, manual = true) {
       if (!dialog.open || stage.hidden || image.hidden || !image.complete || !image.naturalWidth) return;
       const base = minimum();
       scale = Math.max(base, Math.min(2, next));
+      if (manual) readingPosition = scale > base ? {scale, x, y} : null;
       image.style.width = Math.floor(image.naturalWidth * scale) + 'px';
       const example = figureCrop();
       if (example) {
@@ -370,10 +378,12 @@
         frame.style.removeProperty('height');
         image.style.removeProperty('transform');
       }
-      stage.scrollLeft = x * frame.offsetWidth - stage.clientWidth / 2;
-      stage.scrollTop = y * frame.offsetHeight - stage.clientHeight / 2;
       if (scale > base) previewModule();
       stage.classList.toggle('magnified', scale > base);
+      stage.scrollLeft = x * frame.offsetWidth - stage.clientWidth / 2;
+      stage.scrollTop = y * frame.offsetHeight - stage.clientHeight / 2;
+      rememberViewport();
+      checkInterval();
       fit.querySelector('span').textContent = Math.round(scale * 100) + '%';
       zoomOut.setAttribute('aria-disabled', String(scale === base));
       zoomIn.setAttribute('aria-disabled', String(scale === 2));
@@ -398,17 +408,33 @@
     const intervalX = {anomaly: 719, recovery: 1534};
     function focusInterval(region) {
       selectInterval(region);
-      zoom(Math.min(2, stage.offsetWidth / 215), intervalX[region] / 2370, 850 / 900);
+      readingPosition = null;
+      zoom(Math.min(2, stage.offsetWidth / 215), intervalX[region] / 2370, 850 / 900, false);
     }
     stage.addEventListener('scroll', () => {
-      if (!interval || !dialog.open || guide.hidden) return;
+      // Ignore scrolls caused by resizing or clamping the image at its edges.
+      if (!dialog.open || stage.hidden || !lastViewport ||
+          lastViewport.width !== stage.clientWidth || lastViewport.height !== stage.clientHeight ||
+          (lastViewport.left === stage.scrollLeft && lastViewport.top === stage.scrollTop)) return;
+      rememberViewport();
+      if (stage.classList.contains('magnified')) {
+        readingPosition = {
+          scale,
+          x: (stage.scrollLeft + stage.clientWidth / 2) / stage.scrollWidth,
+          y: (stage.scrollTop + stage.clientHeight / 2) / stage.scrollHeight
+        };
+      }
+      checkInterval();
+    });
+    function checkInterval() {
+      if (!interval || guide.hidden) return;
       const x = intervalX[interval] * frame.offsetWidth / 2370 - stage.scrollLeft;
       const y = 850 * frame.offsetHeight / 900 - stage.scrollTop;
       if (x < 0 || y < 0 || x > stage.clientWidth || y > stage.clientHeight) {
         selectInterval(null);
         clearCopy();
       }
-    });
+    }
     guide.addEventListener('click', event => {
       const region = event.target.dataset.region;
       if (!region) return;
@@ -536,7 +562,14 @@
     fit.addEventListener('click', reset);
     zoomIn.addEventListener('click', () => step(1));
     zoomOut.addEventListener('click', () => step(-1));
-    const refit = () => interval ? focusInterval(interval) : zoom(0);
+    function refit() {
+      if (!dialog.open || stage.hidden || image.hidden) return;
+      if (readingPosition) {
+        const {scale, x, y} = readingPosition;
+        zoom(scale, x, y, false);
+      } else if (interval) focusInterval(interval);
+      else zoom(0);
+    }
     if ('ResizeObserver' in window) {
       new ResizeObserver(refit).observe(stage, {box: 'border-box'});
     } else window.addEventListener('resize', refit);
