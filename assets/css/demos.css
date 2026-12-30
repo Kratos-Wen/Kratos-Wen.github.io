@@ -110,6 +110,22 @@
   cursor: pointer;
 }
 .notes-toggle input { margin: 0; width: 16px; height: 16px; accent-color: var(--accent-dark); cursor: pointer; }
+#demo-speed {
+  width: 4.5em;
+  min-height: 44px;
+  font: inherit;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--accent-dark);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+@media (max-width: 32em) {
+  .moment-actions { margin-left: auto; }
+  .moments-heading h3 { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+}
 .moment-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; }
 #inspect-frame, #show-moment { width: 44px; height: 44px; flex-basis: 44px; border: 0; }
 .moment-actions :focus-visible { outline-offset: -2px; }
@@ -133,7 +149,7 @@
   #share-name { font-size: min(1.65rem, 26px); }
   #share-position { font-size: min(.9375rem, 20px); }
 }
-@media (max-width: 399px), (max-width: 25em) {
+@media (max-width: 32em) {
   #copy-moment .moment-label { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
   .moment-actions { gap: 0; }
 }

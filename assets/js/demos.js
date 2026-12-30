@@ -2,6 +2,24 @@
   if (typeof researchDemos === 'undefined') return;
   const workspace = document.querySelector('.demo-workspace');
   const video = document.querySelector('#demo-video');
+  const speed = document.querySelector('#demo-speed');
+  speed.addEventListener('change', () => {
+    video.playbackRate = Number(speed.value);
+  });
+  // Keep the native player and the selector in sync, including on a media retry.
+  function syncSpeed() {
+    const rate = video.playbackRate;
+    if (video.defaultPlaybackRate !== rate) video.defaultPlaybackRate = rate;
+    speed.querySelector('[data-custom]')?.remove();
+    speed.value = String(rate);
+    if (speed.selectedIndex < 0) {
+      const custom = new Option(rate + '\u00d7', String(rate), false, true);
+      custom.dataset.custom = '';
+      speed.add(custom);
+    }
+  }
+  video.addEventListener('ratechange', syncSpeed);
+
   const index = document.querySelector('.demo-index');
   const picker = document.querySelector('#demo-work');
   const adjacent = document.createElement('nav');
@@ -428,6 +446,7 @@
     document.querySelector('.cite-dialog[open]')?.close();
     moment.hidden = qrButton.hidden = true;
     pendingTime = time || sharedFrame ? time : null;
+    if (current !== work) video.defaultPlaybackRate = 1;
     activeChapter = -2; video.pause(); current = work;
     const fields = {name: work.name, area: work.area, thesis: work.title, question: work.question, method: work.method, reading: work.reading, caveat: work.caveat, provenance: work.provenance};
     Object.entries(fields).forEach(([key, value]) => { document.querySelector(`#demo-${key}`).textContent = value; });
@@ -435,6 +454,7 @@
     video.poster = work.poster; video.src = work.video; video.preload = time || sharedFrame ? 'auto' : 'metadata';
     video.setAttribute('aria-label', `${work.name} research demonstration`);
     video.muted = true; video.loop = Boolean(work.comparison); video.load();
+    syncSpeed();
     frameBox.style.aspectRatio = work.aspect || '16 / 9';
     hideRetry();
     if (time || sharedFrame) watchBuffer();
