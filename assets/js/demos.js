@@ -60,8 +60,12 @@
   function updatePublication(work) {
     record.href = `publications.html#${work.key}`;
     record.textContent = work.paperTitle || 'Publication & Citation';
-    for (const kind of ['paper', 'code', 'dataset']) {
-      const href = work[kind];
+    const venue = typeof citations !== 'undefined' && citations[work.key]?.proceedings;
+    const doi = venue && citationDoi(work.key);
+    document.querySelector('#demo-proceedings').textContent = doi ? venue : '';
+    document.querySelector('#demo-paper').textContent = doi ? 'arXiv' : 'Paper';
+    for (const kind of ['proceedings', 'paper', 'code', 'dataset']) {
+      const href = kind === 'proceedings' ? doi && 'https://doi.org/' + doi : work[kind];
       const selector = kind === 'paper' ? '#demo-paper, .demo-quick-paper' : '#demo-' + kind;
       for (const link of document.querySelectorAll(selector)) {
         link.hidden = !href || href === record.getAttribute('href');

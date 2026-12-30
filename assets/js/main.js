@@ -423,6 +423,7 @@ const citations = {
 }`,
   },
   impact2026: {
+    proceedings: "ACM Multimedia 2026",
     citation: "D. Wen, Z. Zhong, D. Schneider, M. Zaremski, L. Kunzmann, Y. Shi, R. Liu, et al. IMPACT: A Dataset for Multi-Granularity Human Procedural Action Understanding in Industrial Assembly. ACM Multimedia (MM), 2026.",
     bibtex: `@inproceedings{impact2026,
   title={{IMPACT: A Dataset for Multi-Granularity Human Procedural Action Understanding in Industrial Assembly}},
@@ -474,12 +475,16 @@ const citations = {
 }`,
   },
   interedit2026: {
+    proceedings: "ECCV 2026",
     citation: "Y. Yang, D. Wen, L. Qi, W. Kong, J. Zheng, R. Liu, Y. Chen, et al. InterEdit: Navigating Text-Guided 3D Dyadic Human Motion Editing. European Conference on Computer Vision (ECCV), 2026.",
     bibtex: `@inproceedings{interedit2026,
   title={{InterEdit: Navigating Text-Guided 3D Dyadic Human Motion Editing}},
   author={Yang, Yebin and Wen, Di and Qi, Lei and Kong, Weitong and Zheng, Junwei and Liu, Ruiping and Chen, Yufan and Wu, Chengzhi and Yang, Kailun and Fu, Yuqian and Paudel, Danda Pani and Van Gool, Luc and Peng, Kunyu},
   year={2026},
   booktitle={European Conference on Computer Vision (ECCV)},
+  pages={583--601},
+  publisher={Springer Nature Switzerland},
+  doi={10.1007/978-3-032-37602-2_33},
   eprint={2603.13082},
   archivePrefix={arXiv},
   url={https://arxiv.org/abs/2603.13082}
@@ -581,12 +586,16 @@ const citations = {
 }`,
   },
   segmenttoact2025: {
+    proceedings: "ICRA 2026",
     citation: "W. Li, K. Peng, D. Wen, R. Liu, M. Duan, K. Luo, K. Yang. Segment-to-Act: Label-Noise-Robust Action-Prompted Video Segmentation Towards Embodied Intelligence. IEEE International Conference on Robotics and Automation (ICRA), 2026.",
     bibtex: `@inproceedings{segmenttoact2025,
   title={{Segment-to-Act: Label-Noise-Robust Action-Prompted Video Segmentation Towards Embodied Intelligence}},
   author={Li, Wenxin and Peng, Kunyu and Wen, Di and Liu, Ruiping and Duan, Mengfei and Luo, Kai and Yang, Kailun},
   year={2026},
   booktitle={IEEE International Conference on Robotics and Automation (ICRA)},
+  pages={16750--16757},
+  publisher={IEEE},
+  doi={10.1109/ICRA57385.2026.11697040},
   eprint={2509.16677},
   archivePrefix={arXiv},
   url={https://arxiv.org/abs/2509.16677}
@@ -811,6 +820,10 @@ function buildCitationIndex() {
   return citationIndex;
 }
 
+function citationDoi(key) {
+  return citations[key]?.bibtex.match(/^\s*doi=\{(10\.\d{4,9}\/[^\s}]+)\}/m)?.[1];
+}
+
 // The site's BibTeX templates use either one or two pairs of braces for titles.
 function citationTitle(key) {
   // BibTeX case protection is not part of the title displayed on the site.
@@ -995,7 +1008,7 @@ if (citeButtons.length) {
         text.textContent = entry.citation;
         dialog.removeAttribute("aria-describedby");
       }
-      const doi = entry.bibtex.match(/^\s*doi=\{(10\.\d{4,9}\/[^\s}]+)\}/m)?.[1];
+      const doi = citationDoi(key);
       if (doi && !entry.citation.includes(doi)) {
         const resolver = document.createElement("a");
         resolver.href = "https://doi.org/" + doi;
