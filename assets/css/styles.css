@@ -140,6 +140,7 @@ img {
 .nav-toggle::-webkit-details-marker { display: none; }
 .nav-toggle {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   cursor: pointer;
   border: 1px solid var(--line);
@@ -537,12 +538,7 @@ h3 {
 
 .profile-links {
   display: grid;
-  grid-template-columns: minmax(8.5rem, 1fr) repeat(2, minmax(0, 1fr)) minmax(8.5rem, 1fr);
-  max-width: 36.25rem;
   column-gap: 1rem;
-}
-
-:where(.hero-copy:has(.card-email)) .profile-links {
   max-width: calc(36.25rem + 44px);
   grid-template-columns: minmax(8.5rem, 1fr) repeat(2, minmax(0, 1fr)) calc(8.5rem + 44px);
 }
@@ -574,7 +570,7 @@ h3 {
 }
 
 @container (18rem <= width < 22rem) {
-  .primary-profile-links:has(.card-email) {
+  .primary-profile-links {
     grid-template-columns: minmax(8rem, 1fr) minmax(calc(7.25rem + 44px), 1fr);
     column-gap: clamp(0px, 100cqi - 15.25rem - 44px, .75rem);
   }
@@ -3777,7 +3773,7 @@ body.figure-open {
 @container navigation (width <= 828px) or (width < 44rem) {
   .nav .return-search,
   .nav .show-qr { margin-inline: auto 0; }
-  .nav:has(.show-qr) .brand { white-space: nowrap; font-size: min(1.125rem, 24px); }
+  .nav .brand { white-space: nowrap; font-size: min(1.125rem, 24px); }
   .nav .back-to-top:not([hidden]) + .return-search,
   .nav .back-to-top:not([hidden]) ~ .show-qr,
   .nav .return-search:not([hidden]) + .show-qr { margin-inline-start: 0; }
@@ -3852,6 +3848,9 @@ body:has(.share-card[open]) { overflow: hidden; }
 }
 .card-email .icon-button:not(:hover) { background: transparent; }
 .card-email a { min-width: 0; }
+main .card-email > :is(a, button, input) {
+  scroll-margin-block: max(86px, 5rem) 12px;
+}
 .primary-profile-links .card-email { gap: 0; }
 .card-email input {
   outline-offset: -2px;

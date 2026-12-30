@@ -81,15 +81,10 @@
   const status = card.querySelector('[role="status"]');
   manual.value = card.querySelector('.home-url').href;
   const emailRow = card.querySelector('.card-email');
-  const primaryLinks = '.primary-profile-links, .contact-actions, .invitation';
-  for (const group of document.querySelectorAll(primaryLinks)) {
-    const link = group.querySelector('a[href^="mailto:"]');
-    if (!link) continue;
-    const row = emailRow.cloneNode(true);
-    link.replaceWith(row);
-    row.querySelector('a').replaceWith(link);
+  // Enhance in place so a focused mail link stays connected during slow loads.
+  for (const row of document.querySelectorAll('main .card-email')) {
     const feedback = status.cloneNode(false);
-    row.append(feedback);
+    row.append(emailRow.querySelector('input').cloneNode(), emailRow.querySelector('button').cloneNode(true), feedback);
     enableCopy(row, feedback);
   }
 
