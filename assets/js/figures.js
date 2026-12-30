@@ -372,9 +372,26 @@
         width: stage.clientWidth, height: stage.clientHeight,
         left: stage.scrollLeft, top: stage.scrollTop
       };
+      if (!tasks.hidden && !map.hidden) markViewport();
+    }
+    function markViewport() {
+      // The stage can show a cropped module or an overview with blank margins removed.
+      const crop = figureCrop() || {left: 0, top: 0, width: 1200, height: 900};
+      const {left, top, width, height} = lastViewport;
+      const sx = crop.width / frame.offsetWidth;
+      const sy = crop.height / frame.offsetHeight;
+      markRegion(map, {
+        left: crop.left + left * sx,
+        top: crop.top + top * sy,
+        width: Math.min(crop.width, width * sx),
+        height: Math.min(crop.height, height * sy)
+      });
     }
     function zoom(next, x = 0.5, y = 0.5, manual = true) {
       if (!dialog.open || stage.hidden || image.hidden || !image.complete || !image.naturalWidth) return;
+      if (!tasks.hidden && activeGuide.locator) {
+        map.hidden = !selectedTask && !(manual ? next : readingPosition);
+      }
       const base = minimum();
       scale = Math.max(base, Math.min(2, next));
       if (manual) readingPosition = scale > base ? {scale, x, y} : null;
@@ -401,12 +418,16 @@
       zoomIn.setAttribute('aria-disabled', String(scale === 2));
     }
     function step(direction) {
+      // The locator takes up space only when magnified. Measure fit without it.
+      const overview = !tasks.hidden && !selectedTask && !map.hidden;
+      if (overview) map.hidden = true;
       const base = minimum();
+      if (overview) map.hidden = false;
       const levels = [base, 0.5, 0.75, 1, 1.5, 2].filter(n => n >= base);
       if (direction < 0) levels.reverse();
       const next = levels.find(n => (n - scale) * direction > 0);
       if (next === undefined) return;
-      if (interval && next === base) return reset();
+      if ((interval || overview) && next === base) return reset();
       zoom(next, (stage.scrollLeft + stage.clientWidth / 2) / stage.scrollWidth,
         (stage.scrollTop + stage.clientHeight / 2) / stage.scrollHeight);
     }
@@ -499,7 +520,7 @@
     });
     image.addEventListener('pointerleave', () => previewButton(tasks.querySelector(':focus-visible')));
     map.addEventListener('click', () => {
-      const button = tasks.querySelector('[aria-pressed="true"]');
+      const button = tasks.querySelector('[aria-pressed="true"]') || fit;
       reset();
       button.focus({preventScroll: true});
     });
@@ -509,13 +530,6 @@
       const example = activeGuide.regions[key];
       showScene(example?.scene);
       previewModule();
-      map.hidden = !example || !activeGuide.locator;
-      if (!map.hidden) {
-        map.title = 'Show full ' + activeGuide.label;
-        map.setAttribute('aria-label', map.title);
-        map.querySelector('img').src = image.src;
-        markRegion(map, example);
-      }
       for (const button of tasks.querySelectorAll('[data-region]')) {
         button.setAttribute('aria-pressed', String(button.dataset.region === key));
       }
@@ -538,6 +552,12 @@
       activeGuide = figureGuides[image.dataset.figure];
       tasks.hidden = !activeGuide || image.naturalWidth !== 1200 || image.naturalHeight !== 900;
       if (!tasks.hidden) {
+        map.hidden = true;
+        if (activeGuide.locator) {
+          map.title = 'Show full ' + activeGuide.label;
+          map.setAttribute('aria-label', map.title);
+          map.querySelector('img').src = image.src;
+        }
         tasks.setAttribute('aria-label', activeGuide.label);
         tasks.querySelector('div').replaceChildren(...regionButtons(activeGuide));
       }
