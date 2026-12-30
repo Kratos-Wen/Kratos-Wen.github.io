@@ -1814,8 +1814,8 @@ h3 {
 
 .citation-list li > em { color: var(--text); }
 
-@media (max-width: 40em) {
-  /* Break before the venue, keeping its trailing year and punctuation inline. */
+@media screen {
+  /* Align venues under each byline without separating trailing notes or punctuation. */
   .citation-list li > em::before { content: "\A"; white-space: pre; }
 }
 
@@ -1885,6 +1885,15 @@ html:has(.citation-list > li:target, .publication:target) { scroll-behavior: aut
   align-items: center;
   gap: 4px 8px;
   margin: 3px 0 0 -6px;
+}
+
+@media screen and (min-width: 64em) and (pointer: fine) {
+  .citation-list li { display: flow-root list-item; }
+  .citation-actions {
+    float: right;
+    max-width: calc(100% - 1rem);
+    margin: 0 0 0 1rem;
+  }
 }
 
 .figure-actions {
