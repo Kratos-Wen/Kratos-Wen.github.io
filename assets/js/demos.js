@@ -556,6 +556,8 @@
   const viewer = document.querySelector('#frame-viewer');
   const stage = viewer.querySelector('.figure-stage');
   const canvas = stage.querySelector('canvas');
+  const map = viewer.querySelector('.frame-map');
+  const thumbnail = map.querySelector('canvas');
   const frameNote = viewer.querySelector('.frame-note');
   const annotations = viewer.querySelector('.frame-annotations');
   const targets = annotations.querySelectorAll('button');
@@ -623,8 +625,18 @@
   const zoomOut = viewer.querySelector('.frame-out');
   let magnification = 1;
   let frameAnchor, fittedStage, frameVisit, fromSharedView, detailOpener;
+  function markFrameRegion() {
+    // Use the visible crop, not the requested focus point, which may be near an edge.
+    const width = stage.scrollWidth;
+    const height = stage.scrollHeight;
+    map.style.setProperty('--region-left', stage.scrollLeft / width * 100 + '%');
+    map.style.setProperty('--region-top', stage.scrollTop / height * 100 + '%');
+    map.style.setProperty('--region-width', stage.clientWidth / width * 100 + '%');
+    map.style.setProperty('--region-height', stage.clientHeight / height * 100 + '%');
+  }
   function updateFrameLinks() {
     if (video.seeking) return;
+    if (!map.hidden) markFrameRegion();
     const view = currentView();
     framePaper.href = publicationHref(demoPosition(current.id, video.currentTime).seconds, view);
     if (annotations.hidden) return;
@@ -646,6 +658,7 @@
   function fitFrame(level = 1, x = .5, y = .5) {
     if (!viewer.open) return;
     magnification = Math.max(1, Math.min(8, level));
+    map.hidden = magnification === 1;
     frameNote.tabIndex = frameNote.scrollHeight > frameNote.clientHeight ? 0 : -1;
     const controlsHeight = viewer.querySelector('.frame-tools').offsetHeight + frameNote.parentElement.offsetHeight;
     const ratio = canvas.width / canvas.height;
@@ -699,6 +712,16 @@
   zoomIn.addEventListener('click', () => scaleFrame(2));
   zoomOut.addEventListener('click', () => scaleFrame(.5));
   viewer.querySelector('.frame-fit').addEventListener('click', () => fitFrame());
+  map.addEventListener('click', event => {
+    if (video.seeking || video.error) return;
+    token++;
+    clearFeedback();
+    if (!event.detail) return fitFrame(magnification);
+    const rect = thumbnail.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    fitFrame(magnification, Math.max(0, Math.min(1, x)), Math.max(0, Math.min(1, y)));
+  });
   canvas.addEventListener('click', event => {
     if (magnification > 1) return;
     const rect = canvas.getBoundingClientRect();
@@ -799,6 +822,9 @@
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     canvas.getContext('2d').drawImage(video, 0, 0);
+    thumbnail.width = 192;
+    thumbnail.height = Math.round(thumbnail.width * canvas.height / canvas.width);
+    thumbnail.getContext('2d').drawImage(canvas, 0, 0, thumbnail.width, thumbnail.height);
     updateChapter();
     const {label} = demoPosition(current.id, video.currentTime);
     const chapter = current.chapters[activeChapter];
