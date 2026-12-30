@@ -942,20 +942,20 @@ if (citeButtons.length) {
 
   // One card for citation links and named figure views. Keep its copy target in sync with the QR.
   let selectCodeLink;
-  showPaperCode = async ({button, href, label, isCurrent, onError, selectLink}) => {
+  showPaperCode = async ({button, href, label, isCurrent, onError, selectLink, project}) => {
     if (button.hasAttribute("aria-disabled")) return;
     button.setAttribute("aria-disabled", "true");
     try {
       await loadQr();
       if (!isCurrent()) return;
       const title = code.querySelector("a");
-      const kind = selectLink ? "Figure" : "Publication";
+      const kind = project ? "Overview" : selectLink ? "Figure" : "Publication";
       title.href = href;
       title.textContent = label;
       title.target = selectLink ? "_blank" : "_self";
       title.rel = "noopener";
       selectCodeLink = selectLink;
-      code.querySelector("h2").textContent = kind;
+      code.querySelector("h2").textContent = project || kind;
       code.querySelector("form button").setAttribute("aria-label", "Close " + kind.toLowerCase() + " QR code");
       codeCopy.title = "Copy " + kind.toLowerCase() + " link";
       codeCopy.setAttribute("aria-label", codeCopy.title);
@@ -1005,6 +1005,47 @@ if (citeButtons.length) {
     code.close();
     dialog.close();
   });
+
+  // The homepage overview includes the figure and explanation, unlike the citation permalink.
+  for (const link of document.querySelectorAll(".selected-index a")) {
+    const article = document.getElementById(link.hash.slice(1));
+    const cite = article?.querySelector("[data-cite-key]");
+    const venue = article?.querySelector(".paper-venue");
+    const heading = article?.querySelector("h3");
+    if (!cite || !venue || !heading) continue;
+    const project = link.textContent.trim();
+    const href = "https://diwen.ai/" + link.hash;
+    const share = qr.cloneNode(true);
+    share.className = "icon-button selected-qr";
+    share.title = "Share " + project + " overview by QR code";
+    share.setAttribute("aria-label", share.title);
+    const row = document.createElement("div");
+    row.className = "selected-meta";
+    venue.before(row);
+    row.append(venue, heading, share);
+
+    function selectLink() {
+      const field = document.createElement("input");
+      field.className = "cite-url";
+      field.type = "url";
+      field.value = href;
+      field.readOnly = true;
+      field.setAttribute("aria-label", project + " overview link to copy");
+      field.addEventListener("blur", () => field.remove(), {once: true});
+      row.after(field);
+      field.focus();
+      field.select();
+    }
+
+    share.addEventListener("click", () => {
+      share.focus({preventScroll: true});
+      showPaperCode({
+        button: share, href, project, label: citationTitle(cite.dataset.citeKey),
+        isCurrent: () => document.activeElement === share,
+        onError: selectLink, selectLink
+      });
+    });
+  }
 
   citeButtons.forEach(button => {
     const title = citationTitle(button.dataset.citeKey);

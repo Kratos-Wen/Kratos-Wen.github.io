@@ -1253,6 +1253,24 @@ h3 {
   margin-bottom: 0.55rem;
 }
 
+.selected-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  column-gap: 8px;
+  margin-top: -8px;
+}
+
+.selected-meta .paper-venue { margin: 0; justify-self: start; overflow-wrap: anywhere; }
+.selected-meta h3 { grid-area: 2 / 1 / 3 / -1; }
+
+.selected-meta .selected-qr {
+  grid-area: 1 / 2;
+  width: 44px;
+  height: 44px;
+  border-color: transparent;
+}
+
 .paper-body h3 a {
   color: var(--text);
 }
