@@ -248,7 +248,13 @@
       qrError.hidden = true;
     }
 
-    // Share the selected examples and divider percentage, never the reader's search or screen coordinates.
+    // Keep named views stable. Manual zoom uses image coordinates, not screen pixels.
+    function detailView(view) {
+      const match = /^([a-z]+),([1-9]\d?|1\d\d|200),(\d{1,3}|1000),(\d{1,3}|1000)$/.exec(view);
+      if (!match) return;
+      const [, name, percent, x, y] = match;
+      return {name, percent, scale: percent / 100, x: x / 1000, y: y / 1000};
+    }
     function currentView() {
       if (!pair.hidden) {
         const views = [...pair.querySelectorAll('select')].map(s => slugs[s.selectedIndex]);
@@ -259,7 +265,12 @@
     }
     function figureLink() {
       const paper = opener.closest('.publication, li').querySelector('[data-cite-key]').dataset.citeKey;
-      return 'https://diwen.ai/publications.html?figure=' + currentView() + '#' + paper;
+      let view = currentView();
+      if (pair.hidden && readingPosition) {
+        const {scale, x, y} = readingPosition;
+        view = [view, Math.round(scale * 100), Math.round(x * 1000), Math.round(y * 1000)].join(',');
+      }
+      return 'https://diwen.ai/publications.html?figure=' + view + '#' + paper;
     }
     function selectLink() {
       field.value = figureLink();
@@ -281,8 +292,9 @@
     }
     qr.addEventListener('click', () => {
       const request = copyRequest;
+      const zoomLabel = pair.hidden && readingPosition ? ' (' + Math.round(readingPosition.scale * 100) + '%)' : '';
       showPaperCode({
-        button: qr, href: figureLink(), label: viewLabel(), selectLink,
+        button: qr, href: figureLink(), label: viewLabel() + zoomLabel, selectLink,
         isCurrent: () => dialog.open && request === copyRequest,
         onError() {
           qrError.hidden = false;
@@ -418,6 +430,7 @@
           (lastViewport.left === stage.scrollLeft && lastViewport.top === stage.scrollTop)) return;
       rememberViewport();
       if (stage.classList.contains('magnified')) {
+        clearCopy();
         readingPosition = {
           scale,
           x: (stage.scrollLeft + stage.clientWidth / 2) / stage.scrollWidth,
@@ -535,9 +548,15 @@
       fit.disabled = zoomIn.disabled = zoomOut.disabled = false;
       reset();
       qr.disabled = share.disabled = false;
-      if (!tasks.hidden && Object.hasOwn(activeGuide.regions, linkedView)) selectTask(linkedView);
-      if (!guide.hidden && ['anomaly', 'recovery'].includes(linkedView)) focusInterval(linkedView);
-      if (!compare.hidden && linkedView !== 'full') {
+      const detail = detailView(linkedView);
+      const name = detail?.name ?? linkedView;
+      if (!tasks.hidden && Object.hasOwn(activeGuide.regions, name)) selectTask(name);
+      if (!guide.hidden && Object.hasOwn(intervalX, name)) focusInterval(name);
+      if (detail && name === currentView()) {
+        readingPosition = detail;
+        refit();
+      }
+      if (!compare.hidden && name !== 'full') {
         compareSamples(true);
         const samples = comparison(linkedView);
         if (samples) {
@@ -692,6 +711,12 @@
 
     // Resolve only views supported by this paper. Never render pasted text as a label.
     function describeView(link, view) {
+      const detail = detailView(view);
+      const label = namedViewLabel(link, detail?.name ?? view);
+      if (!detail || !label) return label;
+      return (detail.name === 'full' ? '' : label + ' ') + detail.percent + '%';
+    }
+    function namedViewLabel(link, view) {
       if (view === 'full') return 'Full figure';
       if (link.dataset.impactDetail && Object.hasOwn(intervalX, view)) {
         return guide.querySelector('[data-region="' + view + '"]').textContent;
