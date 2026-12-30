@@ -837,6 +837,7 @@ function citationTitle(key) {
   return title?.replace(/[{}]/g, "") || "";
 }
 
+let showPaperCode;
 const citeButtons = document.querySelectorAll("[data-cite-key]");
 
 if (citeButtons.length) {
@@ -939,33 +940,51 @@ if (citeButtons.length) {
     loadQr("low").catch(() => { loadingQr = null; });
   });
 
-  qr.addEventListener("click", async () => {
-    const id = request;
-    if (qr.hasAttribute("aria-disabled") || copy.hasAttribute("aria-disabled")) return;
-    qr.setAttribute("aria-disabled", "true");
-    clearTimeout(resetTimer);
-    status.textContent = "";
+  // One card for citation links and named figure views. Keep its copy target in sync with the QR.
+  let selectCodeLink;
+  showPaperCode = async ({button, href, label, isCurrent, onError, selectLink}) => {
+    if (button.hasAttribute("aria-disabled")) return;
+    button.setAttribute("aria-disabled", "true");
     try {
       await loadQr();
-      if (!dialog.open || request !== id) return;
+      if (!isCurrent()) return;
       const title = code.querySelector("a");
-      title.href = url.value;
-      title.textContent = citationTitle(trigger.dataset.citeKey) || url.value;
+      const kind = selectLink ? "Figure" : "Publication";
+      title.href = href;
+      title.textContent = label;
+      title.target = selectLink ? "_blank" : "_self";
+      title.rel = "noopener";
+      selectCodeLink = selectLink;
+      code.querySelector("h2").textContent = kind;
+      code.querySelector("form button").setAttribute("aria-label", "Close " + kind.toLowerCase() + " QR code");
+      codeCopy.title = "Copy " + kind.toLowerCase() + " link";
+      codeCopy.setAttribute("aria-label", codeCopy.title);
+      const canvas = code.querySelector("canvas");
+      canvas.setAttribute("aria-label", kind + " QR code");
       QrCreator.render({
-        text: url.value, size: 820, quiet: 4, radius: 0, ecLevel: "M", background: "#fff"
-      }, code.querySelector("canvas"));
-      qr.focus({preventScroll: true});
+        text: href, size: 820, quiet: 4, radius: 0, ecLevel: "M", background: "#fff"
+      }, canvas);
+      button.focus({preventScroll: true});
       code.showModal();
       code.scrollTop = 0;
     } catch {
       loadingQr = null;
-      if (dialog.open && request === id) {
-        clearTimeout(resetTimer);
-        status.textContent = "QR code unavailable. Use Copy link.";
-      }
+      if (isCurrent()) onError();
     } finally {
-      qr.removeAttribute("aria-disabled");
+      button.removeAttribute("aria-disabled");
     }
+  };
+
+  qr.addEventListener("click", () => {
+    if (copy.hasAttribute("aria-disabled")) return;
+    const id = request;
+    clearTimeout(resetTimer);
+    status.textContent = "";
+    showPaperCode({
+      button: qr, href: url.value, label: citationTitle(trigger.dataset.citeKey) || url.value,
+      isCurrent: () => dialog.open && request === id,
+      onError: () => { status.textContent = "QR code unavailable. Use Copy link."; }
+    });
   });
   function resetCodeCopy() {
     codeCopy.querySelector("img").hidden = false;
@@ -974,6 +993,7 @@ if (citeButtons.length) {
   }
   code.addEventListener("close", () => {
     if (code.open) return;
+    selectCodeLink = null;
     if (codeCopy.hasAttribute("aria-disabled")) {
       request++;
       copyButtons.forEach(control => control.removeAttribute("aria-disabled"));
@@ -981,6 +1001,7 @@ if (citeButtons.length) {
     resetCodeCopy();
   });
   code.querySelector("a").addEventListener("click", () => {
+    if (selectCodeLink) return;
     code.close();
     dialog.close();
   });
@@ -1039,7 +1060,7 @@ if (citeButtons.length) {
   });
   dialog.addEventListener("close", () => {
     if (dialog.open) return;
-    code.close();
+    if (!selectCodeLink) code.close();
     document.body.classList.remove("modal-open");
     clearTimeout(resetTimer);
     trigger?.focus({preventScroll: true});
@@ -1068,7 +1089,8 @@ if (citeButtons.length) {
     let copied = false;
     try {
       if (navigator.clipboard?.writeText && window.isSecureContext) {
-        await navigator.clipboard.writeText(isLink ? url.value : source.textContent);
+        const href = fromCode ? code.querySelector("a").href : url.value;
+        await navigator.clipboard.writeText(isLink ? href : source.textContent);
         copied = true;
       } else if (!isLink && selectReference(source)) {
         copied = document.execCommand?.("copy") === true;
@@ -1078,7 +1100,7 @@ if (citeButtons.length) {
     }
 
     // Do not announce a late response in another paper's dialog.
-    if (!dialog.open || request !== id || (fromCode && !code.open)) return;
+    if (request !== id || !(fromCode ? code : dialog).open) return;
     copyButtons.forEach(control => control.removeAttribute("aria-disabled"));
     url.hidden = true;
     if (copied && fromCode) {
@@ -1090,7 +1112,10 @@ if (citeButtons.length) {
       status.textContent = isLink ? "Link copied" : source === text ? "Citation copied" : "BibTeX copied";
       resetTimer = setTimeout(() => { status.textContent = ""; }, 1800);
     } else if (isLink) {
-      if (fromCode) code.close();
+      if (fromCode) {
+        code.close();
+        if (selectCodeLink) return selectCodeLink();
+      }
       url.hidden = false;
       body.scrollTop = 0;
       url.focus({preventScroll: true});

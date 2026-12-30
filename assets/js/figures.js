@@ -26,7 +26,11 @@
         <button class="icon-button figure-share" type="button" aria-label="Copy figure link" title="Copy figure link" disabled>
           ${siteIcon('link')}<span role="status"></span>
         </button>
+        <button class="icon-button figure-qr" type="button" aria-label="Show figure QR code" title="Show figure QR code" aria-haspopup="dialog" disabled>
+          ${siteIcon('qr-code')}
+        </button>
         <button class="icon-button figure-close" type="button" aria-label="Close figure" title="Close figure" autofocus>${siteIcon('x')}</button>
+        <span class="figure-qr-error" role="status" hidden></span>
         <input class="figure-url" aria-label="Figure link" type="text" readonly hidden>
       </div>
       <h2 id="figure-title"></h2>
@@ -54,6 +58,9 @@
       </div>`;
     document.body.append(dialog);
     const share = dialog.querySelector('.figure-share');
+    const qr = dialog.querySelector('.figure-qr');
+    qr.hidden = typeof showPaperCode !== 'function';
+    const qrError = dialog.querySelector('.figure-qr-error');
     const feedback = share.querySelector('span');
     const field = dialog.querySelector('.figure-url');
     const close = dialog.querySelector('.figure-close');
@@ -229,6 +236,7 @@
       clearTimeout(copyTimer);
       feedback.textContent = '';
       field.hidden = true;
+      qrError.hidden = true;
     }
 
     // Share the selected examples and divider percentage, never the reader's search or screen coordinates.
@@ -240,22 +248,50 @@
       }
       return selectedTask || interval || 'full';
     }
+    function figureLink() {
+      const paper = opener.closest('.publication, li').querySelector('[data-cite-key]').dataset.citeKey;
+      return 'https://diwen.ai/publications.html?figure=' + currentView() + '#' + paper;
+    }
+    function selectLink() {
+      field.value = figureLink();
+      field.hidden = false;
+      field.focus({preventScroll: true});
+      field.select();
+    }
+    function viewLabel() {
+      if (!pair.hidden) {
+        const samples = [...pair.querySelectorAll('select')].map(s => corruptions[s.selectedIndex]);
+        const split = pair.classList.contains('split') ? ' (divider at ' + pair.querySelector('.split-range').value + '%)' : '';
+        return 'RoHOI: ' + samples.join(' vs. ') + split;
+      }
+      if (!tasks.hidden) {
+        return activeGuide.label + (selectedTask ? ': ' + activeGuide.regions[selectedTask].label : '');
+      }
+      if (interval) return 'IMPACT: Left hand (PPR-L), ' + interval;
+      return dialog.querySelector('#figure-title').textContent;
+    }
+    qr.addEventListener('click', () => {
+      const request = copyRequest;
+      showPaperCode({
+        button: qr, href: figureLink(), label: viewLabel(), selectLink,
+        isCurrent: () => dialog.open && request === copyRequest,
+        onError() {
+          qrError.hidden = false;
+          qrError.textContent = 'QR code unavailable. Link selected.';
+          selectLink();
+        }
+      });
+    });
     share.addEventListener('click', async () => {
       clearCopy();
       const request = copyRequest;
-      const paper = opener.closest('.publication, li').querySelector('[data-cite-key]').dataset.citeKey;
-      const url = 'https://diwen.ai/publications.html?figure=' + currentView() + '#' + paper;
       try {
-        await navigator.clipboard.writeText(url);
+        await navigator.clipboard.writeText(figureLink());
         if (!dialog.open || request !== copyRequest) return;
         feedback.textContent = 'Copied';
         copyTimer = setTimeout(clearCopy, 1800);
       } catch {
-        if (!dialog.open || request !== copyRequest) return;
-        field.value = url;
-        field.hidden = false;
-        field.focus({preventScroll: true});
-        field.select();
+        if (dialog.open && request === copyRequest) selectLink();
       }
     });
     dialog.addEventListener('change', clearCopy);
@@ -463,7 +499,7 @@
       image.hidden = false;
       fit.disabled = zoomIn.disabled = zoomOut.disabled = false;
       reset();
-      share.disabled = false;
+      qr.disabled = share.disabled = false;
       if (!tasks.hidden && Object.hasOwn(activeGuide.regions, linkedView)) selectTask(linkedView);
       if (!guide.hidden && ['anomaly', 'recovery'].includes(linkedView)) focusInterval(linkedView);
       if (!compare.hidden && linkedView !== 'full') {
@@ -634,7 +670,7 @@
 
     function openFigure(expand, heading, source = expand, view = null) {
       linkedView = view ?? archiveViews.get(expand);
-      share.disabled = true;
+      qr.disabled = share.disabled = true;
       clearCopy();
       const url = source.src || source.href;
       opener = expand;
