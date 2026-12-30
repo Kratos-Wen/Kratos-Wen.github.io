@@ -511,7 +511,7 @@
       // The play button already exposes this text through aria-describedby.
       summary.setAttribute('aria-hidden', 'true');
       row.append(button);
-      if (viewer.showModal && detailsAt(chapter.time)) {
+      if (viewer.showModal) {
         const zoom = document.createElement('button');
         zoom.type = 'button';
         zoom.className = 'chapter-inspect';

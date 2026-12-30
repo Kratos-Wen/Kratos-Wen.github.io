@@ -359,6 +359,13 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
+@media (16em <= width <= 22.5em) {
+  .chapter-list .chapter-play {
+    grid-template-columns: 5.25ch minmax(0, 1fr);
+    gap: 6px;
+    padding-inline: 6px 1px;
+  }
+}
 @media (width < 16em) {
   .chapter-list .chapter-play { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
