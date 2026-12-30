@@ -109,11 +109,29 @@ let registerFigureSearch;
       if (projectName) (title.querySelector('a') || title).dataset.projectName = projectName;
       const ids = [...links.map(a => a.href), arxiv, doi].filter(Boolean).map(identifier)
         .filter(id => id?.startsWith('arxiv:') || id?.startsWith('doi:'));
+      // Index the original labels even when a redundant action becomes a direct PDF link.
+      const text = normalize(element.textContent);
+      const resources = new Set(links.map(a => a.textContent.trim()));
+      const abstract = links.find(a => /^https:\/\/arxiv\.org\/abs\/\d{4}\.\d{4,5}$/.test(a.href));
+      if (abstract && !resources.has('PDF') && !/\bwithdrawn\b/i.test(venue)) {
+        const pdf = document.createElement('a');
+        pdf.href = abstract.href.replace('/abs/', '/pdf/');
+        pdf.textContent = 'PDF';
+        pdf.title = 'Full text on arXiv';
+        pdf.setAttribute('aria-label', 'arXiv PDF: ' + heading);
+        if (title.querySelector('a')?.href === abstract.href) abstract.replaceWith(pdf);
+        else abstract.after(pdf);
+        if (paper?.textContent.trim() === 'Proceedings' && paper.hostname === 'doi.org') {
+          paper.textContent = 'DOI';
+          paper.title = 'Published proceedings';
+          paper.setAttribute('aria-label', 'DOI: published proceedings for ' + heading);
+        }
+        resources.add('PDF');
+      }
       return {
         element, year, ids, projects, family, projectName,
         resourceKeys: repos.keys,
-        resources: new Set(links.map(a => a.textContent.trim())),
-        text: normalize(element.textContent),
+        resources, text,
         heading, title: titleKey(normalize(heading)),
         listedFirst: bylineNames[0]?.display === 'Di Wen',
         authors: bylineNames,
@@ -283,7 +301,7 @@ let registerFigureSearch;
 
     const total = papers.length;
     const resourceWords = new Map();
-    for (const kind of ['Demo', 'Code', 'Dataset', 'Figure']) {
+    for (const kind of ['Demo', 'Code', 'Dataset', 'Figure', 'PDF']) {
       if (papers.some(paper => paper.resources.has(kind))) {
         const word = kind.toLowerCase();
         resource.add(new Option(kind, kind));
@@ -494,7 +512,7 @@ let registerFigureSearch;
     function showAlternatives(years, sameYear, allYears, otherPositions) {
       const n = years.reduce((sum, item) => sum + item.size, 0);
       const relax = resource.value && allYears > 0;
-      const descriptions = {Demo: 'a demo', Code: 'code', Dataset: 'a dataset', Figure: 'a figure'};
+      const descriptions = {Demo: 'a demo', Code: 'code', Dataset: 'a dataset', Figure: 'a figure', PDF: 'a PDF'};
       const message = n ? `No matches in ${year.value}.` :
         relax ? `No matches with ${descriptions[resource.value]}.` :
         otherPositions ? 'No matches with Di Wen listed first.' : 'No matches in any year.';
