@@ -44,6 +44,8 @@
       families.add(normalize(last));
       const initials = first.split(/\s+/).map(part => part[0] + '.').join(' ');
       const printed = initials + ' ' + last;
+      // Index surnames with the same exact lookup as full names, including "Van Gool".
+      addName(last, display);
       addName(display, display);
       addName(last + ' ' + first, display);
       // Match citation styles such as "D. P. Paudel", "DP Paudel" and "Paudel, D P".
@@ -52,7 +54,7 @@
         addName(short + ' ' + last, display);
         addName(last + ' ' + short, display);
       }
-      return {display, family: normalize(last), printed: normalize(printed)};
+      return {display, printed: normalize(printed)};
     }
 
     const identifier = typeof citationIdentifier === 'function' ? citationIdentifier : () => null;
@@ -349,7 +351,7 @@
       const result = [];
       for (let i = 0; i < words.length;) {
         let authors, end;
-        for (end = Math.min(words.length, i + longestName); end > i + 1; end--) {
+        for (end = Math.min(words.length, i + longestName); end > i; end--) {
           const phrase = words.slice(i, end).join(' ').replace(/,/g, '');
           const key = phrase.replace(/\.$/, '');
           authors = names.get(phrase) || names.get(key);
@@ -403,10 +405,7 @@
         if (project !== paper.projectName) hints.add(project);
         return true;
       }
-      const author = paper.authors.find(a => a.family === word);
-      if (!author) return false;
-      hints.add(author.display);
-      return true;
+      return false;
     }
 
     function showAlternatives(years, sameYear, allYears, otherPositions) {
@@ -504,7 +503,8 @@
     const highlights = window.CSS?.highlights && window.Highlight ? new Highlight() : null;
     if (highlights) CSS.highlights.set('publication-match', highlights);
 
-    function highlightMatches(paper, keywords, phrase) {
+    function highlightMatches(paper, keywords, names, phrase) {
+      const labels = names.length ? new Set([...keywords, ...names.map(a => a.printed)]) : keywords;
       const nodes = document.createTreeWalker(paper.element, NodeFilter.SHOW_TEXT);
       const title = normalize(paper.heading);
       let offset = 0;
@@ -541,9 +541,11 @@
           }
           continue;
         }
-        for (const word of keywords) {
+        for (const word of labels) {
           for (let i = text.indexOf(word); i !== -1; i = text.indexOf(word, i + word.length)) {
             if (i && /\p{L}/u.test(text[i - 1])) continue;
+            // Keep partial title searches, but never highlight "Y. Li" inside "Y. Liu".
+            if (!keywords.has(word) && /\p{L}/u.test(text[i + word.length] || '')) continue;
             paint(i, i + word.length);
           }
         }
@@ -643,8 +645,7 @@
         for (const paper of papers) {
           if (paper.element.hidden) continue;
           const names = paper.authors.filter(a => authorTerms.some(term => term.authors.has(a.display)));
-          const labels = names.length ? [...keywords, ...names.map(a => a.printed)] : keywords;
-          highlightMatches(paper, labels, phrase && excerpt.matches(paper.heading) ? phrase : null);
+          highlightMatches(paper, keywords, names, phrase && excerpt.matches(paper.heading) ? phrase : null);
         }
       }
       shareVersion++;
