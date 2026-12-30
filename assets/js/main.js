@@ -603,24 +603,30 @@ const citations = {
   },
   mica2026: {
     citation:
-      "D. Wen, K. Peng, J. Zheng, Y. Chen, Y. Shi, J. Wei, R. Liu, K. Yang, and R. Stiefelhagen. MICA: Multi-Agent Industrial Coordination Assistant. IEEE International Conference on Robotics and Automation, 2026.",
+      "D. Wen, K. Peng, J. Zheng, Y. Chen, Y. Shi, J. Wei, R. Liu, K. Yang, and R. Stiefelhagen. MICA: Multi-Agent Industrial Coordination Assistant. IEEE International Conference on Robotics and Automation (ICRA), 2026, pp. 14050–14057.",
     bibtex: `@inproceedings{wen2026mica,
   title={{MICA}: Multi-Agent Industrial Coordination Assistant},
-  author={Wen, D. and Peng, K. and Zheng, J. and Chen, Y. and Shi, Y. and Wei, J. and Liu, R. and Yang, K. and Stiefelhagen, R.},
-  booktitle={IEEE International Conference on Robotics and Automation},
+  author={Wen, Di and Peng, Kunyu and Zheng, Junwei and Chen, Yufan and Shi, Yitian and Wei, Jiale and Liu, Ruiping and Yang, Kailun and Stiefelhagen, Rainer},
+  booktitle={IEEE International Conference on Robotics and Automation (ICRA)},
   year={2026},
+  pages={14050--14057},
+  publisher={IEEE},
+  doi={10.1109/ICRA57385.2026.11696158},
   eprint={2509.15237},
   archivePrefix={arXiv}
 }`,
   },
   gear8_2025: {
     citation:
-      "D. Wen, J. Zheng, R. Liu, Y. Xu, K. Peng, and R. Stiefelhagen. Snap, Segment, Deploy: A Visual Data and Detection Pipeline for Wearable Industrial Assistants. SMC 2025 / arXiv:2507.21072, 2025.",
+      "D. Wen, J. Zheng, R. Liu, Y. Xu, K. Peng, and R. Stiefelhagen. Snap, Segment, Deploy: A Visual Data and Detection Pipeline for Wearable Industrial Assistants. IEEE International Conference on Systems, Man, and Cybernetics (SMC), 2025, pp. 1270–1276.",
     bibtex: `@inproceedings{wen2025snapsegmentdeploy,
   title={Snap, Segment, Deploy: A Visual Data and Detection Pipeline for Wearable Industrial Assistants},
-  author={Wen, D. and Zheng, J. and Liu, R. and Xu, Y. and Peng, K. and Stiefelhagen, R.},
-  booktitle={IEEE International Conference on Systems, Man, and Cybernetics},
+  author={Wen, Di and Zheng, Junwei and Liu, Ruiping and Xu, Yi and Peng, Kunyu and Stiefelhagen, Rainer},
+  booktitle={IEEE International Conference on Systems, Man, and Cybernetics (SMC)},
   year={2025},
+  pages={1270--1276},
+  publisher={IEEE},
+  doi={10.1109/SMC58881.2025.11342511},
   eprint={2507.21072},
   archivePrefix={arXiv}
 }`,
