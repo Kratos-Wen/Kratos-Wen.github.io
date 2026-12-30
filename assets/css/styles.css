@@ -1617,12 +1617,10 @@ html:has(.citation-list > li:target) { scroll-behavior: auto; }
     .citation-list li:first-child:target { scroll-margin-top: calc(30px + 5.6rem); }
   }
 
-  .citation-list li:target > strong[data-project-name]::before {
-    content: attr(data-project-name);
-    display: block;
-    margin-bottom: 2px;
+  .citation-list [data-project-name]::before {
+    content: attr(data-project-name) "  \00b7  ";
     color: var(--accent-dark);
-    font-size: .875rem;
+    white-space: pre;
     font-weight: 600;
   }
 }

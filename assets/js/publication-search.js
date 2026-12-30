@@ -76,11 +76,12 @@
       const links = [...element.querySelectorAll('.citation-actions a[href]')];
       const repos = typeof researchResources === 'function' ? researchResources(links) : {keys: new Set(), names: []};
       const labels = [...repos.names];
+      let projectName;
       if (project) {
         const aliases = project.split(/\s+/);
         labels.push(...aliases);
         // The first alias is the public name; keep it out of the citation text.
-        if (!normalize(heading).includes(normalize(aliases[0]))) title.dataset.projectName = aliases[0];
+        if (!normalize(heading).includes(normalize(aliases[0]))) projectName = aliases[0];
       }
       if (prefix) labels.push(prefix[1]);
       for (const label of labels) {
@@ -98,10 +99,11 @@
         link.append(...title.childNodes);
         title.append(link);
       }
+      if (projectName) (title.querySelector('a') || title).dataset.projectName = projectName;
       const ids = [...links.map(a => a.href), arxiv, doi].filter(Boolean).map(identifier)
         .filter(id => id?.startsWith('arxiv:') || id?.startsWith('doi:'));
       return {
-        element, year, ids, projects, family,
+        element, year, ids, projects, family, projectName,
         resourceKeys: repos.keys,
         resources: new Set(links.map(a => a.textContent.trim())),
         text: normalize(element.textContent),
@@ -395,7 +397,8 @@
       }
       const project = paper.projects.get(key);
       if (project) {
-        hints.add(project);
+        // The public project name already appears before the title. Keep alias matches.
+        if (project !== paper.projectName) hints.add(project);
         return true;
       }
       const author = paper.authors.find(a => a.family === word);
