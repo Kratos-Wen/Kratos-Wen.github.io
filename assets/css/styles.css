@@ -2700,6 +2700,48 @@ body.figure-open {
 
 .figure-stage:focus-visible { outline-offset: -3px; }
 
+.figure-scene {
+  position: relative;
+  overflow: clip;
+  flex: none;
+}
+
+.figure-scene img {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+
+.figure-stage.magnified .figure-scene { display: none; }
+.figure-stage:not(.magnified):has(.figure-scene:not([hidden])) {
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.figure-stage:not(.magnified, .side-by-side):has(.figure-scene:not([hidden])) {
+  flex-direction: column;
+}
+.figure-stage:not(.magnified) .figure-scene:not([hidden]) + .figure-frame { margin: 0; }
+
+@media (max-width: 700px) {
+  .figure-dialog:has(.figure-image[data-figure="microg4m"]) {
+    height: min(100dvh, 780px);
+  }
+}
+@media (max-width: 700px) and (max-height: 680px) {
+  .figure-dialog[open]:has(.figure-scene:not([hidden])) {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .figure-dialog:has(.figure-scene:not([hidden])) #figure-title {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+    padding: 0;
+  }
+}
+
 .figure-frame {
   flex: none;
   margin: auto;

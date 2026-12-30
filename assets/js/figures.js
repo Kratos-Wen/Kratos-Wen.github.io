@@ -35,6 +35,7 @@
           <img alt="">
           <span role="status"></span>
         </div>
+        <div class="figure-scene" hidden><img alt="" draggable="false"></div>
         <div class="figure-frame"><img class="figure-image" alt="" draggable="false"></div>
       </div>
       <div class="corruption-pair" hidden></div>
@@ -56,6 +57,8 @@
     const stage = dialog.querySelector('.figure-stage');
     const image = stage.querySelector('.figure-image');
     const frame = image.parentElement;
+    const scene = stage.querySelector('.figure-scene');
+    const still = scene.querySelector('img');
     const pending = stage.querySelector('.figure-pending');
     const preview = pending.querySelector('img');
     const status = pending.querySelector('span');
@@ -151,11 +154,14 @@
         overview: 'MicroG-4M pairs real mission footage with scenes from films.',
         regions: {
           caption: {label: 'Caption', left: 0, top: 446, width: 400, height: 340,
-            preview: 'Drew catches the ball', text: 'Drew hits a ball, then catches it as it returns.'},
+            scene: {left: 0, width: 231, alt: 'Two crew members in red and blue shirts in the station.'},
+            preview: 'Drew catches the ball', text: 'The caption follows Drew in red as he hits the ball and catches it.'},
           qa: {label: 'Video QA', left: 400, top: 446, width: 270, height: 340,
-            preview: 'What time of day?', text: 'The astronaut waves. The time of day is not given.'},
+            scene: {left: 231, width: 239, alt: 'Ye Guangfu raises his hand toward the camera.'},
+            preview: 'What time of day?', text: 'The video shows Ye Guangfu waving, but gives no time of day.'},
           actions: {label: 'Actions', left: 670, top: 446, width: 530, height: 340,
-            preview: 'Stand, hold and turn', text: 'The same person has three labels: stand, hold and turn.'}
+            scene: {left: 470, width: 730, alt: 'Two film scenes with green boxes around the people in each scene.'},
+            preview: 'Stand, hold and turn', text: 'In the second scene, the person on the right is standing, holding and turning.'}
         }
       },
       refatomnet: {
@@ -250,9 +256,37 @@
       if (!share.contains(event.target) && event.target !== field) clearCopy();
     }, true);
 
+    // The stills at y=276..446 and the text panels have different column boundaries.
+    function showScene(crop) {
+      scene.hidden = !crop;
+      if (!crop) return;
+      still.src = image.src;
+      still.alt = crop.alt;
+      still.style.width = image.naturalWidth / crop.width * 100 + '%';
+      still.style.transform = `translate(${-100 * crop.left / image.naturalWidth}%, ${-100 * 276 / image.naturalHeight}%)`;
+      scene.style.aspectRatio = crop.width + ' / 170';
+    }
+
     // Use the full stage before scrollbars appear. Anchor zoom to a point in the image.
     function minimum() {
       const example = activeGuide?.regions[selectedTask];
+      if (example?.scene) {
+        const width = stage.offsetWidth - 18;
+        const height = stage.offsetHeight - 18;
+        const aspect = example.scene.width / 170;
+        // Keep both film stills aligned with the two action-label columns.
+        const strip = aspect > 2;
+        const side = !strip && width >= height * 1.15;
+        const size = side ? Math.min(width * .36, height * aspect, 460)
+          : Math.min(width, height * .29 * aspect);
+        const ratio = strip
+          ? Math.min(width / example.width, (height - 12) / (example.height + example.width / aspect))
+          : Math.min((width - (side ? size + 12 : 0)) / example.width,
+            (height - (side ? 0 : size / aspect + 12)) / example.height);
+        stage.classList.toggle('side-by-side', side);
+        scene.style.width = Math.floor(strip ? example.width * ratio : size) + 'px';
+        return Math.min(2, ratio);
+      }
       if (example) {
         return Math.min(2, (stage.offsetWidth - 18) / example.width,
           (stage.offsetHeight - 18) / example.height);
@@ -322,6 +356,7 @@
     function selectTask(key) {
       selectedTask = key;
       const example = activeGuide.regions[key];
+      showScene(example?.scene);
       for (const button of tasks.querySelectorAll('button')) {
         button.setAttribute('aria-pressed', String(button.dataset.region === key));
       }
@@ -535,6 +570,7 @@
       expand.focus({preventScroll: true});
       // Archive links have no thumbnail. Load the full image only on request.
       image.hidden = true;
+      scene.hidden = true;
       fit.disabled = zoomIn.disabled = zoomOut.disabled = true;
       fit.querySelector('span').textContent = '';
       pending.hidden = false;
