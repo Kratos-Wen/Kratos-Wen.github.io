@@ -966,7 +966,7 @@ h3 {
   font-size: 0.9375rem;
 }
 
-.example-labels a,
+.example-annotation,
 .research-papers a {
   display: inline-flex;
   align-items: center;
@@ -985,12 +985,10 @@ h3 {
 
 .research-example {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(8rem, .9fr);
-  gap: 1rem;
-  align-items: center;
-  max-width: 21rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .625rem 1rem;
+  max-width: 24rem;
   margin-top: .75rem;
-  container: example / inline-size;
 }
 
 .example-frame {
@@ -1020,13 +1018,15 @@ h3 {
 .example-frame span img { filter: invert(1); }
 .example-frame:hover span { background: var(--accent-dark); }
 
-.example-labels {
+.example-moment {
   display: grid;
-  gap: .75rem;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: inherit;
   overflow-wrap: anywhere;
 }
 
-.example-labels a {
+.example-annotation {
   display: block;
   line-height: 1.5;
   font-size: .9375rem;
@@ -1035,30 +1035,23 @@ h3 {
   text-decoration: none;
 }
 
-.example-labels a + a { border-color: #dfab2e; }
-.example-labels a:hover { text-decoration: underline; }
-.example-labels span {
+.example-annotation + .example-annotation { border-color: #dfab2e; }
+.example-annotation:hover { text-decoration: underline; }
+.example-annotation span {
   display: block;
   color: var(--muted);
   font-size: .875rem;
   font-weight: 400;
 }
-.example-labels img { display: inline-block; vertical-align: -.125em; }
-
-@container example (width < 16rem) {
-  .example-frame, .example-labels { grid-column: 1 / -1; }
-  .example-frame { max-width: 240px; }
-  .example-labels { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
-}
+.example-annotation img { display: inline-block; vertical-align: -.125em; }
 
 @media (min-width: 42rem) {
   .research-heading {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) min(44%, 21rem);
+    grid-template-columns: minmax(0, 1fr) min(44%, 24rem);
     column-gap: 2rem;
   }
 
-  .research-heading :is(.eyebrow, h2) { grid-column: 1 / -1; }
   .research-example {
     align-self: center;
     grid-column: 2;
@@ -1066,9 +1059,16 @@ h3 {
   }
 }
 
+@media (42rem <= width < 62rem) {
+  .research-heading :is(.eyebrow, h2) { grid-column: 1 / -1; }
+}
+
 @media (min-width: 62rem) {
-  .research-heading :is(.eyebrow, h2) { grid-column: 1; }
-  .research-example { grid-row: 1 / 4; }
+  .research-heading { grid-template-rows: 1fr auto auto auto 1fr; }
+  .research-heading .eyebrow { grid-area: 2 / 1; }
+  .research-heading h2 { grid-area: 3 / 1; }
+  .research-intro { grid-area: 4 / 1; }
+  .research-example { grid-row: 1 / -1; margin-top: 0; }
 }
 
 .research-clip {

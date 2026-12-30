@@ -210,8 +210,8 @@
     const description = document.createElement('span');
     description.id = note.id + '-text';
     description.textContent = text;
-    const details = frameDetails[current.id];
-    if (details && details.time === time && viewer.showModal) {
+    const details = detailsAt(time);
+    if (details && viewer.showModal) {
       note.classList.add('with-details');
       const plain = document.createElement('span');
       setNote(plain, description, label);
@@ -229,7 +229,7 @@
     record.href = `publications.html${query}#${current.key}`;
     if (clock.textContent !== label) clock.textContent = label;
     const found = current.chapters.findLastIndex((chapter) => seconds >= chapter.time);
-    const showDetails = frameDetails[current.id]?.time === seconds && video.paused &&
+    const showDetails = video.paused && Boolean(detailsAt(seconds)) &&
       !video.seeking && video.readyState >= 2 && !video.error;
     notes.classList.toggle('has-details', showDetails);
     if (found === activeChapter) return;
@@ -465,7 +465,7 @@
       // The play button already exposes this text through aria-describedby.
       summary.setAttribute('aria-hidden', 'true');
       row.append(button);
-      if (viewer.showModal && frameDetails[work.id]?.time === chapter.time) {
+      if (viewer.showModal && detailsAt(chapter.time)) {
         const zoom = document.createElement('button');
         zoom.type = 'button';
         zoom.className = 'chapter-inspect';
@@ -514,40 +514,51 @@
   const annotations = viewer.querySelector('.frame-annotations');
   const targets = annotations.querySelectorAll('button');
   // Coordinates use the full video frame, in thousandths, just like shared views.
-  const frameDetails = {
-    impact: {
-      time: 6, subject: 'Model A',
+  const frameDetails = [
+    {
+      id: 'impact', time: 3, subject: 'Model A',
+      caption: ['The ', 'left hand', ' holds the gearbox. The lever is already ', 'installed', '.'],
+      views: [
+        ['Left hand', 'Hold gearbox', '8,615,108'],
+        ['Lever state', 'Installed', '8,800,482']
+      ]
+    },
+    {
+      id: 'impact', time: 6, subject: 'Model A',
       caption: ['The ', 'left hand', ' holds the lever. The yellow grid marks it as ', 'installed', '.'],
       views: [
         ['Left hand', 'Hold lever', '8,596,108'],
         ['Lever state', 'Installed', '8,800,482']
       ]
     },
-    provia: {
-      time: 6.7,
+    {
+      id: 'provia', time: 6.7,
       caption: ['The ', 'dashed line', ' marks the alarm threshold. ', 'Red triangles', ' mark alarms.'],
       views: [
         ['Dashed line', 'Limit: 1.13', '2,748,281'],
         ['Red triangles', 'Two alarms', '4,618,618']
       ]
     },
-    rolo: {
-      time: 22,
+    {
+      id: 'rolo', time: 22,
       caption: ['The ', 'green cabinet', ' in the panorama appears inside the ', 'white box', ' in the output.'],
       views: [
         ['Input', 'Green cabinet', '4,139,330'],
         ['White box', 'Target', '4,634,729']
       ]
     },
-    'coref-gs': {
-      time: 12.5,
+    {
+      id: 'coref-gs', time: 12.5,
       caption: ['', 'Agent A', ' and ', 'Agent B', ' see different parts of the same room.'],
       views: [
         ['Agent A', 'Left view', '2,328,330'],
         ['Agent B', 'Right view', '2,682,330']
       ]
     }
-  };
+  ];
+  function detailsAt(time) {
+    return frameDetails.find(detail => detail.id === current.id && detail.time === time);
+  }
   const framePrev = viewer.querySelector('.frame-prev');
   const frameNext = viewer.querySelector('.frame-next');
   const frameShare = viewer.querySelector('.frame-share');
@@ -672,8 +683,9 @@
       returnView = magnification > 1 && video.paused && !video.seeking ? frameView(frameAnchor) : '';
       updateChapter();
       // Keep keyboard navigation in the chapter list, even if the player is taller than the viewport.
-      if (chapters.contains(detailOpener) && document.activeElement.matches(':focus-visible')) {
-        const source = chapters.contains(document.activeElement) ? document.activeElement : detailOpener;
+      const activeChapterButton = chapters.contains(document.activeElement) && document.activeElement;
+      if (activeChapterButton || (chapters.contains(detailOpener) && document.activeElement.matches(':focus-visible'))) {
+        const source = activeChapterButton || detailOpener;
         source.focus({preventScroll: true});
         source.scrollIntoView({block: 'nearest', behavior: 'instant'});
       } else {
@@ -733,8 +745,8 @@
     const chapter = current.chapters[activeChapter];
     setNote(frameNote, chapter?.detail || current.reading, chapter?.label);
     // Never carry a frame-specific comparison into the rest of the chapter.
-    const details = frameDetails[current.id];
-    annotations.hidden = details?.time !== video.currentTime;
+    const details = detailsAt(video.currentTime);
+    annotations.hidden = !details;
     frameNote.hidden = !annotations.hidden && current.id === 'impact';
     let subject = current.name;
     if (!annotations.hidden) {

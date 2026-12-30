@@ -36,6 +36,7 @@ const researchDemos = [
     video: 'assets/media/impact-annotation.mp4', duration: 10, poster: 'assets/media/impact-poster.jpg',
     chapters: [
       {time: 0, label: 'Video and annotations', detail: 'Two examples pair the visible assembly with structured annotation panels.'},
+      {time: 3, label: 'Holding the gearbox', detail: 'At 0:03 in Model A, the left hand holds the gearbox. The lever is already installed.'},
       {time: 4, label: 'Hand-level interactions', detail: 'At 0:04 in Model A, the right hand aligns a tool while the left hand holds the assembly.'},
       {time: 6, label: 'Action and state', detail: 'At 0:06 in the upper example, the left hand holds the lever. The yellow grid marks it as installed.'}
     ]

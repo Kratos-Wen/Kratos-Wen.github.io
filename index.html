@@ -25,7 +25,7 @@
     <link rel="canonical" href="https://diwen.ai/" />
     <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="256x256" />
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
-    <link rel="stylesheet" href="assets/css/styles.css?v=400" />
+    <link rel="stylesheet" href="assets/css/styles.css?v=403" />
     <link rel="stylesheet" href="assets/css/motion.css?v=313" />
   </head>
   <body>
@@ -151,23 +151,37 @@
           <p class="eyebrow">Research</p>
           <h2 id="research-title">Grounded Visual Intelligence</h2>
           <div class="research-example">
-            <a class="example-frame" href="demos.html#impact&amp;t=6" aria-label="IMPACT demo at 0:06: holding a lever and its installation state">
-              <img src="assets/media/impact-6.webp" width="240" height="160" loading="lazy" decoding="async" alt="An operator holding the lever while aligning a tool with the assembly" />
-              <span><img src="assets/icons/play.svg" alt="" width="15" height="15" />0:06</span>
-            </a>
-            <div class="example-labels">
-              <a href="demos.html#impact&amp;t=6&amp;view=8,596,108" aria-label="Left hand: hold lever. Enlarge the IMPACT action annotation at 0:06">
+            <div class="example-moment">
+              <a class="example-frame" href="demos.html#impact&amp;t=3" aria-label="IMPACT demo at 0:03: holding the gearbox">
+                <img src="assets/media/impact-3.webp" width="240" height="160" loading="lazy" decoding="async" alt="An operator steadying the gearbox with the left hand" />
+                <span><img src="assets/icons/play.svg" alt="" width="15" height="15" />0:03</span>
+              </a>
+              <a class="example-annotation" href="demos.html#impact&amp;t=3&amp;view=8,615,108" aria-label="Left hand: hold gearbox. Enlarge the IMPACT action annotation at 0:03">
+                <span>Left hand</span>
+                Hold gearbox&nbsp;<img src="assets/icons/zoom-in.svg" alt="" width="15" height="15" />
+              </a>
+              <a class="example-annotation" href="demos.html#impact&amp;t=3&amp;view=8,800,482" aria-label="Lever state: installed. Enlarge the IMPACT state annotation at 0:03">
+                <span>Lever state</span>
+                Installed&nbsp;<img src="assets/icons/zoom-in.svg" alt="" width="15" height="15" />
+              </a>
+            </div>
+            <div class="example-moment">
+              <a class="example-frame" href="demos.html#impact&amp;t=6" aria-label="IMPACT demo at 0:06: holding the lever">
+                <img src="assets/media/impact-6.webp" width="240" height="160" loading="lazy" decoding="async" alt="The same operator holding the lever while aligning a tool" />
+                <span><img src="assets/icons/play.svg" alt="" width="15" height="15" />0:06</span>
+              </a>
+              <a class="example-annotation" href="demos.html#impact&amp;t=6&amp;view=8,596,108" aria-label="Left hand: hold lever. Enlarge the IMPACT action annotation at 0:06">
                 <span>Left hand</span>
                 Hold lever&nbsp;<img src="assets/icons/zoom-in.svg" alt="" width="15" height="15" />
               </a>
-              <a href="demos.html#impact&amp;t=6&amp;view=8,800,482" aria-label="Lever state: installed. Enlarge the IMPACT state annotation at 0:06">
+              <a class="example-annotation" href="demos.html#impact&amp;t=6&amp;view=8,800,482" aria-label="Lever state: installed. Enlarge the IMPACT state annotation at 0:06">
                 <span>Lever state</span>
                 Installed&nbsp;<img src="assets/icons/zoom-in.svg" alt="" width="15" height="15" />
               </a>
             </div>
           </div>
           <p class="section-note research-intro">
-            Seeing a worker hold a lever does not tell us whether it is installed.
+            The worker&rsquo;s left hand moves from the gearbox to the lever. The lever is installed in both frames.
             In <a href="publications.html#impact2026" aria-label="IMPACT paper">IMPACT</a>, we annotate hand actions and component states separately.
           </p>
         </div>
@@ -923,7 +937,7 @@
 
     <script src="assets/js/main.js?v=391"></script>
     <script src="assets/js/contact-card.js?v=400"></script>
-    <script src="assets/js/demo-data.js?v=359"></script>
+    <script src="assets/js/demo-data.js?v=403"></script>
     <script src="assets/js/demo-links.js?v=392"></script>
     <script src="assets/js/interactions.js?v=370"></script>
     <script src="assets/js/figures.js?v=392"></script>
