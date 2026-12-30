@@ -163,7 +163,7 @@ img {
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 240px;
-  grid-template-areas: "heading portrait" "bio portrait" "question portrait" "copy portrait";
+  grid-template-areas: "heading portrait" "question portrait" "bio portrait" "copy portrait";
   column-gap: 64px;
   align-items: start;
   padding-top: 40px;
@@ -283,7 +283,7 @@ h3 {
 
 .hero .lead {
   grid-area: question;
-  margin-top: 16px;
+  margin-top: 10px;
   font-size: 1.45rem;
   line-height: 1.5;
   max-width: 700px;
@@ -303,8 +303,8 @@ h3 {
 
 .hero .bio {
   grid-area: bio;
-  margin: 0;
-  text-wrap: pretty;
+  margin: 8px 0 0;
+  text-wrap: balance;
   font-size: 0.95rem;
   max-width: 700px;
 }
@@ -3409,13 +3409,12 @@ body.figure-open {
 @media (max-width: 860px) {
   .hero {
     grid-template-columns: minmax(0, 1fr) 160px;
-    grid-template-areas: "heading portrait" "bio portrait" "question question" "copy copy";
+    grid-template-areas: "heading portrait" "question question" "bio bio" "copy copy";
     column-gap: 24px;
     align-items: center;
   }
 
-  .hero-heading { align-self: end; }
-  .hero .bio { align-self: start; }
+  .hero-heading { align-self: center; }
 
   .publication,
   .publication-list.compact .publication {
@@ -3450,7 +3449,7 @@ body.figure-open {
   .hero {
     grid-template-columns: minmax(0, 1fr) 112px;
     column-gap: 16px;
-    padding-top: 20px;
+    padding-block: 20px 16px;
   }
 
   h1 {
@@ -3462,7 +3461,7 @@ body.figure-open {
   }
 
   .hero .lead {
-    margin-top: 14px;
+    margin-top: 8px;
     font-size: 1.25rem;
   }
 
@@ -3508,21 +3507,28 @@ body.figure-open {
   }
 }
 
+@media (22em <= width < 30em) and (max-width: 860px) {
+  .hero {
+    grid-template-areas: "heading portrait" "contact portrait" "question question" "bio bio" "copy copy";
+  }
+  .profile-panel { display: contents; }
+  .portrait { grid-area: portrait; align-self: start; }
+  .panel-link {
+    grid-area: contact;
+    width: fit-content;
+    padding-inline: 0;
+    font-size: .875rem;
+  }
+}
+
 /* Keep the question beside the portrait only when there is room for both. */
 @media (min-width: 30em) and (max-width: 860px) {
   .hero {
-    grid-template-areas: "heading portrait" "bio portrait" "question portrait" "copy copy";
+    grid-template-areas: "heading portrait" "question portrait" "bio portrait" "copy copy";
     padding-top: 20px;
   }
-  .hero .lead { align-self: start; }
-}
-
-@media (max-width: 860px) and (width < 22em) {
-  .hero {
-    grid-template-areas: "heading portrait" "bio bio" "question question" "copy copy";
-  }
-  .hero-heading { align-self: center; }
-  .hero .bio { margin-top: 8px; }
+  .hero-heading { align-self: end; }
+  .hero .lead, .hero .bio { align-self: start; }
 }
 
 @media (min-width: 561px) and (max-width: 860px) and (max-height: 340px) {
