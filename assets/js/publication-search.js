@@ -98,7 +98,7 @@ let registerFigureSearch;
         projectNames.add(key);
       }
       const bylineNames = authors ? authors.split('; ').map(indexName) : [];
-      const paper = links.find(a => ['Proceedings', 'Paper', 'PDF'].includes(a.textContent.trim()));
+      const paper = links.find(a => a.type === 'application/pdf' || ['Proceedings', 'Paper', 'PDF'].includes(a.textContent.trim()));
       if (paper && !title.querySelector('a')) {
         const link = document.createElement('a');
         link.href = paper.href;
@@ -111,16 +111,18 @@ let registerFigureSearch;
         .filter(id => id?.startsWith('arxiv:') || id?.startsWith('doi:'));
       // Index the original labels even when a redundant action becomes a direct PDF link.
       const text = normalize(element.textContent);
-      const resources = new Set(links.map(a => a.textContent.trim()));
+      const resources = new Set(links.map(a => a.type === 'application/pdf' ? 'PDF' : a.textContent.trim()));
       const abstract = links.find(a => /^https:\/\/arxiv\.org\/abs\/\d{4}\.\d{4,5}$/.test(a.href));
       if (abstract && !resources.has('PDF') && !/\bwithdrawn\b/i.test(venue)) {
         const pdf = document.createElement('a');
         pdf.href = abstract.href.replace('/abs/', '/pdf/');
+        pdf.type = 'application/pdf';
         pdf.textContent = 'PDF';
         pdf.title = 'Full text on arXiv';
         pdf.setAttribute('aria-label', 'arXiv PDF: ' + heading);
         if (title.querySelector('a')?.href === abstract.href) abstract.replaceWith(pdf);
-        else abstract.after(pdf);
+        // Put the direct reading link first in both visual and keyboard order.
+        else abstract.parentElement.prepend(pdf);
         if (paper?.textContent.trim() === 'Proceedings' && paper.hostname === 'doi.org') {
           paper.textContent = 'DOI';
           paper.title = 'Published proceedings';

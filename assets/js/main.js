@@ -920,7 +920,7 @@ if (citeButtons.length) {
   const copyButtons = [plain, copy, link, codeCopy];
   const url = dialog.querySelector(".cite-url");
   const status = dialog.querySelector(".cite-status");
-  let trigger, resetTimer, publicationUrl;
+  let trigger, triggerHash, resetTimer, publicationUrl;
   let request = 0;
 
   const qr = dialog.querySelector(".cite-qr");
@@ -948,9 +948,9 @@ if (citeButtons.length) {
   function paperResources(actions) {
     if (!actions) return [];
     const resources = [];
-    const pdf = Array.from(actions.querySelectorAll("a[href]")).find(a => a.textContent.trim() === "PDF");
+    const pdf = Array.from(actions.querySelectorAll("a[href]")).find(a => a.type === "application/pdf" || a.textContent.trim() === "PDF");
     const demo = actions.querySelector('a[href^="demos.html#"]');
-    if (pdf) resources.push(["PDF", pdf.href]);
+    if (pdf) resources.push([pdf.textContent.trim(), pdf.href]);
     if (demo) resources.push(["Demo", "https://diwen.ai/demos.html" + demo.hash]);
     return resources;
   }
@@ -972,7 +972,7 @@ if (citeButtons.length) {
       code.querySelector("form button").setAttribute("aria-label", "Close " + kind.toLowerCase() + " QR code");
       const canvas = code.querySelector("canvas");
       function draw(name, target) {
-        const description = name === "PDF" ? name : name.toLowerCase();
+        const description = name.endsWith("PDF") ? name : name.toLowerCase();
         QrCreator.render({
           text: target, size: 820, quiet: 4, radius: 0, ecLevel: "M", background: "#fff"
         }, canvas);
@@ -1099,6 +1099,7 @@ if (citeButtons.length) {
       const entry = citations[key];
       if (!entry) return;
       trigger = button;
+      triggerHash = location.hash;
       request++;
       qr.removeAttribute("aria-disabled");
       clearTimeout(resetTimer);
@@ -1147,7 +1148,8 @@ if (citeButtons.length) {
     if (!selectCodeLink) code.close();
     document.body.classList.remove("modal-open");
     clearTimeout(resetTimer);
-    trigger?.focus({preventScroll: true});
+    // A queued close event must not pull the reader back from a new paper.
+    if (location.hash === triggerHash) trigger?.focus({preventScroll: true});
   });
 
   function selectReference(source) {
