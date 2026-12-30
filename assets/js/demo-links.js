@@ -55,18 +55,33 @@ function publicationLink(url) {
 
 const citationIndex = typeof buildCitationIndex === 'function' && buildCitationIndex();
 
-// Resolve publisher landing pages locally. Keep only the public DOI in saved searches.
+// Use the same keys as the homepage QR codes and the archive's figure links.
+const overviewPapers = new Map();
+for (const item of document.querySelectorAll('.publication[id], .paper-figure[data-figure]')) {
+  const slug = item.dataset.figure || item.id;
+  const key = item.closest('.publication, li')?.querySelector('[data-cite-key]')?.dataset.citeKey;
+  if (key) overviewPapers.set(slug, key);
+}
+
+// Keep only the public paper URL or DOI in saved searches.
 function publisherQuery(value) {
   const input = value.trim();
-  if (!citationIndex || !/^https?:\/\/\S+$/i.test(input)) return value;
+  const bare = /^(?:www\.)?(?:diwen\.ai|kratos-wen\.github\.io)[/?#]/i.test(input);
+  if (/\s/.test(input) || (!bare && !/^https?:\/\//i.test(input))) return value;
   let url, path;
   try {
-    url = new URL(input);
+    url = new URL(bare ? 'https://' + input : input);
     path = decodeURIComponent(url.pathname).toLowerCase().replace(/\/$/, '');
   } catch {
     return value;
   }
   if (url.username || url.password) return value;
+  if (/^(?:www\.)?(?:diwen\.ai|kratos-wen\.github\.io)$/.test(url.host) &&
+      (url.pathname === '/' || url.pathname === '/index.html')) {
+    const paper = overviewPapers.get(url.hash.slice(1));
+    if (paper) return 'https://diwen.ai/publications.html#' + paper;
+  }
+  if (!citationIndex) return value;
   let doi;
   switch (url.host) {
     case 'ieeexplore.ieee.org': {
