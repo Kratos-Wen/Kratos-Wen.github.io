@@ -11,7 +11,7 @@
     <link rel="canonical" href="https://diwen.ai/collaborate.html" />
     <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="256x256" />
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
-    <link rel="stylesheet" href="assets/css/styles.css?v=422" />
+    <link rel="stylesheet" href="assets/css/styles.css?v=423" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -201,8 +201,14 @@
                 </div>
               </dl>
             </details>
+            <div class="long-draft" hidden>
+              <span id="length-note" role="status"></span>
+              <button type="button" class="text-link" id="copy-body">
+                <img src="assets/icons/copy.svg" width="16" height="16" alt="" />Copy body
+              </button>
+            </div>
             <div class="form-actions">
-              <button class="text-link" type="submit">Open email app</button>
+              <button class="text-link" type="submit" aria-describedby="length-note">Open email app</button>
               <button class="text-link" type="button" id="copy-draft">
                 <img src="assets/icons/copy.svg" width="16" height="16" alt="" />Copy draft
               </button>
@@ -218,7 +224,7 @@
       <p>© <span id="year"></span> Di Wen.</p>
     </footer>
 
-    <script src="assets/js/main.js?v=411"></script>
+    <script src="assets/js/main.js?v=423"></script>
     <script src="assets/js/contact-card.js?v=400"></script>
     <script src="assets/js/interactions.js?v=370"></script>
   </body>

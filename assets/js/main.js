@@ -1196,11 +1196,14 @@ if (collaborationForm && inquiryEmail) {
     return {recipient, subject, body, text};
   }
 
+  function emailLink({subject, body}) {
+    const params = new URLSearchParams({subject, body: body.replaceAll("\n", "\r\n")});
+    return `mailto:${recipient}?${params.toString().replaceAll("+", "%20")}`;
+  }
+
   collaborationForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    const {subject, body} = draft();
-    const params = new URLSearchParams({subject, body: body.replaceAll("\n", "\r\n")});
-    window.location.href = `mailto:${recipient}?${params.toString().replaceAll("+", "%20")}`;
+    window.location.href = emailLink(draft());
   });
 
   // Keep the address copyable without exposing a draft in the link itself.
@@ -1398,11 +1401,20 @@ if (collaborationForm && inquiryEmail) {
 
   const preview = collaborationForm.querySelector(".draft-preview");
   const parts = collaborationForm.querySelectorAll(".draft-preview [data-part]");
+  const warning = collaborationForm.querySelector(".long-draft");
   if (preview) {
     const refresh = () => {
-      const current = preview.open ? draft() : null;
+      const current = draft();
+      // Mail clients have different limits. Warn early, but never shorten a draft.
+      if (warning) {
+        const long = emailLink(current).length > 1800;
+        if (long === warning.hidden) {
+          warning.hidden = !long;
+          warning.querySelector("span").textContent = long ? "Some email apps may cut off long messages." : "";
+        }
+      }
       for (const part of parts) {
-        const value = current?.[part.dataset.part] || "";
+        const value = preview.open ? current[part.dataset.part] : "";
         part.querySelector("dd").textContent = value;
         part.hidden = !value;
       }
@@ -1426,10 +1438,9 @@ if (collaborationForm && inquiryEmail) {
 
   if (copy && status && manual) {
     collaborationForm.addEventListener("input", resetCopy);
-    async function copyDraft(part) {
+    async function copyDraft(key = "text", part) {
       resetCopy();
       const version = revision;
-      const key = part?.dataset.part || "text";
       const text = draft()[key];
       if (!text) return;
       try {
@@ -1438,12 +1449,12 @@ if (collaborationForm && inquiryEmail) {
         if (part) {
           part.querySelector('[role="status"]').textContent = "Copied";
         } else {
-          status.textContent = "Draft copied. Not sent.";
+          status.textContent = key === "body" ? "Body copied. Not sent." : "Draft copied. Not sent.";
           status.scrollIntoView({block: "nearest", behavior: "instant"});
         }
       } catch {
         if (version !== revision) return;
-        status.textContent = part ? "Copy blocked. Text selected." : "Copy blocked. Draft selected.";
+        status.textContent = key !== "text" ? "Copy blocked. Text selected." : "Copy blocked. Draft selected.";
         if (!part && preview) preview.open = false;
         manual.value = text;
         manual.hidden = false;
@@ -1453,8 +1464,9 @@ if (collaborationForm && inquiryEmail) {
       }
     }
     copy.addEventListener("click", () => copyDraft());
+    warning?.querySelector("button").addEventListener("click", () => copyDraft("body"));
     for (const part of parts) {
-      part.querySelector("button").addEventListener("click", () => copyDraft(part));
+      part.querySelector("button").addEventListener("click", () => copyDraft(part.dataset.part, part));
     }
   }
 
