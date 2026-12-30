@@ -389,7 +389,7 @@
       if (current === selected && !video.error) status.textContent = 'Playback is paused.';
     });
   }
-  // A visit, not a work, owns its playback position.
+  // A visit, not a work, owns its playback position and speed.
   const positions = new Map();
   let visit, nextVisit = 0;
   function markVisit(resume) {
@@ -409,14 +409,21 @@
     markVisit({id: current.id, time: video.currentTime, rate: video.playbackRate, view});
   }
   window.addEventListener('pagehide', savePlayback);
+  // A trip to a paper can discard the in-memory positions of earlier demos.
+  function rememberBeforeSwitch(event) {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (event.target.closest('a')) savePlayback();
+  }
+  index.addEventListener('click', rememberBeforeSwitch);
+  adjacent.addEventListener('click', rememberBeforeSwitch);
   let sharedFrame, returnView = '';
   function render() {
     const [id, param, view, extra] = location.hash.slice(1).split('&');
     const match = researchDemos.find((entry) => entry.id === id);
     const saved = history.state?.demoVisit;
     const previous = positions.get(saved);
-    const resume = !current && performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
-      ? history.state?.demoResume : null;
+    const revisit = current || performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+    const resume = !previous && revisit ? history.state?.demoResume : null;
     // In-page anchors such as Skip to content belong to the same demo.
     if (!match && id && current && !previous) {
       markVisit();
@@ -428,7 +435,7 @@
     if (visit) {
       // Neighbor links are rebuilt on every visit; remember the direction, not the node.
       const returnFocus = fromFooter ? focus.rel : (focus === heading || focus === video ? focus.id : null);
-      positions.set(visit, {work: current, time: pendingTime ?? video.currentTime, returnFocus});
+      positions.set(visit, {work: current, time: pendingTime ?? video.currentTime, rate: video.playbackRate, returnFocus});
     }
     if (previous) {
       visit = saved;
@@ -457,8 +464,9 @@
     document.querySelector('.cite-dialog[open]')?.close();
     moment.hidden = qrButton.hidden = true;
     pendingTime = time || sharedFrame ? time : null;
-    if (current !== work) {
-      video.defaultPlaybackRate = returning && resume.rate >= 0.25 && resume.rate <= 2 ? resume.rate : 1;
+    if (previous || returning || current !== work) {
+      const rate = previous?.rate ?? (returning ? resume.rate : 1);
+      video.defaultPlaybackRate = rate >= 0.25 && rate <= 2 ? rate : 1;
     }
     activeChapter = -2; video.pause(); current = work;
     const fields = {name: work.name, area: work.area, thesis: work.title, question: work.question, method: work.method, reading: work.reading, caveat: work.caveat, provenance: work.provenance};
