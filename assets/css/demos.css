@@ -201,6 +201,14 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
   font-size: min(.9375rem, 21px);
   line-height: 1.45;
 }
+.frame-context:has(.frame-annotations:not([hidden])) .frame-note {
+  grid-area: 2 / 1 / 3 / -1;
+  text-align: center;
+  padding: 0 12px 8px;
+}
+@media (max-height: 480px) {
+  .frame-context:has(.frame-annotations:not([hidden])) .frame-note { display: none; }
+}
 .frame-annotations {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -442,6 +442,25 @@
   const frameNote = viewer.querySelector('.frame-note');
   const annotations = viewer.querySelector('.frame-annotations');
   const targets = annotations.querySelectorAll('button');
+  // Coordinates use the full video frame, in thousandths, just like shared views.
+  const frameDetails = {
+    impact: {time: 6, subject: 'Model A', views: [
+      ['Left hand', 'Hold lever', '8,596,108'],
+      ['Lever state', 'Installed', '8,800,482']
+    ]},
+    provia: {time: 6.7, views: [
+      ['Dashed line', 'Limit: 1.13', '2,748,281'],
+      ['Red triangles', 'Two alarms', '4,618,618']
+    ]},
+    rolo: {time: 22, views: [
+      ['Input', 'Green cabinet', '4,139,330'],
+      ['White box', 'Target', '4,634,729']
+    ]},
+    'coref-gs': {time: 12.5, views: [
+      ['Agent A', 'Left view', '2,328,330'],
+      ['Agent B', 'Right view', '2,682,330']
+    ]}
+  };
   const framePrev = viewer.querySelector('.frame-prev');
   const frameNext = viewer.querySelector('.frame-next');
   const frameShare = viewer.querySelector('.frame-share');
@@ -613,10 +632,21 @@
     const {label} = demoPosition(current.id, video.currentTime);
     const chapter = current.chapters[activeChapter];
     setNote(frameNote, chapter?.detail || current.reading, chapter?.label);
-    // These two annotations describe one verified frame, not the whole chapter.
-    annotations.hidden = current.id !== 'impact' || video.currentTime !== 6;
-    frameNote.hidden = !annotations.hidden;
-    const subject = annotations.hidden ? current.name : current.name + ' · Model A';
+    // Never carry a frame-specific comparison into the rest of the chapter.
+    const details = frameDetails[current.id];
+    annotations.hidden = details?.time !== video.currentTime;
+    frameNote.hidden = !annotations.hidden && current.id === 'impact';
+    let subject = current.name;
+    if (!annotations.hidden) {
+      if (details.subject) subject += ' · ' + details.subject;
+      annotations.setAttribute('aria-label', subject + ' details at ' + label);
+      details.views.forEach(([context, name, view], i) => {
+        const heading = document.createElement('span');
+        heading.textContent = context;
+        targets[i].replaceChildren(heading, name);
+        targets[i].dataset.view = view;
+      });
+    }
     viewer.querySelector('#frame-label').textContent = subject + ' · ' + label;
     frameNote.scrollTop = 0;
     labelStep(framePrev, 'Previous', current.chapters[activeChapter - 1]);
@@ -657,10 +687,12 @@
   video.addEventListener('seeked', () => {
     updateChapter();
     if (viewer.open && !video.seeking && video.readyState >= 2) {
+      const focusedDetail = !annotations.hidden && annotations.querySelector('[aria-pressed="true"]');
       const center = frameCenter();
       clearFeedback();
       drawFrame();
-      fitFrame(magnification, ...center);
+      if (focusedDetail) fitFrame();
+      else fitFrame(magnification, ...center);
     } else if (sharedFrame && viewer.showModal && video.readyState >= 2) {
       inspectFrame();
     }
