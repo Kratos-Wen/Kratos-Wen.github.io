@@ -3647,6 +3647,13 @@ body.figure-open {
   #message { padding-top: 12px; }
 }
 
+.nav:has(.return-search) { gap: 8px; }
+@media (max-width: 380px) {
+  .nav:has(.return-search) { gap: 2px; }
+  .nav:has(.return-search) .nav-toggle { padding-inline: 6px; }
+}
+
+.nav .return-search,
 .nav .show-qr {
   width: 44px;
   height: 44px;
@@ -3657,13 +3664,19 @@ body.figure-open {
 }
 .nav:has(.show-qr) .back-to-top { margin-inline-end: 0; }
 @container navigation (width > 828px) and (width >= 44rem) {
+  .nav:has(.return-search) .nav-links { gap: 16px; }
+  .nav:has(.show-qr) .return-search { margin-inline-end: 0; }
+  .nav:has(.show-qr) .return-search,
   .nav:has(.show-qr) .back-to-top { order: 1; }
   .nav:has(.show-qr) .nav-links { order: 2; }
 }
 @container navigation (width <= 828px) or (width < 44rem) {
+  .nav .return-search,
   .nav .show-qr { margin-inline: auto 0; }
   .nav:has(.show-qr) .brand { white-space: nowrap; font-size: min(1.125rem, 24px); }
-  .nav .back-to-top:not([hidden]) + .show-qr { margin-inline-start: 0; }
+  .nav .back-to-top:not([hidden]) + .return-search,
+  .nav .back-to-top:not([hidden]) ~ .show-qr,
+  .nav .return-search:not([hidden]) + .show-qr { margin-inline-start: 0; }
 }
 body:has(.share-card[open]) { overflow: hidden; }
 .share-card {

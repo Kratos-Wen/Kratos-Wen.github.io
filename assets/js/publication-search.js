@@ -859,6 +859,31 @@ let registerFigureSearch;
     // Native form restoration can otherwise change the year after results are rendered.
     year.autocomplete = 'off';
     tools.hidden = false;
+
+    const returnSearch = document.createElement('button');
+    returnSearch.type = 'button';
+    returnSearch.className = 'icon-button return-search';
+    returnSearch.title = 'Search publications';
+    returnSearch.setAttribute('aria-label', returnSearch.title);
+    returnSearch.setAttribute('aria-controls', query.id);
+    returnSearch.innerHTML = siteIcon('search');
+    returnSearch.hidden = true;
+    header.querySelector('.show-qr, .nav-menu').before(returnSearch);
+    returnSearch.addEventListener('click', () => {
+      const offset = query.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+      window.scrollBy({top: offset - 16, behavior: 'instant'});
+      query.focus({preventScroll: true});
+      query.select();
+    });
+
+    // Reveal the shortcut only when the sticky header covers the search field.
+    function updateSearchShortcut() {
+      const covered = query.getBoundingClientRect().bottom <= header.getBoundingClientRect().bottom;
+      if (returnSearch.hidden === covered) returnSearch.hidden = !covered;
+    }
+    window.addEventListener('scroll', updateSearchShortcut, {passive: true});
+    window.addEventListener('resize', updateSearchShortcut);
+    window.addEventListener('pageshow', updateSearchShortcut);
     restoreFilters();
     filter(true);
     window.addEventListener('pageshow', event => {
