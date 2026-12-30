@@ -920,7 +920,7 @@ if (citeButtons.length) {
   const copyButtons = [plain, copy, link, codeCopy];
   const url = dialog.querySelector(".cite-url");
   const status = dialog.querySelector(".cite-status");
-  let trigger, resetTimer;
+  let trigger, resetTimer, publicationUrl;
   let request = 0;
 
   const qr = dialog.querySelector(".cite-qr");
@@ -943,6 +943,17 @@ if (citeButtons.length) {
   document.addEventListener("DOMContentLoaded", () => {
     loadQr("low").catch(() => { loadingQr = null; });
   });
+
+  // Read the current actions on open: searches can deep-link the demo to a specific frame.
+  function paperResources(actions) {
+    if (!actions) return [];
+    const resources = [];
+    const pdf = Array.from(actions.querySelectorAll("a[href]")).find(a => a.textContent.trim() === "PDF");
+    const demo = actions.querySelector('a[href^="demos.html#"]');
+    if (pdf) resources.push(["PDF", pdf.href]);
+    if (demo) resources.push(["Demo", "https://diwen.ai/demos.html" + demo.hash]);
+    return resources;
+  }
 
   // One card for citation links and named figure views. Keep its copy target in sync with the QR.
   let selectCodeLink;
@@ -989,7 +1000,7 @@ if (citeButtons.length) {
             resetCodeCopy();
             draw(name, target);
           });
-          option.append(radio, name);
+          option.append(radio, name === "Publication" ? "Entry" : name);
           destinations.append(option);
         }
       }
@@ -1011,7 +1022,8 @@ if (citeButtons.length) {
     clearTimeout(resetTimer);
     status.textContent = "";
     showPaperCode({
-      button: qr, href: url.value, label: citationTitle(trigger.dataset.citeKey) || url.value,
+      button: qr, href: publicationUrl, label: citationTitle(trigger.dataset.citeKey) || publicationUrl,
+      resources: paperResources(trigger.closest(".citation-actions")),
       isCurrent: () => dialog.open && request === id,
       onError: () => { status.textContent = "QR code unavailable. Use Copy link."; }
     });
@@ -1069,11 +1081,7 @@ if (citeButtons.length) {
 
     share.addEventListener("click", () => {
       share.focus({preventScroll: true});
-      const resources = [];
-      const pdf = article.querySelector('.paper-links a[href^="https://arxiv.org/pdf/"]');
-      const demo = article.querySelector('.paper-links a[href^="demos.html#"]');
-      if (pdf) resources.push(["PDF", pdf.href]);
-      if (demo) resources.push(["Demo", "https://diwen.ai/demos.html" + demo.hash]);
+      const resources = paperResources(article.querySelector(".paper-links"));
       showPaperCode({
         button: share, href, project, resources, label: citationTitle(cite.dataset.citeKey),
         isCurrent: () => document.activeElement === share,
@@ -1097,7 +1105,7 @@ if (citeButtons.length) {
       status.textContent = "";
       copyButtons.forEach(control => control.removeAttribute("aria-disabled"));
       url.hidden = true;
-      url.value = "https://diwen.ai/publications.html#" + key;
+      publicationUrl = "https://diwen.ai/publications.html#" + key;
       discuss.href = "collaborate.html?paper=" + encodeURIComponent(key) + "#message";
       const paper = citationTitle(key);
       const start = paper ? entry.citation.indexOf(paper) : -1;
@@ -1155,6 +1163,7 @@ if (citeButtons.length) {
     if (copy.hasAttribute("aria-disabled")) return;
     const fromCode = event.currentTarget === codeCopy;
     const isLink = fromCode || event.currentTarget === link;
+    const href = fromCode ? code.querySelector("a").href : publicationUrl;
     const source = event.currentTarget === plain ? text : bib;
     const id = ++request;
     clearTimeout(resetTimer);
@@ -1165,7 +1174,6 @@ if (citeButtons.length) {
     let copied = false;
     try {
       if (navigator.clipboard?.writeText && window.isSecureContext) {
-        const href = fromCode ? code.querySelector("a").href : url.value;
         await navigator.clipboard.writeText(isLink ? href : source.textContent);
         copied = true;
       } else if (!isLink && selectReference(source)) {
@@ -1192,6 +1200,8 @@ if (citeButtons.length) {
         code.close();
         if (selectCodeLink) return selectCodeLink();
       }
+      url.value = href;
+      url.setAttribute("aria-label", fromCode ? codeCopy.title : "Publication link");
       url.hidden = false;
       body.scrollTop = 0;
       url.focus({preventScroll: true});
