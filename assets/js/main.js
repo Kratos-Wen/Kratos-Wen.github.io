@@ -1386,9 +1386,13 @@ if (collaborationForm && inquiryEmail) {
       });
 
       function filterPapers() {
-        const words = search.value.toLowerCase().match(/[\p{L}\p{N}+]+/gu) || [];
+        const input = search.value.trim();
+        // Resolve only public archive keys. Never put the pasted URL in a draft or history.
+        const linked = typeof researchLink === "function" && researchLink(publisherQuery(input));
+        const words = input.toLowerCase().match(/[\p{L}\p{N}+]+/gu) || [];
         const query = words.join("");
-        const results = papers.filter(item => words.every(word => item.text.includes(word)));
+        const results = linked?.id ? papers.filter(item => item.key === linked.id)
+          : papers.filter(item => words.every(word => item.text.includes(word)));
         results.sort((a, b) => Number(b.name === query) - Number(a.name === query));
         matches.replaceChildren(...results.map(item => {
           const button = document.createElement("button");
@@ -1403,7 +1407,25 @@ if (collaborationForm && inquiryEmail) {
         }));
         matches.scrollTop = 0;
         status.textContent = results.length ? results.length + (results.length === 1 ? " paper" : " papers") : "No matching papers";
+        // Keep a unique match in sight without pushing the active search under the header.
+        if (results.length === 1 && document.activeElement === search) {
+          const bottom = matches.getBoundingClientRect().bottom + 8;
+          const space = search.getBoundingClientRect().top - document.querySelector(".site-header").getBoundingClientRect().bottom - 8;
+          const offset = Math.min(space, bottom - document.documentElement.clientHeight);
+          if (offset > 0) window.scrollBy({top: offset, behavior: "instant"});
+        }
       }
+
+      // A visitor may paste a link before the deferred archive helpers arrive.
+      document.addEventListener("DOMContentLoaded", () => {
+        if (picker.hidden || !search.value || document.activeElement !== search) return;
+        requestAnimationFrame(() => {
+          // The initial #message navigation can move focus off the active search.
+          if (picker.hidden) return;
+          if (document.activeElement === message) search.focus({preventScroll: true});
+          filterPapers();
+        });
+      }, {once: true});
 
       // Keep a single result in the tab order, even with the whole archive open.
       matches.addEventListener("focusin", event => {

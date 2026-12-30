@@ -56,7 +56,11 @@ function publicationLink(url) {
 const citationIndex = typeof buildCitationIndex === 'function' && buildCitationIndex();
 
 // Use the same keys as the homepage QR codes and the archive's figure links.
-const overviewPapers = new Map();
+// The collaboration form has no paper thumbnails to read these anchors from.
+const overviewPapers = new Map([
+  ['impact', 'impact2026'], ['microg4m', 'microg2026'], ['mica', 'mica2026'],
+  ['rohoi', 'rohoi2025'], ['gear8', 'gear8_2025'], ['refatomnet', 'refatom2024']
+]);
 for (const item of document.querySelectorAll('.publication[id], .paper-figure[data-figure]')) {
   const slug = item.dataset.figure || item.id;
   const key = item.closest('.publication, li')?.querySelector('[data-cite-key]')?.dataset.citeKey;
@@ -196,6 +200,7 @@ function setDemoMoment(link, work, position, label, action) {
   const more = document.querySelector('.more-resources');
   const list = more?.querySelector('ul');
 
+  if (typeof researchDemos === 'undefined' || (!list && !document.querySelector('[data-cite-key]'))) return;
   const firstStaticRow = list?.firstElementChild;
 
   function resourceLink(label, href, description) {
