@@ -1809,8 +1809,28 @@ li > button.byline-more:hover { text-decoration: underline; }
   padding: 6px 12px 6px 20px;
   border-bottom: 1px solid var(--line);
 }
-#paper-authors h2 { font-size: 1.2rem; }
-#paper-authors form button { width: 44px; height: 44px; border: 0; }
+#paper-authors h2 { font-size: 1.2rem; margin-right: auto; }
+#paper-authors form button { width: 44px; height: 44px; flex-basis: 44px; border: 0; }
+.byline-matches {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font-size: .875em;
+  font-variant-numeric: tabular-nums;
+}
+.byline-body mark {
+  background: #ffedac;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.byline-body mark[aria-current] {
+  text-decoration: underline 2px var(--accent-dark);
+  text-underline-offset: .15em;
+}
+@media (max-width: 24rem) {
+  #paper-authors form { padding-inline: 12px 4px; }
+  #paper-authors h2 { font-size: 1rem; }
+}
 .byline-body {
   padding: 16px 20px 20px;
   overflow: auto;
@@ -1826,7 +1846,7 @@ li > button.byline-more:hover { text-decoration: underline; }
   column-gap: 24px;
   align-items: center;
 }
-.byline-body li { margin-left: 1.8rem; line-height: 1.45; padding-block: 4px; }
+.byline-body li { margin-left: 1.8em; line-height: 1.45; padding-block: 4px; }
 .byline-body li:has(.byline-search) { padding: 0; }
 .byline-search {
   display: flex;
@@ -1843,10 +1863,10 @@ li > button.byline-more:hover { text-decoration: underline; }
   font: inherit;
   cursor: pointer;
 }
-.byline-search span { color: var(--muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
+.byline-search span { color: var(--muted); font-size: .875em; font-variant-numeric: tabular-nums; }
 .byline-search:focus-visible { outline-offset: 0; }
 .byline-search:hover { text-decoration: underline; text-underline-offset: .18em; }
-.byline-body li::marker { color: var(--muted); font-size: .875rem; }
+.byline-body li::marker { color: var(--muted); font-size: .875em; }
 .byline-self { color: var(--accent-dark); font-weight: 700; }
 
 body:has(#paper-authors[open]),

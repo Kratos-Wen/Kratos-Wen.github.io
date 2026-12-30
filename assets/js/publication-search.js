@@ -171,10 +171,31 @@
       return citedPaper(normalize(value).trim())?.heading || '';
     }
 
+    let authorTerms = [];
     const byline = document.querySelector('#paper-authors');
     if (byline?.showModal) {
       const body = byline.querySelector('.byline-body');
       const list = body.querySelector('ol');
+      const controls = byline.querySelector('.byline-matches');
+      const status = byline.querySelector('#byline-status');
+      let matches = [];
+      let current = 0;
+      function showMatch(step) {
+        matches[current]?.removeAttribute('aria-current');
+        current = (current + step + matches.length) % matches.length;
+        const name = matches[current];
+        name.setAttribute('aria-current', 'true');
+        controls.querySelector('span').textContent = `${current + 1}/${matches.length}`;
+        status.textContent = `Match ${current + 1} of ${matches.length}: ${name.textContent}`;
+        // Scroll only the roster, keeping the underlying publication in place.
+        const row = name.closest('li').getBoundingClientRect();
+        const box = body.getBoundingClientRect();
+        if (row.top < box.top || row.bottom > box.bottom) {
+          body.scrollTop += row.top - box.top - (box.height - row.height) / 2;
+        }
+      }
+      controls.querySelector('.previous').addEventListener('click', () => showMatch(-1));
+      controls.querySelector('.next').addEventListener('click', () => showMatch(1));
       const authorCounts = new Map();
       for (const {authors} of papers) {
         for (const name of new Set(authors.map(author => author.display))) {
@@ -196,11 +217,19 @@
         button.addEventListener('click', () => {
           byline.querySelector('h2').textContent = `${authors.length} authors`;
           body.querySelector('p').textContent = title;
+          matches = [];
           list.replaceChildren(...authors.map(({display}) => {
+            const name = document.createTextNode(display);
+            let label = name;
+            if (authorTerms.some(term => term.authors.has(display))) {
+              label = document.createElement('mark');
+              label.append(name);
+              matches.push(label);
+            }
             const item = document.createElement('li');
             const size = authorCounts.get(display);
             if (display === 'Di Wen' || size === 1) {
-              item.textContent = display;
+              item.append(label);
               if (display === 'Di Wen') item.className = 'byline-self';
               return item;
             }
@@ -211,7 +240,7 @@
             find.setAttribute('aria-label', find.title);
             const number = document.createElement('span');
             number.textContent = size + ' papers';
-            find.append(display + ' ', number);
+            find.append(label, ' ', number);
             find.addEventListener('click', () => {
               byline.close();
               searchAuthor(display, element);
@@ -219,8 +248,12 @@
             item.append(find);
             return item;
           }));
+          controls.hidden = matches.length < 2;
+          status.textContent = '';
           byline.showModal();
           body.scrollTop = 0;
+          current = 0;
+          if (matches.length) showMatch(0);
         });
         if (more) more.replaceWith(button);
         else element.querySelector('.citation-actions .cite-button')?.before(button);
@@ -575,7 +608,7 @@
       const project = textTerms.length === 1 && textTerms[0].word ? projectKey(textTerms[0].word) : '';
       highlights?.clear();
       const keywords = new Set(words.map(term => term.word).filter(word => word?.length > 1));
-      const authorTerms = words.filter(term => term.authors);
+      authorTerms = words.filter(term => term.authors);
       const phrase = excerpt && titleKey(input);
       const alternatives = [];
       let otherPositions;

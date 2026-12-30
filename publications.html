@@ -11,7 +11,7 @@
     <link rel="canonical" href="https://diwen.ai/publications.html" />
     <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="256x256" />
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
-    <link rel="stylesheet" href="assets/css/styles.css?v=384" />
+    <link rel="stylesheet" href="assets/css/styles.css?v=386" />
     <link rel="stylesheet" href="assets/css/publications-print.css?v=340" media="print" />
   </head>
   <body>
@@ -778,9 +778,19 @@
       <p>© <span id="year"></span> Di Wen.</p>
     </footer>
 
-    <dialog id="paper-authors" aria-labelledby="byline-heading" aria-describedby="byline-title">
+    <dialog id="paper-authors" aria-labelledby="byline-heading" aria-describedby="byline-title byline-status">
       <form method="dialog">
         <h2 id="byline-heading">Authors</h2>
+        <div class="byline-matches" hidden>
+          <button type="button" class="icon-button previous" aria-label="Previous matching author" title="Previous matching author">
+            <img src="assets/icons/chevron-left.svg" alt="" width="18" height="18" />
+          </button>
+          <span aria-hidden="true"></span>
+          <button type="button" class="icon-button next" aria-label="Next matching author" title="Next matching author">
+            <img src="assets/icons/chevron-right.svg" alt="" width="18" height="18" />
+          </button>
+        </div>
+        <span id="byline-status" class="visually-hidden" role="status"></span>
         <button type="submit" class="icon-button" aria-label="Close author list" title="Close" autofocus>
           <img src="assets/icons/x.svg" alt="" width="20" height="20" />
         </button>
@@ -796,7 +806,7 @@
     <script src="assets/js/demo-data.js?v=359"></script>
     <script src="assets/js/demo-links.js?v=382"></script>
     <script src="assets/js/interactions.js?v=370"></script>
-    <script src="assets/js/publication-search.js?v=385"></script>
+    <script src="assets/js/publication-search.js?v=386"></script>
     <script src="assets/js/figures.js?v=380"></script>
   </body>
 </html>
