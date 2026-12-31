@@ -935,6 +935,11 @@ h3 {
 
 .research-heading .eyebrow { margin-bottom: 0; }
 
+.research-intro,
+#research .interest-grid {
+  font-size: max(16px, 1rem);
+}
+
 .research-intro {
   margin-top: 0.75rem;
   max-width: 760px;
