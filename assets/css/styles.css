@@ -3385,6 +3385,33 @@ body.figure-open {
   font-size: 0.875rem;
 }
 
+.search-match:has(.scene-match) {
+  clear: both;
+  padding-top: 8px;
+}
+
+.scene-match {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 1rem;
+  padding-block: 8px;
+  min-height: 44px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.scene-match strong {
+  min-width: 6rem;
+  color: var(--warm);
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.scene-match span { flex: 1 1 22rem; }
+.scene-match:focus-visible { outline-offset: 0; }
+
 .publication-count {
   color: var(--muted);
   font-size: 0.875rem;

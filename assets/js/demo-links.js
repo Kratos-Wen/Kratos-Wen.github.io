@@ -208,6 +208,31 @@ function titleExcerpt(input) {
   return {quoted, matches: title => pattern.test(words(title))};
 }
 
+// Keep scene search and frame links identical in Resources and Publications.
+const normalizeResource = text => text.normalize('NFKD').toLowerCase()
+  .replace(/[\u0300-\u036f\u00ad\u200b]/g, '').replace(/[-\u2010-\u2015\u2212_]/g, '')
+  .replace(/[^\p{L}\p{N}+]+/gu, ' ').trim();
+
+let demoChapters;
+function matchingDemoScenes(terms) {
+  if (!terms.length || typeof researchDemos === 'undefined') return [];
+  if (!demoChapters) {
+    const tokens = text => normalizeResource(text + ' ' + text.replaceAll('-', ' ')).split(' ');
+    demoChapters = researchDemos.flatMap(work => work.chapters.map(chapter => ({
+      work, chapter, project: new Set(tokens(work.name)),
+      words: new Set(tokens(chapter.label + ' ' + chapter.detail))
+    })));
+  }
+  return demoChapters.filter(({project, words}) => {
+    const content = terms.filter(term => !project.has(term));
+    if (!content.some(term => term.length >= 3 && !['the', 'and', 'for', 'with', 'from'].includes(term))) return false;
+    return content.every(term => words.has(term) || words.has(term + 's'));
+  }).map(({work, chapter}) => ({
+    work, chapter, label: demoPosition(work.id, chapter.time).label,
+    href: 'demos.html#' + work.id + '&t=' + chapter.time + '&view=1,500,500'
+  }));
+}
+
 function setDemoMoment(link, work, position, label, action, comparison) {
   const original = link.cloneNode(true);
   link.href = `demos.html#${work.id}&${position}`;
@@ -284,9 +309,7 @@ function setDemoMoment(link, work, position, label, action, comparison) {
     const clear = section.querySelector('.search-clear');
     const status = section.querySelector('#resource-count');
     const groups = section.querySelectorAll('.resource-list');
-    const normalize = text => text.normalize('NFKD').toLowerCase()
-      .replace(/[\u0300-\u036f\u00ad\u200b]/g, '').replace(/[-\u2010-\u2015\u2212_]/g, '')
-      .replace(/[^\p{L}\p{N}+]+/gu, ' ').trim();
+    const normalize = normalizeResource;
     const compact = text => text.replaceAll(' ', '');
     const projectNames = new Set();
     const typeWords = new Map([
@@ -379,20 +402,9 @@ function setDemoMoment(link, work, position, label, action, comparison) {
     scenes.setAttribute('aria-label', 'Matching demo scenes');
     scenes.hidden = true;
     groups[0].previousElementSibling.before(scenes);
-    const tokens = text => normalize(text + ' ' + text.replaceAll('-', ' ')).split(' ');
-    const chapters = researchDemos.flatMap(work => work.chapters.map(chapter => ({
-      work, chapter, project: new Set(tokens(work.name)),
-      words: new Set(tokens(chapter.label + ' ' + chapter.detail))
-    })));
-
     function showScenes(terms) {
       scenes.replaceChildren();
-      for (const {work, chapter, project, words} of chapters) {
-        const content = terms.filter(term => !project.has(term));
-        if (!content.some(term => term.length >= 3 && !['the', 'and', 'for', 'with', 'from'].includes(term))) continue;
-        if (!content.every(term => words.has(term) || words.has(term + 's'))) continue;
-
-        const {label} = demoPosition(work.id, chapter.time);
+      for (const {work, chapter, label, href} of matchingDemoScenes(terms)) {
         const row = document.createElement('li');
         const name = resourceLink(work.name, 'publications.html#' + work.key, work.name + ' publication');
         name.className = 'resource-name';
@@ -402,7 +414,6 @@ function setDemoMoment(link, work, position, label, action, comparison) {
         note.append(title, chapter.detail);
         const links = document.createElement('div');
         links.className = 'resource-links';
-        const href = 'demos.html#' + work.id + '&t=' + chapter.time + '&view=1,500,500';
         const frame = resourceLink('View ' + label, href, 'View ' + label + ' in ' + work.name + ': ' + chapter.label);
         frame.className = 'resource-match';
         links.append(frame);

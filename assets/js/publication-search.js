@@ -735,6 +735,27 @@ let registerFigureSearch;
       const keywords = new Set(words.map(term => term.word).filter(word => word?.length > 1));
       authorTerms = words.filter(term => term.authors);
       const phrase = excerpt && titleKey(input);
+      const matchesByPaper = new Map();
+      for (const paper of papers) {
+        const hints = new Set();
+        const found = reference ? paper.title === reference.title
+          : excerpt?.matches(paper.heading) || (!excerpt?.quoted && words.every(term => matches(paper, term, hints)));
+        if (found) matchesByPaper.set(paper, {hints});
+      }
+      // Only fall back to a recorded scene if no citation matches the query.
+      if (!matchesByPaper.size && !reference && !excerpt && !input.startsWith('@') && typeof matchingDemoScenes === 'function') {
+        const isFilter = term => term.kind || term.authors || term.id || /^20\d{2}$/.test(term.word);
+        const filters = words.filter(isFilter);
+        const text = words.filter(term => !isFilter(term)).map(term => term.word).join(' ');
+        const tokens = normalizeResource(text).split(' ').filter(Boolean);
+        for (const scene of matchingDemoScenes(tokens)) {
+          const paper = papers.find(item => item.element.id === scene.work.key);
+          const hints = new Set();
+          if (!paper || !filters.every(term => matches(paper, term, hints))) continue;
+          if (!matchesByPaper.has(paper)) matchesByPaper.set(paper, {hints, scenes: []});
+          matchesByPaper.get(paper).scenes.push(scene);
+        }
+      }
       const alternatives = [];
       let otherPositions;
       visible = 0;
@@ -745,9 +766,8 @@ let registerFigureSearch;
         const inYear = !year.value || year.value === group.year;
         group.entries.forEach(paper => {
           const {element} = paper;
-          const hints = new Set();
-          const found = reference ? paper.title === reference.title
-            : excerpt?.matches(paper.heading) || (!excerpt?.quoted && words.every(term => matches(paper, term, hints)));
+          const result = matchesByPaper.get(paper);
+          const found = !!result;
           if (firstAuthor.checked && !paper.listedFirst) {
             element.hidden = true;
             element.querySelector('.search-match')?.remove();
@@ -778,10 +798,22 @@ let registerFigureSearch;
           element.querySelector('.search-match')?.remove();
           if (!show) return;
           if (kinds.size || linked) markResources(element, kinds, linked);
-          if (hints.size) {
+          const {hints, scenes} = result;
+          if (hints.size || scenes) {
             const note = document.createElement('small');
             note.className = 'search-match';
-            note.textContent = 'Matched: ' + [...hints].join(' · ');
+            if (hints.size) note.textContent = 'Matched: ' + [...hints].join(' · ');
+            for (const {chapter, label, href} of scenes || []) {
+              const frame = document.createElement('a');
+              frame.className = 'scene-match';
+              frame.href = href;
+              const time = document.createElement('strong');
+              time.textContent = 'Demo ' + label;
+              const text = document.createElement('span');
+              text.textContent = chapter.label + '. ' + chapter.detail;
+              frame.append(time, text);
+              note.append(frame);
+            }
             element.append(note);
           }
         });
@@ -846,7 +878,7 @@ let registerFigureSearch;
           event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       // Use display order: an exact project match can move ahead of other results.
       const row = document.querySelector('.citation-list > li:not([hidden])');
-      const match = row?.querySelector('.citation-actions .resource-match');
+      const match = row?.querySelector('.scene-match') || row?.querySelector('.citation-actions .resource-match');
       const target = match || row?.querySelector('strong:first-child a');
       if (!target) return;
       event.preventDefault();
