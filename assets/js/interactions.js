@@ -33,6 +33,49 @@ const siteIcon = (name) => `<img class="ui-icon" src="assets/icons/${name}.svg" 
     .map(link => ({link, section: document.getElementById(link.hash.slice(1))}))
     .filter(item => item.section);
   if (sections.length) {
+    // The same paper can appear in both Research and News. Restore the link
+    // that was followed, not the first reference to that paper on the page.
+    const sources = [...document.querySelectorAll(
+      ':is(#research, #news) a:is([href^="publications.html#"], [href^="demos.html#"])'
+    )].filter(link => !link.closest('#motion-entry'));
+    const header = document.querySelector('.site-header');
+    function readingArea(link) {
+      const box = link.getBoundingClientRect();
+      const start = header.getBoundingClientRect().bottom + 6;
+      return {top: box.top, start, range: Math.max(1, innerHeight - start - box.height - 6)};
+    }
+    function saveReturn(position) {
+      try {
+        history.replaceState({...history.state, researchReturn: position}, '');
+      } catch {
+        // Native Back still works when the browser restricts history writes.
+      }
+    }
+    sources.forEach(link => link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const {top, start, range} = readingArea(link);
+      saveReturn({
+        section: link.closest('section').id, path: link.getAttribute('href'),
+        fraction: Math.min(1, Math.max(0, (top - start) / range)), keyboard: event.detail === 0
+      });
+    }));
+    window.addEventListener('pageshow', event => {
+      const position = history.state?.researchReturn;
+      if (!position) return;
+      saveReturn();
+      if (!event.persisted && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
+      requestAnimationFrame(() => {
+        const link = sources.find(item => item.getAttribute('href') === position.path &&
+          item.closest('section').id === position.section);
+        if (!link?.getClientRects().length) return;
+        // Rotation can change both the header height and the link's line breaks.
+        const {top, start, range} = readingArea(link);
+        const delta = top - (start + position.fraction * range);
+        if (position.keyboard && !event.persisted) link.focus({preventScroll: true});
+        if (Math.abs(delta) >= 1) window.scrollBy({top: delta, behavior: 'instant'});
+      });
+    });
+
     const query = document.querySelector('#resource-query');
     const resources = sections.find(item => item.link.hash === '#resources');
     let current;
