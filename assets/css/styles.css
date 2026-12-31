@@ -1454,12 +1454,31 @@ h3 {
 .discuss-paper:hover { text-decoration: underline; }
 .discuss-paper img { transform: rotate(180deg); }
 
+.draft-reference {
+  margin: -0.75rem 0 0.75rem;
+}
+
+.draft-reference a {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline-start: calc(18px + 0.5rem);
+  min-height: 44px;
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.draft-reference a span { min-width: 0; }
+
 .draft-paper {
   display: flex;
+  width: fit-content;
   align-items: center;
   gap: 0.5rem;
   min-height: 44px;
-  margin: -0.75rem 0 0.75rem;
   cursor: pointer;
   overflow-wrap: anywhere;
 }

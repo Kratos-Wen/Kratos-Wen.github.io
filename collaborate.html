@@ -11,7 +11,7 @@
     <link rel="canonical" href="https://diwen.ai/collaborate.html" />
     <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="256x256" />
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
-    <link rel="stylesheet" href="assets/css/styles.css?v=437" />
+    <link rel="stylesheet" href="assets/css/styles.css?v=442" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -138,10 +138,16 @@
               <p role="status"></p>
               <div class="paper-matches"></div>
             </div>
-            <label class="draft-paper" hidden>
-              <input type="checkbox" name="includePaper" />
-              <span></span>
-            </label>
+            <div class="draft-reference" hidden>
+              <label class="draft-paper">
+                <input type="checkbox" name="includePaper" aria-describedby="draft-paper-title" />
+                <span></span>
+              </label>
+              <a target="_blank" rel="noopener noreferrer">
+                <span id="draft-paper-title"></span>
+                <img class="ui-icon" src="assets/icons/arrow-up-right.svg" width="16" height="16" alt="(opens in a new tab)" />
+              </a>
+            </div>
             <div class="form-grid">
               <label>
                 <span>Inquiry Type</span>
@@ -226,7 +232,7 @@
       <p>© <span id="year"></span> Di Wen.</p>
     </footer>
 
-    <script src="assets/js/main.js?v=437"></script>
+    <script src="assets/js/main.js?v=442"></script>
     <script src="assets/js/contact-card.js?v=431"></script>
     <script src="assets/js/interactions.js?v=370"></script>
     <script defer src="assets/js/demo-data.js?v=403"></script>

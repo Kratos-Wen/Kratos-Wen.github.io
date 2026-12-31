@@ -1286,7 +1286,8 @@ if (collaborationForm && inquiryEmail) {
   }
 
   if (includePaper) {
-    const field = includePaper.closest("label");
+    const field = includePaper.closest(".draft-reference");
+    const referenceLink = field.querySelector("a");
     const toggle = collaborationForm.querySelector(".paper-toggle");
     const picker = collaborationForm.querySelector("#paper-picker");
     const names = new Map();
@@ -1322,7 +1323,11 @@ if (collaborationForm && inquiryEmail) {
       const title = key && Object.hasOwn(citations, key) ? citationTitle(key) : null;
       const name = title && paperName(key, title);
       paper = name ? {name, title, url: "https://diwen.ai/publications.html#" + key} : null;
-      field.querySelector("span").textContent = paper ? "Include paper: " + name : "";
+      const shortName = paper && name !== title && name.length <= 24;
+      field.querySelector("label span").textContent = shortName ? "Include paper: " + name : "Include paper";
+      referenceLink.querySelector("span").textContent = title || "";
+      if (paper) referenceLink.href = "publications.html#" + key;
+      else referenceLink.removeAttribute("href");
       field.hidden = !paper;
       if (toggle) toggle.querySelector("span").textContent = paper ? "Change paper" : "Add paper";
       if (picker && !picker.hidden) setPickerOpen(false);
