@@ -643,12 +643,10 @@ h3 {
 }
 
 @container (width < 20rem) {
-  .hero-actions { grid-template-columns: 1fr .8fr 1.1fr; }
+  /* Wrap the actions only when their labels no longer fit side by side. */
+  .hero-actions { display: flex; }
+  .hero-actions a { flex: 1 1 auto; }
   .demo-index-link .ui-icon { display: none; }
-}
-
-@container (width < 18rem) {
-  .hero-actions { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 359px) {
