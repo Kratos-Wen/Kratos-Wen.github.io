@@ -662,7 +662,8 @@ h3 {
   border-top: 1px solid var(--line);
 }
 
-#news-title {
+#news-title,
+.interest[id] {
   scroll-margin-top: max(90px, calc(36px + 2.8rem));
 }
 
@@ -1165,6 +1166,15 @@ h3 {
     align-self: center;
     margin: 0;
     padding: 0;
+  }
+}
+
+/* Distinguish the destination only when three topics share the same row. */
+@container research (width >= 58rem) {
+  .interest:target h3 {
+    margin-inline-start: -10px;
+    border-inline-start: 3px solid var(--accent-dark);
+    padding-inline-start: 7px;
   }
 }
 

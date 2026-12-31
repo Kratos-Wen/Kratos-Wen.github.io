@@ -25,7 +25,7 @@
     <link rel="canonical" href="https://diwen.ai/" />
     <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="256x256" />
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
-    <link rel="stylesheet" href="assets/css/styles.css?v=444" />
+    <link rel="stylesheet" href="assets/css/styles.css?v=445" />
     <link rel="stylesheet" href="assets/css/motion.css?v=439" />
   </head>
   <body>
@@ -71,8 +71,10 @@
           </a>
         </aside>
         <p class="lead">
-          I study how vision models infer scene changes from partial views and decide
-          <a href="#research" aria-label="Where to look next. Research and examples">
+          I study how vision models infer
+          <a href="#research" aria-label="Scene changes: compare two IMPACT frames">scene changes</a>
+          from partial views and decide
+          <a href="#active-perception" aria-label="Where to look next: active perception research">
             where to look next.&NoBreak;<img class="ui-icon" src="assets/icons/arrow-up.svg" alt="" width="18" height="18" />
           </a>
         </p>
@@ -239,8 +241,8 @@
               </a>
             </div>
           </article>
-          <article class="interest">
-            <h3>Active Perception</h3>
+          <article class="interest" id="active-perception" aria-labelledby="active-title">
+            <h3 id="active-title">Active Perception</h3>
             <p>
               INSPECT uses video from smart glasses to learn where a robot should look.
               CoRef-GS aligns maps built by different robots.
