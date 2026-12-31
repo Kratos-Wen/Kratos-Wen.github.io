@@ -232,6 +232,7 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
 }
 #frame-viewer .figure-stage {
   position: relative;
+  margin-inline: auto;
   height: min(var(--frame-height), calc(100dvh - var(--frame-controls) - 16px));
 }
 .frame-field {
@@ -295,6 +296,23 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
   cursor: pointer;
 }
 .frame-annotations span { display: block; font-size: .9em; font-weight: 400; }
+.frame-annotations canvas {
+  display: block;
+  width: min(100%, 124px);
+  height: auto;
+  margin: 0 auto 4px;
+}
+.frame-annotations button:has(canvas) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+@media (height < 440px) {
+  .frame-annotations canvas { width: 70px; margin-bottom: 0; }
+}
+@media (height < 300px) {
+  .frame-annotations canvas { display: none; }
+}
 .frame-note.visually-hidden { padding: 0; }
 @media (width >= 29rem) {
   .frame-annotations:has(.frame-compare:not([hidden])) {

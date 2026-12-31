@@ -184,7 +184,7 @@ const researchDemos = [
     resourceSummary: 'Locating objects in panoramic views from language',
     video: 'assets/media/rolo.mp4', duration: 110, poster: 'assets/media/rolo-poster.jpg',
     chapters: [
-      {time: 22, label: 'Panoramic reference', detail: 'The green-cabinet query is connected to the panoramic target representation.'},
+      {time: 22, label: 'Panoramic reference', detail: 'The output highlights the green cabinet in red inside the white box.'},
       {time: 52, label: 'Physical target acquisition', detail: 'The robot demonstration retains the reference to the green cabinet.'},
       {time: 67, label: 'Relational description', detail: 'A chair is specified by color and its position relative to a window.'},
       {time: 82, label: 'Outdoor target', detail: 'The demonstration moves to a different scene and a different target description.'}

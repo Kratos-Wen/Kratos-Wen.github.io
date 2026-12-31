@@ -605,10 +605,12 @@
     },
     {
       id: 'rolo', time: 22,
+      // Matching regions of the input and output panoramas in this 1280 x 804 frame.
+      crops: [[116, 226], [750, 547]],
       caption: ['The ', 'green cabinet', ' in the panorama appears inside the ', 'white box', ' in the output.'],
       views: [
         ['Input', 'Green cabinet', '4,139,330'],
-        ['White box', 'Target', '4,634,729']
+        ['Output', 'White box', '4,634,729']
       ]
     },
     {
@@ -715,13 +717,30 @@
     const ratio = canvas.width / canvas.height;
     const width = Math.min(viewer.clientWidth, Math.max(1, window.innerHeight - controlsHeight - 16) * ratio);
     viewer.style.setProperty('--frame-controls', controlsHeight + 'px');
-    viewer.style.setProperty('--frame-height', Math.floor(width * magnification / ratio) + 'px');
+    const height = Math.floor(width * magnification / ratio);
     canvas.style.width = Math.floor(width * magnification) + 'px';
-    canvas.style.height = Math.floor(width * magnification / ratio) + 'px';
+    canvas.style.height = height + 'px';
     canvas.classList.toggle('enlarged', magnification > 1);
-    stage.scrollLeft = canvas.offsetWidth * x - stage.clientWidth / 2;
-    stage.scrollTop = canvas.offsetHeight * y - stage.clientHeight / 2;
     frameAnchor = [x, y];
+    // Keep the cabinet stationary between the two ROLO views. The input is
+    // near the left edge and the output near the bottom of the source frame.
+    const pair = detailsAt(video.currentTime);
+    const paired = pair?.crops && pair.views.some(([, , view]) => frameView(frameAnchor) === '&view=' + view);
+    let left = 1, right = 1, top = 1, bottom = 1;
+    if (paired) {
+      const [[, x1, y1], [, x2, y2]] = pair.views.map(([, , view]) => view.split(',').map(Number));
+      left = x1 / 1000;
+      right = 1 - x2 / 1000;
+      top = y1 / 1000;
+      bottom = 1 - y2 / 1000;
+    }
+    const pixels = canvas.offsetWidth;
+    stage.style.maxWidth = paired ? Math.floor(pixels * (left + right)) + 'px' : '';
+    viewer.style.setProperty('--frame-height', Math.floor(height * Math.min(1, top + bottom)) + 'px');
+    const offsetX = Math.min(stage.clientWidth / 2, pixels * left);
+    const offsetY = Math.max(stage.clientHeight / 2, stage.clientHeight - height * bottom);
+    stage.scrollLeft = pixels * x - offsetX;
+    stage.scrollTop = height * y - offsetY;
     updateFrameLinks();
     fittedStage = {width: stage.clientWidth, height: stage.clientHeight, left: stage.scrollLeft, top: stage.scrollTop};
     zoomIn.setAttribute('aria-disabled', String(magnification === 8));
@@ -907,8 +926,19 @@
       annotations.setAttribute('aria-label', subject + ' details at ' + label);
       details.views.forEach(([context, name, view], i) => {
         const heading = document.createElement('span');
-        heading.textContent = context;
-        targets[i].replaceChildren(heading, name);
+        if (details.crops) {
+          const preview = document.createElement('canvas');
+          preview.width = 124;
+          preview.height = 78;
+          preview.setAttribute('aria-hidden', 'true');
+          preview.getContext('2d').drawImage(canvas, ...details.crops[i], 124, 78, 0, 0, 124, 78);
+          heading.className = 'visually-hidden';
+          heading.textContent = name;
+          targets[i].replaceChildren(preview, context, heading);
+        } else {
+          heading.textContent = context;
+          targets[i].replaceChildren(heading, name);
+        }
         targets[i].dataset.view = view;
       });
     }
