@@ -14,8 +14,8 @@ const researchDemos = [
     code: 'https://github.com/Kratos-Wen/PROVIA',
     video: 'assets/media/provia.mp4', duration: 23, poster: 'assets/media/provia-poster.jpg',
     chapters: [
-      {time: 0, label: 'Incoming observations', detail: 'The stream begins before any step has been completed.'},
-      {time: 6.7, label: 'Alarm evidence', detail: 'The dashed line is the alarm threshold. Red triangles mark alarms.'},
+      {time: 0, label: 'Incoming observations', detail: 'Blue ticks mark the steps the model has detected as complete so far.'},
+      {time: 6.7, label: 'Alarm evidence', detail: 'The dashed line marks the threshold on the normalized plot. Each red triangle marks an alarm.'},
       {time: 20, label: 'History over a trial', detail: 'The growing history shows multiple mistakes and alarms, not only the first event.'}
     ]
   },

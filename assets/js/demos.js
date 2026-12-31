@@ -252,7 +252,7 @@
     description.id = note.id + '-text';
     description.textContent = text;
     const details = detailsAt(time);
-    if (details && viewer.showModal) {
+    if (details?.caption && viewer.showModal) {
       note.classList.add('with-details');
       const plain = document.createElement('span');
       setNote(plain, description, label);
@@ -273,7 +273,7 @@
       ? publicationHref(0, '') : publicationHref(start, returnView);
     if (clock.textContent !== label) clock.textContent = label;
     const found = current.chapters.findLastIndex((chapter) => seconds >= chapter.time);
-    const showDetails = video.paused && Boolean(detailsAt(seconds)) &&
+    const showDetails = video.paused && Boolean(detailsAt(seconds)?.caption) &&
       !video.seeking && video.readyState >= 2 && !video.error;
     notes.classList.toggle('has-details', showDetails);
     if (found === activeChapter) return;
@@ -596,11 +596,20 @@
       ]
     },
     {
-      id: 'provia', time: 6.7,
-      caption: ['The ', 'dashed line', ' marks the alarm threshold. ', 'Red triangles', ' mark alarms.'],
+      id: 'provia', time: 6.5, compare: 6.7,
+      note: 'At stream time 3:16, the sequential statistic is 0.94, below the threshold of 1.13. One alarm so far.',
       views: [
-        ['Dashed line', 'Limit: 1.13', '2,748,281'],
-        ['Red triangles', 'Two alarms', '4,618,618']
+        ['Statistic', '0.94 < 1.13', '2,748,281'],
+        ['Stream 3:16', '1 alarm', '4,618,618']
+      ]
+    },
+    {
+      id: 'provia', time: 6.7, compare: 6.5,
+      note: 'At stream time 3:21, the sequential statistic reaches 1.40, above the threshold of 1.13. A second alarm is raised.',
+      caption: ['The ', 'sequential statistic', ' exceeds 1.13. The second ', 'red triangle', ' marks the new alarm.'],
+      views: [
+        ['Statistic', '1.40 > 1.13', '2,748,281'],
+        ['Stream 3:21', '2 alarms', '4,618,618']
       ]
     },
     {
@@ -660,7 +669,7 @@
   ];
   function markImpactField() {
     const index = [...targets].findIndex(button => button.getAttribute('aria-pressed') === 'true');
-    field.hidden = frameCompare.hidden || index < 0;
+    field.hidden = current.id !== 'impact' || frameCompare.hidden || index < 0;
     if (field.hidden) return;
     const box = impactFields[index];
     const sx = canvas.offsetWidth / 1280;
@@ -907,16 +916,18 @@
     updateChapter();
     const {label} = demoPosition(current.id, video.currentTime);
     const chapter = current.chapters[activeChapter];
-    setNote(frameNote, chapter?.detail || current.reading, chapter?.label);
     // Never carry a frame-specific comparison into the rest of the chapter.
     const details = detailsAt(video.currentTime);
+    setNote(frameNote, details?.note || chapter?.detail || current.reading, chapter?.label);
     annotations.hidden = !details;
     frameCompare.hidden = !details?.compare;
     if (!frameCompare.hidden) {
-      field.querySelector('canvas').getContext('2d').drawImage(canvas, 142, 158, 288, 144, 0, 0, 288, 144);
+      if (current.id === 'impact') {
+        field.querySelector('canvas').getContext('2d').drawImage(canvas, 142, 158, 288, 144, 0, 0, 288, 144);
+      }
       const time = demoPosition(current.id, details.compare).label;
       frameCompare.querySelector('strong').textContent = time;
-      frameCompare.title = 'Compare ' + time + ' with ' + label + ' in Model A';
+      frameCompare.title = 'Compare ' + time + ' with ' + label + (details.subject ? ' in ' + details.subject : '');
       frameCompare.removeAttribute('aria-disabled');
     }
     frameNote.classList.toggle('visually-hidden', !frameCompare.hidden);
