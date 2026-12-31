@@ -80,6 +80,7 @@
     cursor.hidden = true;
     if (raf) pause();
     show(value);
+    if (!pointer) remember();
   }
   // Step from the requested frame so rapid taps aren't lost during decoding.
   previous.onclick = () => { if (target > 0) stopAndShow(target - 1); };
@@ -87,7 +88,11 @@
   play.onclick = () => {
     exploring = false;
     cursor.hidden = true;
-    if (raf) return pause();
+    if (raf) {
+      pause();
+      remember();
+      return;
+    }
 
     if (index===last) show(0);
     const start = performance.now()-target*frameMs;
@@ -97,8 +102,10 @@
     function step(now) {
       const next = Math.floor((now-start)/frameMs);
       if (next!==target) show(next);
-      if (now-start>=video.duration*1000) pause();
-      else raf = requestAnimationFrame(step);
+      if (now-start>=video.duration*1000) {
+        pause();
+        remember();
+      } else raf = requestAnimationFrame(step);
     }
     raf = requestAnimationFrame(step);
   };
@@ -158,6 +165,7 @@
     surface.addEventListener('pointerup', event => {
       if (pointer?.id !== event.pointerId) return;
       if (pointer.waiting) scrub(event);
+      remember();
       cursor.hidden = true;
       pointer = undefined;
     });
@@ -170,7 +178,10 @@
     }
   }
   slider.oninput = () => stopAndShow(+slider.value);
-  trails.onchange = () => show(target);
+  trails.onchange = () => {
+    show(target);
+    remember();
+  };
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
   new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)pause();}).observe(root);
   // Decode the latest requested pose first. Filmstrip pixels persist independently.
@@ -318,7 +329,10 @@
     retry.removeAttribute('aria-disabled');
     if(focused && active)retry.focus({preventScroll:true});
   });
-  entry.addEventListener('toggle',refresh);
+  entry.addEventListener('toggle', () => {
+    refresh();
+    remember();
+  });
   const share = find('.study-qr');
   if (typeof showPaperCode === 'function') {
     share.hidden = false;
@@ -364,14 +378,15 @@
   }
   window.addEventListener('hashchange', openFragment);
   // Restore the comparison before the browser restores the page's scroll position.
-  const saved = performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
+  const navigation = performance.getEntriesByType('navigation')[0]?.type;
+  const saved = navigation === 'back_forward' || navigation === 'reload'
     ? history.state?.motionStudy : null;
   if (saved && Number.isInteger(saved.frame) && saved.frame >= 0 && saved.frame <= last) {
     exploring = false;
     index = target = saved.frame;
     trails.checked = saved.trails;
     entry.open = saved.open;
-    if (saved.anchor) {
+    if (navigation === 'back_forward' && saved.anchor) {
       window.addEventListener('pageshow', event => {
         if (event.persisted || innerWidth !== saved.anchor.width || innerHeight !== saved.anchor.height) return;
         requestAnimationFrame(() => {
@@ -391,14 +406,16 @@
     anchor = {top: entry.getBoundingClientRect().top, width: innerWidth, height: innerHeight};
   });
   window.addEventListener('pageshow', () => { anchor = undefined; });
-  window.addEventListener('pagehide', () => {
+  // Reload can snapshot history before pagehide. Save choices, not every drag or playback frame.
+  function remember() {
     if (!started) return;
     try {
-      const motionStudy = {open: entry.open, frame: index, trails: trails.checked, anchor};
+      const motionStudy = {open: entry.open, frame: target, trails: trails.checked, anchor};
       history.replaceState({...history.state, motionStudy}, '');
     } catch {
       // Navigation still works when the browser restricts history writes.
     }
-  });
+  }
+  window.addEventListener('pagehide', remember);
   refresh();
 })();
