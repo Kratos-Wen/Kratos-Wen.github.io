@@ -367,9 +367,9 @@ let registerFigureSearch;
       const linked = linkedPublication(input);
       const paper = linked?.paper || citedPaper(normalize(input));
       // Rebuild public views without forwarding unrelated parameters from the pasted URL.
-      const sharedQuery = linked?.moment
+      const sharedQuery = linked?.comparison?.href || (linked?.moment
         ? `https://diwen.ai/demos.html#${linked.work.id}&${linked.moment[0]}`
-        : linked?.view?.href || paper?.heading || input;
+        : linked?.view?.href || paper?.heading || input);
       const url = 'https://diwen.ai/publications.html' + resultsFragment(sharedQuery);
       try {
         await navigator.clipboard.writeText(url);
@@ -890,7 +890,7 @@ let registerFigureSearch;
       const link = document.getElementById(work.key)?.querySelector(`.citation-actions a[href="demos.html#${work.id}"]`);
       if (!link) return;
       const {label} = demoPosition(work.id, Number(moment[1]));
-      restoreDemo = setDemoMoment(link, work, moment[0], label, linked?.moment ? 'Open' : 'Return to');
+      restoreDemo = setDemoMoment(link, work, moment[0], label, linked?.moment ? 'Open' : 'Return to', linked?.comparison);
     }
 
     // Native form restoration can otherwise change the year after results are rendered.

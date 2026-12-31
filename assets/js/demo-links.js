@@ -82,6 +82,15 @@ function publisherQuery(value) {
   if (url.username || url.password) return value;
   if (/^(?:www\.)?(?:diwen\.ai|kratos-wen\.github\.io)$/.test(url.host) &&
       (url.pathname === '/' || url.pathname === '/index.html')) {
+    if (url.hash === '#motion-entry') {
+      // Only carry public InterEdit frames (20 fps, 0 to 3.90 s) into search history.
+      const time = url.searchParams.get('interedit');
+      if (!/^\d(?:\.\d[05]?)?$/.test(time) || Number(time) > 3.9) return 'https://diwen.ai/#motion-entry';
+      const params = new URLSearchParams({interedit: Number(time).toFixed(2)});
+      const trails = url.searchParams.get('trails');
+      if (trails === '0' || trails === '1') params.set('trails', trails);
+      return 'https://diwen.ai/?' + params + '#motion-entry';
+    }
     const paper = overviewPapers.get(url.hash.slice(1));
     if (paper) return 'https://diwen.ai/publications.html#' + paper;
   }
@@ -147,7 +156,14 @@ function researchLink(input) {
   if (resource) return {resource, anchor: url.hash};
   if (!/^(?:www\.)?(?:diwen\.ai|kratos-wen\.github\.io)$/.test(url.host)) return;
   if (url.pathname === '/publications.html' && url.hash) return publicationLink(url);
-  if (url.pathname !== '/demos.html' || typeof researchDemos === 'undefined') return;
+  if (typeof researchDemos === 'undefined') return;
+  if (url.pathname === '/' && url.hash === '#motion-entry') {
+    const work = researchDemos.find(item => item.id === 'interedit');
+    if (!work) return;
+    const moment = ('t=' + url.searchParams.get('interedit')).match(demoMoment);
+    return {id: work.key, work, moment, comparison: url};
+  }
+  if (url.pathname !== '/demos.html') return;
   const [id, ...params] = url.hash.slice(1).split('&');
   const work = researchDemos.find(item => item.id === id);
   if (!work) return;
@@ -185,7 +201,7 @@ function titleExcerpt(input) {
   return {quoted, matches: title => pattern.test(words(title))};
 }
 
-function setDemoMoment(link, work, position, label, action) {
+function setDemoMoment(link, work, position, label, action, comparison) {
   const original = link.cloneNode(true);
   link.href = `demos.html#${work.id}&${position}`;
   const zoom = position.match(/&view=([1248]),/);
@@ -193,7 +209,22 @@ function setDemoMoment(link, work, position, label, action) {
   link.textContent = 'Demo\u00a0' + label + detail;
   link.title = `${action} ${work.name} demo at ${label}` + detail;
   link.setAttribute('aria-label', link.title);
-  return () => link.replaceWith(original);
+  if (!comparison) return () => link.replaceWith(original);
+
+  const pair = document.createElement('a');
+  pair.href = 'index.html' + comparison.search + comparison.hash;
+  pair.textContent = 'Compare';
+  pair.title = 'Compare both InterEdit motions at ' + label;
+  pair.setAttribute('aria-label', pair.title);
+  if (link.classList.contains('resource-match')) {
+    link.classList.remove('resource-match');
+    pair.classList.add('resource-match');
+  }
+  link.before(pair);
+  return () => {
+    pair.remove();
+    link.replaceWith(original);
+  };
 }
 
 (() => {
@@ -398,7 +429,7 @@ function setDemoMoment(link, work, position, label, action) {
         const demo = section.querySelector(`a[href="demos.html#${work.id}"]`);
         if (!demo) return;
         const {label} = demoPosition(work.id, Number(moment[1]));
-        restoreDemo = setDemoMoment(demo, work, moment[0], label, 'Open');
+        restoreDemo = setDemoMoment(demo, work, moment[0], label, 'Open', linked.comparison);
       }
     }
 
