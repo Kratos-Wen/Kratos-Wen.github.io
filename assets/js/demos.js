@@ -52,6 +52,15 @@
     }
   }
   const chapters = document.querySelector('.chapter-list');
+  const showNotes = document.querySelector('#show-notes');
+  function loadPreviews() {
+    if (!showNotes.checked) return;
+    for (const image of chapters.querySelectorAll('.chapter-preview:not([src])')) {
+      image.src = image.dataset.src;
+    }
+  }
+  showNotes.addEventListener('change', loadPreviews);
+  window.addEventListener('pageshow', loadPreviews);
   const notes = document.querySelector('.chapter-detail');
   notes.className = 'chapter-notes';
   video.parentElement.after(notes);
@@ -532,13 +541,21 @@
         zoom.setAttribute('aria-label', zoom.title);
         zoom.setAttribute('aria-haspopup', 'dialog');
         zoom.setAttribute('aria-controls', viewer.id);
-        zoom.append(inspect.querySelector('img').cloneNode());
+        const preview = document.createElement('img');
+        preview.className = 'chapter-preview';
+        preview.alt = '';
+        preview.loading = 'lazy';
+        preview.decoding = 'async';
+        preview.dataset.src = 'assets/media/scenes/' + work.id + '-' + chapter.time + '.webp';
+        preview.onerror = () => preview.remove();
+        zoom.append(preview, inspect.querySelector('img').cloneNode());
         zoom.addEventListener('click', () => seek(chapter.time, zoom));
         row.append(zoom);
       }
       row.append(copy, summary);
       chapters.append(row);
     });
+    loadPreviews();
     document.querySelector('.demo-moments').hidden = work.chapters.length === 0;
     [...index.children].forEach((link) => { if (link.hash === `#${work.id}`) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current'); });
     closeDirectory();

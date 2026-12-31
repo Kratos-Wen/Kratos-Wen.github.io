@@ -436,30 +436,79 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
 @media (width < 16em) {
   .chapter-list .chapter-play { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
-.chapter-summary { display: none; }
+.chapter-summary, .chapter-preview { display: none; }
 .demo-moments:has(#show-notes:checked) .chapter-list {
   grid-template-columns: minmax(0, 1fr);
+  container: chapters / inline-size;
 }
+.demo-moments:has(#show-notes:checked) .chapter-list > div {
+  padding: 8px 0 8px 10px;
+  border-bottom: 1px solid var(--line);
+  border-inline-start: 3px solid transparent;
+}
+.demo-moments:has(#show-notes:checked) .chapter-list > div:has([aria-current]) {
+  border-inline-start-color: var(--accent-dark);
+  background: var(--accent-soft);
+}
+.demo-moments:has(#show-notes:checked) .chapter-list button { border: 0; }
 .demo-moments:has(#show-notes:checked) .chapter-summary {
   display: block;
   grid-column: 1 / -1;
   margin: 0;
-  padding: 0 13px 12px;
-  border-bottom: 1px solid var(--line);
+  padding: 0 12px 4px 10px;
   font-size: .875rem;
   line-height: 1.5;
   color: var(--muted);
   overflow-wrap: anywhere;
 }
-.demo-moments:has(#show-notes:checked) .chapter-list button { border-bottom: 0; }
-@media (min-width: 40em) {
-  .demo-moments:has(#show-notes:checked) .chapter-summary {
-    padding-inline: calc(23px + 5.75ch) 48px;
+
+/* In Notes view the recorded frame replaces the small inspection icon. */
+.demo-moments:has(#show-notes:checked) .chapter-list > div:has(.chapter-preview) {
+  grid-template-columns: min(27%, 168px) minmax(0, 1fr) 44px;
+  grid-template-rows: auto 1fr;
+}
+.demo-moments:has(#show-notes:checked) .chapter-inspect:has(.chapter-preview) {
+  grid-area: 1 / 1 / 3 / 2;
+  position: relative;
+  align-self: center;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  cursor: zoom-in;
+}
+.demo-moments:has(#show-notes:checked) .chapter-preview {
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.demo-moments:has(#show-notes:checked) .chapter-preview + img {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: white;
+  padding: 3px;
+  width: 22px;
+  height: 22px;
+}
+.demo-moments:has(#show-notes:checked) .chapter-inspect:focus-visible { outline-offset: 1px; }
+@container chapters (width >= 29rem) {
+  .demo-moments:has(#show-notes:checked) .chapter-inspect:has(.chapter-preview) ~ .chapter-summary {
+    grid-column: 2 / -1;
   }
 }
-.chapter-play[aria-current="true"] ~ .chapter-summary {
-  background: var(--accent-soft);
-  box-shadow: inset 3px 0 var(--accent-dark);
+@container chapters (width < 29rem) {
+  .demo-moments:has(#show-notes:checked) .chapter-list > div:has(.chapter-preview) {
+    grid-template-columns: min(34%, 136px) minmax(0, 1fr) 44px;
+    row-gap: 6px;
+  }
+  .demo-moments:has(#show-notes:checked) .chapter-inspect:has(.chapter-preview) { grid-row: 1; }
+  .demo-moments:has(#show-notes:checked) .chapter-list .chapter-play {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-block: 4px;
+  }
+  .demo-moments:has(#show-notes:checked) .chapter-summary { padding-inline-start: 0; }
 }
 .chapter-list time { color: var(--accent-dark); font-variant-numeric: tabular-nums; }
 .chapter-list button:hover { background: var(--surface-muted); }
