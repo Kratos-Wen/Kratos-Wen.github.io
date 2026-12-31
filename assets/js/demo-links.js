@@ -373,6 +373,46 @@ function setDemoMoment(link, work, position, label, action, comparison) {
       }
     }
 
+    // One recording can match at several times, including demos without public code.
+    const scenes = document.createElement('ul');
+    scenes.className = 'resource-list demo-scenes';
+    scenes.setAttribute('aria-label', 'Matching demo scenes');
+    scenes.hidden = true;
+    groups[0].previousElementSibling.before(scenes);
+    const tokens = text => normalize(text + ' ' + text.replaceAll('-', ' ')).split(' ');
+    const chapters = researchDemos.flatMap(work => work.chapters.map(chapter => ({
+      work, chapter, project: new Set(tokens(work.name)),
+      words: new Set(tokens(chapter.label + ' ' + chapter.detail))
+    })));
+
+    function showScenes(terms) {
+      scenes.replaceChildren();
+      for (const {work, chapter, project, words} of chapters) {
+        const content = terms.filter(term => !project.has(term));
+        if (!content.some(term => term.length >= 3 && !['the', 'and', 'for', 'with', 'from'].includes(term))) continue;
+        if (!content.every(term => words.has(term) || words.has(term + 's'))) continue;
+
+        const {label} = demoPosition(work.id, chapter.time);
+        const row = document.createElement('li');
+        const name = resourceLink(work.name, 'publications.html#' + work.key, work.name + ' publication');
+        name.className = 'resource-name';
+        const note = document.createElement('span');
+        const title = document.createElement('strong');
+        title.textContent = chapter.label + '. ';
+        note.append(title, chapter.detail);
+        const links = document.createElement('div');
+        links.className = 'resource-links';
+        const href = 'demos.html#' + work.id + '&t=' + chapter.time + '&view=1,500,500';
+        const frame = resourceLink('View ' + label, href, 'View ' + label + ' in ' + work.name + ': ' + chapter.label);
+        frame.className = 'resource-match';
+        links.append(frame);
+        row.append(name, note, links);
+        scenes.append(row);
+      }
+      scenes.hidden = !scenes.childElementCount;
+      return scenes.childElementCount;
+    }
+
     let restoreDemo, resourceQuery = '';
     function filter() {
       restoreDemo?.();
@@ -424,7 +464,12 @@ function setDemoMoment(link, work, position, label, action, comparison) {
       datasets.previousElementSibling.hidden = datasets.hidden;
       code.previousElementSibling.hidden = code.hidden && extra.hidden;
       clear.hidden = !input.value;
-      if ((key || bib) && !matches) showAlternative(terms.join(''), linked);
+      const searchScenes = !linked && !exact && !excerpt && kinds.every(kind => kind === 'demo') && !projectNames.has(query);
+      const sceneCount = showScenes(searchScenes ? terms : []);
+      if (sceneCount) {
+        const count = sceneCount === 1 ? '1 demo scene' : sceneCount + ' demo scenes';
+        status.textContent = count + (matches ? ' and ' + matches + (matches === 1 ? ' project' : ' projects') : '');
+      } else if ((key || bib) && !matches) showAlternative(terms.join(''), linked);
       else status.textContent = key ? matches + ' of ' + rows.length + ' projects' : '';
 
       if (linked?.moment) {
@@ -491,7 +536,8 @@ function setDemoMoment(link, work, position, label, action, comparison) {
     section.addEventListener('click', event => {
       const row = event.target.closest('.resource-list a')?.closest('li');
       if (!row || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      remember({href: row.querySelector('.resource-name').href, top: row.getBoundingClientRect().top});
+      const anchor = row.querySelector('.demo-scenes .resource-match') || row.querySelector('.resource-name');
+      remember({href: anchor.href, top: row.getBoundingClientRect().top});
     });
     window.addEventListener('pageshow', event => {
       const position = history.state?.resourceReturn;
@@ -499,7 +545,7 @@ function setDemoMoment(link, work, position, label, action, comparison) {
       remember();
       if (event.persisted) return;
       requestAnimationFrame(() => {
-        const name = [...section.querySelectorAll('.resource-name')].find(a => a.href === position.href);
+        const name = [...section.querySelectorAll('.demo-scenes .resource-match, .resource-list:not(.demo-scenes) .resource-name')].find(a => a.href === position.href);
         if (!name?.getClientRects().length) return;
         const top = name.closest('li').getBoundingClientRect().top;
         window.scrollBy({top: top - position.top, behavior: 'instant'});
