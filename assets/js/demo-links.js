@@ -33,6 +33,13 @@ function researchResources(links) {
   return {keys, names};
 }
 
+function matchedResource(links, linked) {
+  // A dataset and its code may point to different sections of one repository.
+  const candidates = links.filter(link => researchResources([link]).keys.has(linked.resource));
+  return candidates.find(link => link.hash && link.hash === linked.anchor)
+    || candidates.find(link => !link.hash) || candidates[0];
+}
+
 const demoMoment = /^t=(\d{1,5}(?:\.\d{1,3})?)(?:&view=[1248],(?:\d{1,3}|1000),(?:\d{1,3}|1000))?$/;
 
 // A paper URL may carry a return time, but only for its own demo.
@@ -358,11 +365,7 @@ function setDemoMoment(link, work, position, label, action, comparison) {
     function highlightLinks(row, kinds, linked) {
       const links = [...row.querySelectorAll('.resource-links a')];
       if (linked?.resource) {
-        // A dataset and its code may point to different sections of one repository.
-        const candidates = links.filter(link => researchResources([link]).keys.has(linked.resource));
-        const target = candidates.find(link => link.hash && link.hash === linked.anchor)
-          || candidates.find(link => !link.hash) || candidates[0];
-        target?.classList.add('resource-match');
+        matchedResource(links, linked)?.classList.add('resource-match');
         return;
       }
       for (const link of links) {

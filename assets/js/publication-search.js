@@ -659,6 +659,29 @@ let registerFigureSearch;
     }
 
     let visible;
+    function markResources(row, kinds, linked) {
+      const links = [...row.querySelectorAll('.citation-actions a')];
+      if (linked?.resource) {
+        matchedResource(links, linked)?.classList.add('resource-match');
+        return;
+      }
+      if (linked?.view) {
+        linked.view.link.classList.add('resource-match');
+        return;
+      }
+      if (linked?.work) {
+        const selector = linked.comparison && linked.moment ? 'a[href^="index.html?interedit="]' : 'a[href^="demos.html#"]';
+        row.querySelector('.citation-actions ' + selector)?.classList.add('resource-match');
+        return;
+      }
+      for (const link of links) {
+        const kind = link.type === 'application/pdf' ? 'PDF'
+          : link.hash && link.getAttribute('href').startsWith('demos.html#') ? 'Demo'
+          : link.textContent.trim();
+        if (kinds.has(kind)) link.classList.add('resource-match');
+      }
+    }
+
     function updateCount() {
       count.textContent = visible === total ? `${total} entries` : `${visible} of ${total}`;
       if (visible !== total) {
@@ -678,6 +701,9 @@ let registerFigureSearch;
       showFigurePosition(linked);
       const excerpt = !reference && typeof titleExcerpt === 'function' ? titleExcerpt(input) : null;
       const words = reference || excerpt?.quoted ? [] : terms(input);
+      document.querySelectorAll('.citation-actions .resource-match').forEach(link => link.classList.remove('resource-match'));
+      const kinds = new Set(words.filter(term => term.kind).map(term => term.kind));
+      if (resource.value) kinds.add(resource.value);
       const textTerms = words.filter(term => !term.kind);
       const project = textTerms.length === 1 && textTerms[0].word ? projectKey(textTerms[0].word) : '';
       highlights?.clear();
@@ -726,6 +752,7 @@ let registerFigureSearch;
           element.hidden = !show;
           element.querySelector('.search-match')?.remove();
           if (!show) return;
+          if (kinds.size || linked) markResources(element, kinds, linked);
           if (hints.size) {
             const note = document.createElement('small');
             note.className = 'search-match';
@@ -794,13 +821,17 @@ let registerFigureSearch;
           event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       // Use display order: an exact project match can move ahead of other results.
       const row = document.querySelector('.citation-list > li:not([hidden])');
-      const title = row?.querySelector('strong:first-child a');
-      if (!title) return;
+      const match = row?.querySelector('.citation-actions .resource-match');
+      const target = match || row?.querySelector('strong:first-child a');
+      if (!target) return;
       event.preventDefault();
-      title.focus({preventScroll: true});
+      target.focus({preventScroll: true});
       const top = header.getBoundingClientRect().bottom + 12;
       const box = row.getBoundingClientRect();
-      if (box.top < top || box.bottom > innerHeight - 8) {
+      if (match && box.height > innerHeight - top - 8) {
+        // A tall paper can put its resource links a full screen below the title.
+        match.scrollIntoView({block: 'center', behavior: 'instant'});
+      } else if (box.top < top || box.bottom > innerHeight - 8) {
         const yearTop = row.closest('.year-block').querySelector('h3').getBoundingClientRect().top;
         const start = box.bottom - yearTop <= innerHeight - top - 8 ? yearTop : box.top;
         window.scrollBy({top: start - top, behavior: 'instant'});
