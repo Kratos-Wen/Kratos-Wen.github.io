@@ -837,7 +837,7 @@ function citationTitle(key) {
   return title?.replace(/[{}]/g, "") || "";
 }
 
-let showPaperCode;
+let showPaperCode, createPaperShare;
 const citeButtons = document.querySelectorAll("[data-cite-key]");
 
 if (citeButtons.length) {
@@ -957,14 +957,13 @@ if (citeButtons.length) {
 
   // One card for citation links and named figure views. Keep its copy target in sync with the QR.
   let selectCodeLink;
-  showPaperCode = async ({button, href, label, isCurrent, onError, selectLink, project, resources = []}) => {
+  showPaperCode = async ({button, href, label, isCurrent, onError, selectLink, project, kind = selectLink ? "Figure" : "Publication", resources = []}) => {
     if (button.hasAttribute("aria-disabled")) return;
     button.setAttribute("aria-disabled", "true");
     try {
       await loadQr();
       if (!isCurrent()) return;
       const title = code.querySelector("a");
-      const kind = project ? "Overview" : selectLink ? "Figure" : "Publication";
       title.textContent = label;
       title.target = selectLink ? "_blank" : "_self";
       title.rel = "noopener";
@@ -1048,31 +1047,25 @@ if (citeButtons.length) {
     dialog.close();
   });
 
-  // The homepage overview includes the figure and explanation, unlike the citation permalink.
-  for (const link of document.querySelectorAll(".selected-index a")) {
-    const article = document.getElementById(link.hash.slice(1));
-    const cite = article?.querySelector("[data-cite-key]");
-    const venue = article?.querySelector(".paper-venue");
-    const heading = article?.querySelector("h3");
-    if (!cite || !venue || !heading) continue;
-    const project = link.textContent.trim();
-    const href = "https://diwen.ai/" + link.hash;
+  // Standalone share buttons use the same destinations and manual copy fallback.
+  createPaperShare = (cite, row, project) => {
+    const key = cite.dataset.citeKey;
+    const label = citationTitle(key);
+    const kind = project ? "Overview" : "Publication";
+    const href = project ? "https://diwen.ai/#" + row.closest(".publication").id
+      : "https://diwen.ai/publications.html#" + key;
     const share = qr.cloneNode(true);
-    share.className = "icon-button selected-qr";
-    share.title = "Share " + project + " by QR code";
+    share.className = project ? "icon-button selected-qr" : "archive-qr";
+    share.title = "Share " + (project || label) + " by QR code";
     share.setAttribute("aria-label", share.title);
-    const row = document.createElement("div");
-    row.className = "selected-meta";
-    venue.before(row);
-    row.append(venue, heading, share);
 
-    function selectLink(target = href, description = "overview") {
+    function selectLink(target = href, description = kind.toLowerCase()) {
       const field = document.createElement("input");
       field.className = "cite-url";
       field.type = "url";
       field.value = target;
       field.readOnly = true;
-      field.setAttribute("aria-label", project + " " + description + " link to copy");
+      field.setAttribute("aria-label", (project || label) + " " + description + " link to copy");
       field.addEventListener("blur", () => field.remove(), {once: true});
       row.after(field);
       field.focus();
@@ -1081,13 +1074,27 @@ if (citeButtons.length) {
 
     share.addEventListener("click", () => {
       share.focus({preventScroll: true});
-      const resources = paperResources(article.querySelector(".paper-links"));
+      const resources = paperResources(cite.closest(".paper-links, .citation-actions"));
       showPaperCode({
-        button: share, href, project, resources, label: citationTitle(cite.dataset.citeKey),
+        button: share, href, kind, project, resources, label,
         isCurrent: () => document.activeElement === share,
         onError: selectLink, selectLink
       });
     });
+    return share;
+  };
+
+  // The homepage overview includes the figure and explanation, unlike the citation permalink.
+  for (const link of document.querySelectorAll(".selected-index a")) {
+    const article = document.getElementById(link.hash.slice(1));
+    const cite = article?.querySelector("[data-cite-key]");
+    const venue = article?.querySelector(".paper-venue");
+    const heading = article?.querySelector("h3");
+    if (!cite || !venue || !heading) continue;
+    const row = document.createElement("div");
+    row.className = "selected-meta";
+    venue.before(row);
+    row.append(venue, heading, createPaperShare(cite, row, link.textContent.trim()));
   }
 
   citeButtons.forEach(button => {

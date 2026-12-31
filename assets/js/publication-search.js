@@ -155,12 +155,37 @@ let registerFigureSearch;
 
     // Only public paper titles belong in browser tabs, never a pasted search or citation.
     const archiveTitle = document.title;
-    function updatePaperTitle() {
+    let sharePaper;
+    function updateActivePaper() {
       const target = document.getElementById(location.hash.slice(1));
       const paper = target && !target.hidden && papers.find(item => item.element === target);
       const title = paper ? paper.heading.replace(/\.$/, '') + ' · Di Wen' : archiveTitle;
       if (document.title !== title) document.title = title;
+
+      // Wait until Figure and Cite have been grouped before adding a shortcut.
+      if (document.readyState === 'loading' || typeof createPaperShare !== 'function') return;
+      const current = paper || (visible === 1 ? papers.find(item => !item.element.hidden) : null);
+      const actions = current?.element.querySelector('.citation-actions');
+      if (sharePaper && !actions?.contains(sharePaper)) {
+        const group = sharePaper.parentElement;
+        sharePaper.remove();
+        if (group.childElementCount === 1) group.replaceWith(group.firstElementChild);
+        sharePaper = null;
+      }
+      if (!sharePaper && actions) {
+        const cite = actions.querySelector('.cite-button');
+        if (!cite) return;
+        if (cite.parentElement === actions) {
+          const group = document.createElement('span');
+          group.className = 'figure-actions';
+          cite.before(group);
+          group.append(cite);
+        }
+        sharePaper = createPaperShare(cite, actions);
+        cite.after(sharePaper);
+      }
     }
+    document.addEventListener('DOMContentLoaded', updateActivePaper);
 
     // Native tab navigation can leave the previous paper's actions under the sticky header.
     const header = document.querySelector('.site-header');
@@ -804,7 +829,7 @@ let registerFigureSearch;
       const dropTarget = !navigating && (target?.hidden || shared);
       const saved = history.state?.publicationFilters;
       const savedQuery = linked?.view?.href || publicQuery(query.value);
-      updatePaperTitle();
+      updateActivePaper();
       if (!pasted && !dropTarget && saved?.query === savedQuery && saved.year === year.value &&
           saved.resource === resource.value && saved.firstOnly === firstAuthor.checked) return;
       const publicationFilters = {query: savedQuery, year: year.value, resource: resource.value, firstOnly: firstAuthor.checked};
@@ -977,7 +1002,7 @@ let registerFigureSearch;
     });
     window.addEventListener('hashchange', () => {
       revealLinkedPaper();
-      updatePaperTitle();
+      updateActivePaper();
     });
   }
 })();
