@@ -573,11 +573,13 @@
   const thumbnail = map.querySelector('canvas');
   const frameNote = viewer.querySelector('.frame-note');
   const annotations = viewer.querySelector('.frame-annotations');
-  const targets = annotations.querySelectorAll('button');
+  const targets = annotations.querySelectorAll('[aria-pressed]');
+  const frameCompare = annotations.querySelector('.frame-compare');
+  let comparisonView;
   // Coordinates use the full video frame, in thousandths, just like shared views.
   const frameDetails = [
     {
-      id: 'impact', time: 3, subject: 'Model A',
+      id: 'impact', time: 3, compare: 6, subject: 'Model A',
       caption: ['The ', 'left hand', ' holds the gearbox. The lever is already ', 'installed', '.'],
       views: [
         ['Left hand', 'Hold gearbox', '8,615,108'],
@@ -585,7 +587,7 @@
       ]
     },
     {
-      id: 'impact', time: 6, subject: 'Model A',
+      id: 'impact', time: 6, compare: 3, subject: 'Model A',
       caption: ['The ', 'left hand', ' holds the lever. The yellow grid marks it as ', 'installed', '.'],
       views: [
         ['Left hand', 'Hold lever', '8,596,108'],
@@ -658,21 +660,24 @@
       if (button.getAttribute('aria-pressed') !== selected) button.setAttribute('aria-pressed', selected);
     }
   }
+  function focusAnnotation(view) {
+    const [level, x, y] = view.split(',').map(Number);
+    fitFrame(level, x / 1000, y / 1000);
+  }
   for (const button of targets) {
     button.addEventListener('click', () => {
       if (video.seeking || video.error) return;
       token++;
       clearFeedback();
       if (button.getAttribute('aria-pressed') === 'true') return fitFrame();
-      const [level, x, y] = button.dataset.view.split(',').map(Number);
-      fitFrame(level, x / 1000, y / 1000);
+      focusAnnotation(button.dataset.view);
     });
   }
   function fitFrame(level = 1, x = .5, y = .5) {
     if (!viewer.open) return;
     magnification = Math.max(1, Math.min(8, level));
     map.hidden = magnification === 1;
-    frameNote.tabIndex = frameNote.scrollHeight > frameNote.clientHeight ? 0 : -1;
+    frameNote.tabIndex = frameCompare.hidden && frameNote.scrollHeight > frameNote.clientHeight ? 0 : -1;
     const controlsHeight = viewer.querySelector('.frame-tools').offsetHeight + frameNote.parentElement.offsetHeight;
     const ratio = canvas.width / canvas.height;
     const width = Math.min(viewer.clientWidth, Math.max(1, window.innerHeight - controlsHeight - 16) * ratio);
@@ -771,6 +776,7 @@
   });
   viewer.addEventListener('close', () => {
     if (viewer.open) return;
+    comparisonView = null;
     // A shared frame has no opener. Rotation can also move the paused player offscreen.
     if (frameVisit === visit && !inspect.hidden && error.hidden) {
       // A closed dialog has no layout. Use the last focus point from zoom or pan.
@@ -820,18 +826,25 @@
     button.setAttribute('aria-label', button.title);
     button.setAttribute('aria-disabled', String(!step));
   }
-  function moveFrame(direction) {
-    const step = current.chapters[activeChapter + direction];
+  function moveFrame(step, view = null) {
     if (!step || video.seeking || video.error) return;
     token++;
     clearFeedback();
+    comparisonView = view;
     frameFeedback.textContent = 'Loading...';
     framePaper.removeAttribute('href');
-    for (const button of [framePrev, frameNext, frameShare, frameQr, frameDiscuss]) button.setAttribute('aria-disabled', 'true');
+    for (const button of [framePrev, frameNext, frameShare, frameQr, frameDiscuss, frameCompare]) button.setAttribute('aria-disabled', 'true');
     video.currentTime = step.time;
   }
-  framePrev.addEventListener('click', () => moveFrame(-1));
-  frameNext.addEventListener('click', () => moveFrame(1));
+  framePrev.addEventListener('click', () => moveFrame(current.chapters[activeChapter - 1]));
+  frameNext.addEventListener('click', () => moveFrame(current.chapters[activeChapter + 1]));
+  frameCompare.addEventListener('click', () => {
+    const other = detailsAt(detailsAt(video.currentTime)?.compare);
+    if (!other) return;
+    // The hand moves between frames. Follow the selected annotation, not its old coordinates.
+    const index = [...targets].findIndex(button => button.getAttribute('aria-pressed') === 'true');
+    moveFrame(other, other.views[index]?.[2]);
+  });
   function drawFrame() {
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
@@ -846,7 +859,14 @@
     // Never carry a frame-specific comparison into the rest of the chapter.
     const details = detailsAt(video.currentTime);
     annotations.hidden = !details;
-    frameNote.hidden = !annotations.hidden && current.id === 'impact';
+    frameCompare.hidden = !details?.compare;
+    if (!frameCompare.hidden) {
+      const time = demoPosition(current.id, details.compare).label;
+      frameCompare.querySelector('strong').textContent = time;
+      frameCompare.title = 'Compare ' + time + ' with ' + label + ' in Model A';
+      frameCompare.removeAttribute('aria-disabled');
+    }
+    frameNote.classList.toggle('visually-hidden', !frameCompare.hidden);
     let subject = current.name;
     if (!annotations.hidden) {
       if (details.subject) subject += ' · ' + details.subject;
@@ -905,7 +925,10 @@
       const center = frameCenter();
       clearFeedback();
       drawFrame();
-      if (focusedDetail) fitFrame();
+      if (comparisonView) {
+        focusAnnotation(comparisonView);
+        comparisonView = null;
+      } else if (focusedDetail) fitFrame();
       else fitFrame(magnification, ...center);
     } else if (pendingInspection && !video.seeking && video.readyState >= 2) {
       const {time, opener} = pendingInspection;
