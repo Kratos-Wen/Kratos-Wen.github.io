@@ -1227,6 +1227,24 @@ const collaborationForm = inquiryTemplate?.content.querySelector("#collaboration
 if (collaborationForm && inquiryEmail) {
   const recipient = inquiryEmail.textContent.trim();
   const includePaper = collaborationForm.elements.includePaper;
+  // Subject phrases only. Keep the published titles in the draft and paper picker.
+  const subjectTopics = new Map([
+    ["trajectoryTransfer2026", "Human-to-robot trajectory transfer"],
+    ["defectDetection2026", "Defect detection in circular production"],
+    ["workload2027", "Cognitive workload in industrial settings"],
+    ["scribbleRobustness2026", "Scribble-supervised segmentation"],
+    ["hyperbolic2026", "Label noise in hyperbolic meta-learning"],
+    ["lidarSDG2025", "LiDAR segmentation with imperfect labels"],
+    ["voxels2026", "Label noise in 3D occupancy prediction"],
+    ["latentActions2026", "Temporal structure in latent action models"],
+    ["egogears2026", "EgoGears"],
+    ["sleepstaging2026", "Sleep staging with noisy labels"],
+    ["lidarHallu2026", "Spatial and temporal reasoning in LiDAR"],
+    ["whatif2026", "World models for situated reasoning"],
+    ["graspInvisibility2025", "Active view planning for grasping"],
+    ["driverNoisy2025", "Driver activity recognition with noisy labels"],
+    ["guideDog2026", "Navigation for guide dog robots"]
+  ]);
   let paper;
   function draft() {
     const formData = new FormData(collaborationForm);
@@ -1237,7 +1255,11 @@ if (collaborationForm && inquiryEmail) {
     const message = String(formData.get("message") || "").trim();
 
     const reference = includePaper?.checked ? paper : null;
-    const subject = `[Collaboration] ${topic}${reference ? ": " + reference.name : ""}`;
+    const focus = reference && (subjectTopics.get(reference.key) || reference.name);
+    const subjectLine = topic === "Research collaboration"
+      ? focus || "Joint research inquiry"
+      : topic + (focus ? ": " + focus : "");
+    const subject = "[Collaboration] " + subjectLine;
     const signature = [name, affiliation, email].filter(Boolean).join("\n");
     const paperDetails = reference ? `Paper: ${reference.title}\n${reference.url}` : "";
     const body = [message, paperDetails, signature].filter(Boolean).join("\n\n");
@@ -1322,7 +1344,7 @@ if (collaborationForm && inquiryEmail) {
     function selectPaper(key, checked = true) {
       const title = key && Object.hasOwn(citations, key) ? citationTitle(key) : null;
       const name = title && paperName(key, title);
-      paper = name ? {name, title, url: "https://diwen.ai/publications.html#" + key} : null;
+      paper = name ? {key, name, title, url: "https://diwen.ai/publications.html#" + key} : null;
       const shortName = paper && name !== title && name.length <= 24;
       field.querySelector("label span").textContent = shortName ? "Include paper: " + name : "Include paper";
       referenceLink.querySelector("span").textContent = title || "";
