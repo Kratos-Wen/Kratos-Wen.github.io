@@ -569,6 +569,7 @@
   const viewer = document.querySelector('#frame-viewer');
   const stage = viewer.querySelector('.figure-stage');
   const canvas = stage.querySelector('canvas');
+  const field = stage.querySelector('.frame-field');
   const map = viewer.querySelector('.frame-map');
   const thumbnail = map.querySelector('canvas');
   const frameNote = viewer.querySelector('.frame-note');
@@ -649,16 +650,48 @@
     map.style.setProperty('--region-width', stage.clientWidth / width * 100 + '%');
     map.style.setProperty('--region-height', stage.clientHeight / height * 100 + '%');
   }
+  // Model A uses the same annotation grid at both comparison times.
+  // Source pixels are measured on the public 1280 x 720 IMPACT video.
+  const impactFields = [
+    {x: 740, y: 64, width: 524, height: 30},
+    {x: 1004, y: 337, width: 123, height: 23}
+  ];
+  function markImpactField() {
+    const index = [...targets].findIndex(button => button.getAttribute('aria-pressed') === 'true');
+    field.hidden = frameCompare.hidden || index < 0;
+    if (field.hidden) return;
+    const box = impactFields[index];
+    const sx = canvas.offsetWidth / 1280;
+    const sy = canvas.offsetHeight / 720;
+    field.classList.toggle('state-field', index === 1);
+    field.style.left = box.x * sx + 'px';
+    field.style.top = box.y * sy + 'px';
+    field.style.width = box.width * sx + 'px';
+    field.style.height = box.height * sy + 'px';
+    // Keep the worker's hands visible below the marked field, without covering its text.
+    const inset = field.querySelector('canvas');
+    const room = stage.scrollTop + stage.clientHeight - (box.y + box.height) * sy;
+    const width = Math.floor(Math.min(360, stage.clientWidth - 32, (room - 32) * 2));
+    inset.hidden = width < 180;
+    if (!inset.hidden) {
+      inset.style.width = width + 'px';
+      inset.style.left = stage.scrollLeft + (stage.clientWidth - width) / 2 - field.offsetLeft - field.clientLeft + 'px';
+    }
+  }
   function updateFrameLinks() {
     if (video.seeking) return;
     if (!map.hidden) markFrameRegion();
     const view = currentView();
     framePaper.href = publicationHref(demoPosition(current.id, video.currentTime).seconds, view);
-    if (annotations.hidden) return;
+    if (annotations.hidden) {
+      field.hidden = true;
+      return;
+    }
     for (const button of targets) {
       const selected = String(view === '&view=' + button.dataset.view);
       if (button.getAttribute('aria-pressed') !== selected) button.setAttribute('aria-pressed', selected);
     }
+    markImpactField();
   }
   function focusAnnotation(view) {
     const [level, x, y] = view.split(',').map(Number);
@@ -861,6 +894,7 @@
     annotations.hidden = !details;
     frameCompare.hidden = !details?.compare;
     if (!frameCompare.hidden) {
+      field.querySelector('canvas').getContext('2d').drawImage(canvas, 142, 158, 288, 144, 0, 0, 288, 144);
       const time = demoPosition(current.id, details.compare).label;
       frameCompare.querySelector('strong').textContent = time;
       frameCompare.title = 'Compare ' + time + ' with ' + label + ' in Model A';

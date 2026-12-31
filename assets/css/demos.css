@@ -230,7 +230,25 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
 @media (496px <= width < 680px) {
   .frame-map { display: none; }
 }
-#frame-viewer .figure-stage { height: min(var(--frame-height), calc(100dvh - var(--frame-controls) - 16px)); }
+#frame-viewer .figure-stage {
+  position: relative;
+  height: min(var(--frame-height), calc(100dvh - var(--frame-controls) - 16px));
+}
+.frame-field {
+  position: absolute;
+  pointer-events: none;
+  border: 3px solid var(--accent-dark);
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px white, 0 0 0 100vmax rgb(15 30 32 / 22%);
+}
+.frame-field.state-field { border-color: #895600; }
+.frame-field canvas {
+  position: absolute;
+  top: calc(100% + 18px);
+  height: auto;
+  outline: 2px solid white;
+  border-radius: 3px;
+}
 .frame-context {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) 44px;
@@ -320,7 +338,7 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
 }
 .frame-note:focus-visible { outline-offset: -3px; }
 .frame-note strong { color: var(--accent-dark); }
-#frame-viewer .figure-stage canvas { flex: none; margin: auto; cursor: zoom-in; }
+#frame-viewer .figure-stage > canvas { flex: none; margin: auto; cursor: zoom-in; }
 #frame-viewer canvas.enlarged { cursor: grab; }
 #frame-viewer canvas.enlarged:active { cursor: grabbing; }
 @media (width < 496px) {
