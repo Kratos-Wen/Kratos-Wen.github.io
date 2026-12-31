@@ -319,8 +319,48 @@
     if(focused && active)retry.focus({preventScroll:true});
   });
   entry.addEventListener('toggle',refresh);
+  const share = find('.study-qr');
+  if (typeof showPaperCode === 'function') {
+    share.hidden = false;
+    share.onclick = () => {
+      // Share the painted pose, not a pending seek or a moving playhead.
+      stopAndShow(index);
+      const time = (index * frameMs / 1000).toFixed(2);
+      const href = 'https://diwen.ai/?interedit=' + time + '&trails=' + Number(renderTrails) + '#motion-entry';
+      const label = 'Handshake vs. rock-paper-scissors · ' + time + ' s · Trails ' + (renderTrails ? 'on' : 'off');
+      function selectLink() {
+        const field = document.createElement('input');
+        field.className = 'cite-url';
+        field.type = 'url';
+        field.readOnly = true;
+        field.value = href;
+        field.setAttribute('aria-label', 'InterEdit frame link to copy');
+        field.onblur = () => field.remove();
+        find('figcaption').after(field);
+        field.focus();
+        field.select();
+      }
+      share.focus({preventScroll: true});
+      showPaperCode({
+        button: share, href, label, project: 'InterEdit',
+        isCurrent: () => active && document.activeElement === share,
+        onError: selectLink, selectLink
+      });
+    };
+  }
   function openFragment() {
-    if (location.hash === '#motion-entry') entry.open = true;
+    if (location.hash !== '#motion-entry') return;
+    entry.open = true;
+    const params = new URLSearchParams(location.search);
+    const time = params.get('interedit');
+    if (!/^\d(?:\.\d[05]?)?$/.test(time)) return;
+    const frame = Math.round(Number(time) * 1000 / frameMs);
+    if (frame > last) return;
+    const state = params.get('trails');
+    if (state === '0' || state === '1') trails.checked = state === '1';
+    // A failed initial load retries from index, before any pose has been painted.
+    if (!painted) index = frame;
+    stopAndShow(frame);
   }
   window.addEventListener('hashchange', openFragment);
   // Restore the comparison before the browser restores the page's scroll position.
