@@ -975,6 +975,13 @@
       <p>© <span id="year"></span> Di Wen.</p>
     </footer>
 
+    <script>
+      // Reach static research anchors before the rest of the homepage scripts load.
+      if ((location.hash === "#research" || location.hash === "#active-perception") &&
+          !window.scrollY && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
+        document.getElementById(location.hash.slice(1)).scrollIntoView({ behavior: "instant" });
+      }
+    </script>
     <script src="assets/js/main.js?v=453"></script>
     <script src="assets/js/contact-card.js?v=431"></script>
     <script src="assets/js/demo-data.js?v=449"></script>
