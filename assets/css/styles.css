@@ -163,9 +163,12 @@ img {
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 240px;
+  /* Leave 34rem for four profile links, and enough room for Save Contact at large text sizes. */
+  --profile-space: calc(100% - 34rem);
+  --portrait-min: clamp(160px, 20px + 6.5rem, 240px);
+  grid-template-columns: minmax(0, 1fr) clamp(var(--portrait-min), var(--profile-space) - 24px, 240px);
   grid-template-areas: "heading portrait" "question portrait" "bio portrait" "copy portrait";
-  column-gap: 64px;
+  column-gap: clamp(24px, var(--profile-space) - 240px, 64px);
   align-items: start;
   padding-top: 40px;
   padding-bottom: 32px;
