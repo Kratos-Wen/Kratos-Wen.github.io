@@ -566,27 +566,40 @@ h3 {
 .secondary-profile-links a:hover { color: var(--accent-dark); }
 
 @container (width < 34rem) {
-  .primary-profile-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Reserve the copy button's width even before it loads. */
+  .primary-profile-links {
+    grid-template-columns: minmax(0, 1fr) minmax(calc(8.5rem + 44px), 1fr);
+  }
   .secondary-profile-links {
     grid-template-columns: repeat(4, minmax(max-content, 1fr));
   }
 }
 
-@container (18rem <= width < 22rem) {
+@container (calc(15.75rem + 44px) <= width < calc(18rem + 44px)) {
   .primary-profile-links {
-    grid-template-columns: minmax(8rem, 1fr) minmax(calc(7.25rem + 44px), 1fr);
-    column-gap: clamp(0px, 100cqi - 15.25rem - 44px, .75rem);
+    grid-template-columns: minmax(8.25rem, 1fr) minmax(calc(7rem + 44px), 1fr);
+    column-gap: .5rem;
   }
+  .primary-profile-links a { gap: .25rem; }
   .primary-profile-links .card-email .link-icon { display: none; }
+}
+
+@container (width < calc(8.5rem + 44px)) {
+  .primary-profile-links .card-email .link-icon { display: none; }
+}
+
+@container (width < calc(15.75rem + 44px)) {
+  .primary-profile-links > a:first-child,
+  .primary-profile-links .card-email { grid-column: 1 / -1; }
+  .primary-profile-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @container (width < 18rem) {
   .secondary-profile-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .primary-profile-links { grid-template-columns: 1fr; }
 }
 
 @container (width < 12rem) {
-  .secondary-profile-links { grid-template-columns: 1fr; }
+  .profile-links { grid-template-columns: 1fr; }
 }
 
 .hero-actions {
