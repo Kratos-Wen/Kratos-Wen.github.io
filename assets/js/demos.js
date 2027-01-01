@@ -402,7 +402,7 @@
   document.addEventListener('pointerdown', cancelInspection, true);
 
   function seek(time, opener = null, view) {
-    sharedFrame = null;
+    sharedFrame = pendingCrop = null;
     cancelInspection();
     if (opener) {
       pendingInspection = {time, opener, view};
@@ -443,6 +443,10 @@
   function frameFocus() {
     return [magnification, ...frameAnchor.map(n => n * 1000)];
   }
+  // A dismissed zoom belongs to this visit, but must not reopen the viewer on Back.
+  function pausedCrop() {
+    return returnView && !viewer.open && video.paused && !video.seeking ? frameFocus() : null;
+  }
   // Back/Forward can rebuild the document instead of restoring it from cache.
   function savePlayback() {
     if (!current || video.ended || video.error || video.readyState < 1) return;
@@ -450,7 +454,7 @@
     // The viewer may have moved to another frame since the chapter button was pressed.
     const row = view && detailOpener?.closest('.chapter-list > div');
     const source = row ? {time: Number(row.dataset.time), region: detailOpener.dataset.view, notes: showNotes.checked} : null;
-    markVisit({id: current.id, source, time: video.currentTime, atStart: video.currentTime === 0 && posterTime === null, rate: video.playbackRate, view});
+    markVisit({id: current.id, source, time: video.currentTime, atStart: video.currentTime === 0 && posterTime === null, rate: video.playbackRate, view, crop: pausedCrop()});
   }
   window.addEventListener('pagehide', savePlayback);
   // A trip to a paper can discard the in-memory positions of earlier demos.
@@ -460,7 +464,7 @@
   }
   index.addEventListener('click', rememberBeforeSwitch);
   adjacent.addEventListener('click', rememberBeforeSwitch);
-  let sharedFrame, returnView = '';
+  let sharedFrame, pendingCrop, returnView = '';
   function render() {
     const [id, param, view, extra] = location.hash.slice(1).split('&');
     const match = researchDemos.find((entry) => entry.id === id);
@@ -479,7 +483,7 @@
     if (visit) {
       // Neighbor links are rebuilt on every visit; remember the direction, not the node.
       const returnFocus = fromFooter ? focus.rel : (focus === heading || focus === video ? focus.id : null);
-      positions.set(visit, {work: current, time: pendingTime ?? video.currentTime, atStart: video.currentTime === 0 && posterTime === null, rate: video.playbackRate, returnFocus});
+      positions.set(visit, {work: current, time: pendingTime ?? video.currentTime, atStart: video.currentTime === 0 && posterTime === null, rate: video.playbackRate, returnFocus, crop: pausedCrop()});
     }
     if (previous) {
       visit = saved;
@@ -498,6 +502,8 @@
     returnView = '';
     cancelInspection();
     sharedFrame = returning && resume.view ? resume : null;
+    const crop = previous?.crop ?? (returning ? resume.crop : null);
+    pendingCrop = crop ? {time, crop} : null;
     if (focusArea && !previous && !returning) sharedFrame = {view: focusArea.slice(1).map(Number)};
     token++;
     clearFeedback();
@@ -508,7 +514,7 @@
     document.querySelector('.cite-dialog[open]')?.close();
     moment.hidden = qrButton.hidden = true;
     const showStart = previous?.atStart ?? (returning ? resume.atStart : validTime && !view);
-    pendingTime = time || sharedFrame || (work.posterTime && showStart) ? time : null;
+    pendingTime = time || sharedFrame || pendingCrop || (work.posterTime && showStart) ? time : null;
     posterTime = pendingTime === null ? work.posterTime ?? null : null;
     if (previous || returning || current !== work) {
       const rate = previous?.rate ?? (returning ? resume.rate : 1);
@@ -518,13 +524,13 @@
     const fields = {name: work.name, area: work.area, thesis: work.title, question: work.question, method: work.method, reading: work.reading, caveat: work.caveat, provenance: work.provenance};
     Object.entries(fields).forEach(([key, value]) => { document.querySelector(`#demo-${key}`).textContent = value; });
     document.title = `${work.name} Demo · Di Wen`;
-    video.poster = work.poster; video.src = work.video; video.preload = time || sharedFrame ? 'auto' : 'metadata';
+    video.poster = work.poster; video.src = work.video; video.preload = time || sharedFrame || pendingCrop ? 'auto' : 'metadata';
     video.setAttribute('aria-label', `${work.name} research demonstration`);
     video.muted = true; video.loop = Boolean(work.comparison); video.load();
     syncSpeed();
     frameBox.style.aspectRatio = work.aspect || '16 / 9';
     hideRetry();
-    if (time || sharedFrame) watchBuffer();
+    if (time || sharedFrame || pendingCrop) watchBuffer();
     document.querySelector('#demo-source').href = work.source;
     updatePublication(work);
     showNeighbors(work);
@@ -1082,7 +1088,7 @@
   }
   video.addEventListener('loadedmetadata', () => {
     if (pendingTime !== null && pendingTime <= video.duration) video.currentTime = pendingTime;
-    else sharedFrame = null;
+    else sharedFrame = pendingCrop = null;
     pendingTime = null;
     moment.hidden = false;
     updateQrButton();
@@ -1100,6 +1106,16 @@
   video.addEventListener('timeupdate', updateChapter);
   record.addEventListener('click', updateChapter);
   video.addEventListener('seeked', () => {
+    // The initial seek clears the old view, so restore only once the right frame is ready.
+    if (pendingCrop && !video.seeking) {
+      if (video.paused && video.currentTime === pendingCrop.time) {
+        const [level, x, y] = pendingCrop.crop;
+        magnification = level;
+        frameAnchor = [x / 1000, y / 1000];
+        returnView = frameView(frameAnchor);
+      }
+      pendingCrop = null;
+    }
     updateChapter();
     if (viewer.open && !video.seeking && video.readyState >= 2) {
       const focusedDetail = !annotations.hidden && annotations.querySelector('[aria-pressed="true"]');
@@ -1128,7 +1144,7 @@
       cancelInspection();
     }
     returnView = '';
-    sharedFrame = null;
+    sharedFrame = pendingCrop = null;
     updateChapter();
   });
   video.addEventListener('pause', updateChapter);
