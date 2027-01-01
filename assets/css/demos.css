@@ -234,7 +234,12 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
 .frame-map canvas { display: block; width: auto; height: auto; max-width: 100px; max-height: 44px; }
 .frame-map .figure-map::after { box-shadow: 0 0 0 1px white, 0 0 0 110px rgb(10 27 33 / 40%); }
 @media (496px <= width < 680px) {
-  .frame-map { display: none; }
+  .frame-caption { column-gap: 6px; padding-inline: 4px; }
+  .frame-map canvas { max-width: clamp(60px, 100vw - 520px, 88px); }
+  /* Leave room for seven controls, the map, Paper and a two-line title. */
+  @media (width < calc(456px + 7em)) {
+    .frame-map { display: none; }
+  }
 }
 #frame-viewer .figure-stage {
   position: relative;
