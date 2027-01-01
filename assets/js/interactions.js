@@ -33,12 +33,15 @@ const siteIcon = (name) => `<img class="ui-icon" src="assets/icons/${name}.svg" 
     .map(link => ({link, section: document.getElementById(link.hash.slice(1))}))
     .filter(item => item.section);
   const pickers = [...document.querySelectorAll('.inquiry-topics .topic-picker')];
-  if (sections.length || pickers.length) {
-    // The same paper can appear in both Research and News. Restore the link
-    // that was followed, not the first reference to that paper on the page.
-    const sources = [...document.querySelectorAll(
-      ':is(#research, #news, #questions) a:is([href^="publications.html#"], [href^="demos.html#"])'
-    )].filter(link => !link.closest('#motion-entry'));
+  const archive = document.querySelector('.publication-archive');
+  if (sections.length || pickers.length || archive) {
+    // Search rebuilds scene links. Resolve the source again after history restoration.
+    const source = archive
+      ? '.citation-list a[href^="demos.html#"]'
+      : ':is(#research, #news, #questions) a:is([href^="publications.html#"], [href^="demos.html#"])';
+    // The paper's Demo action can point to exactly the same frame as a thumbnail.
+    const owner = link => link.closest(archive ? '.citation-list > li' : 'section').id;
+    const isAction = link => !!link.closest('.citation-actions');
     const header = document.querySelector('.site-header');
     function readingArea(link) {
       const box = link.getBoundingClientRect();
@@ -52,15 +55,17 @@ const siteIcon = (name) => `<img class="ui-icon" src="assets/icons/${name}.svg" 
         // Native Back still works when the browser restricts history writes.
       }
     }
-    sources.forEach(link => link.addEventListener('click', event => {
+    document.addEventListener('click', event => {
       if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest?.(source);
+      if (!link || link.closest('#motion-entry')) return;
       const {top, start, range} = readingArea(link);
       saveReturn({
         openGroups: pickers.map(group => group.open),
-        section: link.closest('section').id, path: link.getAttribute('href'),
+        section: owner(link), path: link.getAttribute('href'), action: isAction(link),
         fraction: Math.min(1, Math.max(0, (top - start) / range)), keyboard: event.detail === 0
       });
-    }));
+    });
     window.addEventListener('pageshow', event => {
       const position = history.state?.researchReturn;
       if (!position) return;
@@ -69,15 +74,17 @@ const siteIcon = (name) => `<img class="ui-icon" src="assets/icons/${name}.svg" 
       // A rebuilt page can lose native disclosure state. Open the rows before measuring.
       if (position.openGroups) pickers.forEach((group, i) => { group.open = position.openGroups[i]; });
       requestAnimationFrame(() => {
-        const link = sources.find(item => item.getAttribute('href') === position.path &&
-          item.closest('section').id === position.section);
+        const link = [...document.querySelectorAll(source)].find(item =>
+          item.getAttribute('href') === position.path && owner(item) === position.section &&
+          !item.closest('#motion-entry') && isAction(item) === !!position.action);
         if (!link?.getClientRects().length) return;
-        // Rotation can change both the header height and the link's line breaks.
-        const {top, start, range} = readingArea(link);
-        const delta = top - (start + position.fraction * range);
-        if (!event.persisted && (position.keyboard || position.section === 'questions')) {
+        // Put keyboard focus back on the actual trigger before measuring the new layout.
+        if (position.keyboard || (!event.persisted && position.section === 'questions')) {
           link.focus({preventScroll: true});
         }
+        // The archive's keyboard focus handler may have brought the title into view.
+        const {top, start, range} = readingArea(link);
+        const delta = top - (start + position.fraction * range);
         if (Math.abs(delta) >= 1) window.scrollBy({top: delta, behavior: 'instant'});
       });
     });
