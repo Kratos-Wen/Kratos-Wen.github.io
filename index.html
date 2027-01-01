@@ -192,11 +192,11 @@
           </p>
         </div>
         <div class="interest-grid">
-          <article class="interest">
-            <h3>Visual Grounding</h3>
+          <article class="interest" id="visual-grounding" aria-labelledby="grounding-title">
+            <h3 id="grounding-title">Visual Grounding</h3>
             <p>
               EgoProof tests whether video evidence supports a model&rsquo;s answer.
-              ROLO asks which object in a <a class="research-evidence" href="demos.html#rolo&amp;t=22&amp;view=4,139,330" aria-label="Panorama: inspect the green cabinet in the ROLO input at 0:22">panorama</a> fits a description.
+              ROLO locates <a class="research-evidence" href="demos.html#rolo&amp;t=22&amp;view=4,139,330" aria-label="&ldquo;the green cabinet&rdquo;: inspect the ROLO input at 0:22">&ldquo;the green cabinet&rdquo;</a> in a panorama.
             </p>
             <p class="research-papers">
               Papers:
@@ -207,13 +207,13 @@
               </span>
             </p>
             <div class="research-clip">
-              <a class="clip-play" href="demos.html#rolo&amp;t=22" aria-label="ROLO demo at 22 seconds: The white box marks the target cabinet">
-                <img src="assets/media/rolo-22.webp" width="462" height="164" alt="" loading="lazy" decoding="async" />
+              <a class="clip-play" href="demos.html#rolo&amp;t=22" aria-label="ROLO demo at 22 seconds: the green cabinet on the left is masked in red on the right">
+                <img src="assets/media/rolo-pair-22.webp" width="284" height="100" alt="" loading="lazy" decoding="async" />
                 <span><img src="assets/icons/play.svg" width="15" height="15" alt="" />ROLO <span>0:22</span></span>
               </a>
-              <a class="clip-detail" href="demos.html#rolo&amp;t=22&amp;view=4,634,729" aria-label="The white box marks the target cabinet. Enlarge detail in ROLO">
+              <a class="clip-detail" href="demos.html#rolo&amp;t=22&amp;view=4,634,729" aria-label="Input (left) and predicted mask (right). Enlarge the ROLO prediction at 0:22">
                 <img src="assets/icons/zoom-in.svg" width="16" height="16" alt="" />
-                The white box marks the target cabinet
+                Input (left) and predicted mask (right)
               </a>
             </div>
           </article>
@@ -986,7 +986,7 @@
 
     <script>
       // Reach static research anchors before the rest of the homepage scripts load.
-      if (["#research", "#structured-world-models", "#active-perception"].includes(location.hash) &&
+      if (["#research", "#visual-grounding", "#structured-world-models", "#active-perception"].includes(location.hash) &&
           !window.scrollY && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
         document.getElementById(location.hash.slice(1)).scrollIntoView({ behavior: "instant" });
       }
