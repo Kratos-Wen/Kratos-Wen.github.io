@@ -2444,6 +2444,22 @@ body.modal-open {
   overflow-wrap: anywhere;
 }
 .cite-body:focus-visible { outline-offset: -3px; }
+.cite-frame {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  margin-bottom: 8px;
+  color: var(--accent-dark);
+  font-size: .9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.cite-frame img { flex: none; }
+
 .cite-text { margin: 0 0 14px; font-size: .975rem; line-height: 1.55; }
 .cite-text a {
   display: inline-block;

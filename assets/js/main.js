@@ -837,6 +837,26 @@ function citationTitle(key) {
   return title?.replace(/[{}]/g, "") || "";
 }
 
+// Rebuild only a known public demo and validated frame, never the visitor's pasted URL.
+function demoReference(linked) {
+  const work = linked?.work;
+  if (!work || work.key !== linked.id || linked.comparison) return null;
+  const moment = linked.moment;
+  const time = Number(moment?.[1] || 0);
+  // The public duration is shown in whole seconds; keep frames in the last partial second.
+  if (Math.floor(time) > work.duration) return null;
+  const position = demoPosition(work.id, time);
+  const view = moment && new URLSearchParams(moment[0]).get("view");
+  const area = view && demoFrameAt(work.id, time)?.views.find(item => item[2] === view);
+  const chapter = moment && work.chapters.findLast(item => item.time <= time);
+  const detail = area ? area[0] + ": " + area[1] : chapter?.label;
+  const label = work.name + (moment ? " " + position.label : "") + (detail ? " · " + detail : "");
+  const params = work.id + (moment ? "&" + moment[0] : "");
+  return {name: work.name, label, params, url: "https://diwen.ai/demos.html#" + params};
+}
+
+const paperLink = (key, clip) => "?paper=" + encodeURIComponent(key) + (clip ? "&demo=" + clip.params : "") + "#message";
+
 let showPaperCode, createPaperShare;
 const citeButtons = document.querySelectorAll("[data-cite-key]");
 
@@ -867,6 +887,7 @@ if (citeButtons.length) {
     </div>
     <div class="cite-body" role="region" aria-label="Reference and BibTeX" tabindex="0">
       <input class="cite-url" type="url" aria-label="Publication link" readonly hidden>
+      <a class="cite-frame" hidden><img class="ui-icon" src="assets/icons/play.svg" alt="" width="16" height="16"><span></span></a>
       <p class="cite-text"></p>
       <pre class="cite-bibtex"></pre>
     </div>
@@ -913,6 +934,7 @@ if (citeButtons.length) {
   const copy = dialog.querySelector(".cite-copy");
   const plain = dialog.querySelector(".cite-plain");
   const discuss = dialog.querySelector(".cite-discuss");
+  const frame = dialog.querySelector(".cite-frame");
   const link = dialog.querySelector(".cite-link");
   const destinations = code.querySelector(".qr-options");
   const codeCopy = code.querySelector(".paper-code-copy");
@@ -1139,7 +1161,17 @@ if (citeButtons.length) {
       copyButtons.forEach(control => control.removeAttribute("aria-disabled"));
       url.hidden = true;
       publicationUrl = "https://diwen.ai/publications.html#" + key;
-      discuss.href = "collaborate.html?paper=" + encodeURIComponent(key) + "#message";
+      // The row also reflects a demo pasted into search, independent of the address bar.
+      const demo = button.closest(".citation-actions")?.querySelector('a[href^="demos.html#"][href*="&t="]');
+      const linked = demo && typeof researchLink === "function" && researchLink("https://diwen.ai/demos.html" + demo.hash);
+      const clip = linked?.id === key && linked.moment ? demoReference(linked) : null;
+      discuss.href = "collaborate.html" + paperLink(key, clip);
+      discuss.title = clip ? "Discuss this paper and " + clip.label : "Discuss this paper";
+      discuss.setAttribute("aria-label", discuss.title);
+      frame.hidden = !clip;
+      frame.querySelector("span").textContent = clip?.label || "";
+      if (clip) frame.href = "demos.html#" + clip.params;
+      else frame.removeAttribute("href");
       const paper = citationTitle(key);
       const start = paper ? entry.citation.indexOf(paper) : -1;
       if (start >= 0) {
@@ -1376,24 +1408,6 @@ if (collaborationForm && inquiryEmail) {
       return names.get(key) || aliases[key]?.split(" ")[0] || title.split(": ")[0];
     }
 
-    // Rebuild only a known public demo and validated frame, never the visitor's pasted URL.
-    function demoReference(linked) {
-      const work = linked?.work;
-      if (!work || work.key !== linked.id || linked.comparison) return null;
-      const moment = linked.moment;
-      const time = Number(moment?.[1] || 0);
-      // The public duration is shown in whole seconds; keep frames in the last partial second.
-      if (Math.floor(time) > work.duration) return null;
-      const position = demoPosition(work.id, time);
-      const view = moment && new URLSearchParams(moment[0]).get("view");
-      const area = view && demoFrameAt(work.id, time)?.views.find(item => item[2] === view);
-      const chapter = moment && work.chapters.findLast(item => item.time <= time);
-      const detail = area ? area[0] + ": " + area[1] : chapter?.label;
-      const label = work.name + (moment ? " " + position.label : "") + (detail ? " · " + detail : "");
-      const params = work.id + (moment ? "&" + moment[0] : "");
-      return {name: work.name, label, params, url: "https://diwen.ai/demos.html#" + params};
-    }
-
     function selectPaper(key, clip) {
       const title = key && Object.hasOwn(citations, key) ? citationTitle(key) : null;
       const name = title && paperName(key, title);
@@ -1420,7 +1434,6 @@ if (collaborationForm && inquiryEmail) {
       includePaper.dispatchEvent(new Event("input", {bubbles: true}));
     }
 
-    const paperLink = (key, clip) => "?paper=" + encodeURIComponent(key) + (clip ? "&demo=" + clip.params : "") + "#message";
     function choosePaper(key, clip) {
       const href = paperLink(key, clip);
       // Keep the live form intact while giving new tabs a self-contained link.
