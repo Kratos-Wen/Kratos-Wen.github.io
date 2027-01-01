@@ -681,17 +681,48 @@ let registerFigureSearch;
 
     function trackLink(venue, groupYear, label, size, yearInQuery) {
       const search = publicQuery(query.value).trim() + ' ' + label.toLowerCase();
-      const link = resultLink(search, yearInQuery ? year.value : groupYear);
+      const link = resultLink(search, `${venue} ${groupYear} ${label}`, yearInQuery ? year.value : groupYear);
       link.textContent = label + ':\u00a0' + size;
       link.setAttribute('aria-label', `${venue} ${groupYear}, ${label}: ${size}`);
       return link;
     }
 
-    function resultLink(search, selectedYear) {
+    // Filters rebuild these links. Keep the public label and relative position on the source entry.
+    function resultPosition(link) {
+      const box = link.getBoundingClientRect();
+      const start = header.getBoundingClientRect().bottom + 6;
+      return {top: box.top, start, range: Math.max(1, innerHeight - start - box.height - 6)};
+    }
+
+    function restoreChoice(position) {
+      const link = [...document.querySelectorAll('[data-result-choice]')]
+        .find(item => item.dataset.resultChoice === position.choice);
+      if (!link || link.closest('[hidden]')) return;
+      const list = link.closest('details');
+      if (list) list.open = true;
+      requestAnimationFrame(() => {
+        if (!link.isConnected || document.querySelector('dialog[open]')) return;
+        if (position.keyboard) link.focus({preventScroll: true});
+        const {top, start, range} = resultPosition(link);
+        window.scrollBy({top: top - start - position.fraction * range, behavior: 'instant'});
+      });
+    }
+
+    function resultLink(search, choice, selectedYear) {
       const link = document.createElement('a');
+      link.dataset.resultChoice = choice;
       link.href = resultsFragment(search, selectedYear);
       link.addEventListener('click', event => {
         if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const {top, start, range} = resultPosition(link);
+        const resultReturn = {choice, keyboard: event.detail === 0,
+          fraction: Math.min(1, Math.max(0, (top - start) / range))};
+        try {
+          const {bylineReturn, ...state} = history.state || {};
+          history.replaceState({...state, resultReturn}, '');
+        } catch {
+          // Follow the filter link even when history writes are restricted.
+        }
         requestAnimationFrame(() => {
           if (location.hash !== link.hash) return;
           count.focus({preventScroll: true});
@@ -733,7 +764,7 @@ let registerFigureSearch;
         byAuthor.append(list);
       }
       for (const {name, size} of options) {
-        const link = resultLink(term.refine(name));
+        const link = resultLink(term.refine(name), name);
         link.textContent = name + '\u00a0(' + size + ')';
         link.setAttribute('aria-label', `${name}: ${size} ${size === 1 ? 'paper' : 'papers'}`);
         list.append(link);
@@ -1100,7 +1131,8 @@ let registerFigureSearch;
       const publicationFilters = {query: savedQuery, year: year.value, resource: resource.value, firstOnly: firstAuthor.checked};
       try {
         const url = pasted ? resultsFragment(savedQuery) : dropTarget ? location.href.split('#')[0] : null;
-        history.replaceState({...history.state, publicationFilters}, '', url);
+        const {resultReturn, ...state} = history.state || {};
+        history.replaceState({...state, publicationFilters}, '', url);
       } catch {
         // Filtering still works if the browser limits history writes.
       }
@@ -1138,7 +1170,7 @@ let registerFigureSearch;
     function searchAuthor(display, paper, index, offset) {
       // An existing fragment can otherwise restore an unrelated paper on Back.
       try {
-        const {bylineReturn, ...state} = history.state || {};
+        const {bylineReturn, resultReturn, ...state} = history.state || {};
         const position = {id: paper.id, top: paper.getBoundingClientRect().top, index, offset};
         history.replaceState({...state, bylineReturn: position}, '');
         history.pushState(state, '', location.href.split('#')[0]);
@@ -1262,6 +1294,7 @@ let registerFigureSearch;
       if (location.hash.startsWith(sharedPrefix) && !event.state?.publicationFilters) {
         window.scrollTo({top: 0, behavior: 'instant'});
       }
+      if (event.state?.resultReturn) restoreChoice(event.state.resultReturn);
       const position = event.state?.bylineReturn;
       if (position) requestAnimationFrame(() => {
         const paper = document.getElementById(position.id);
