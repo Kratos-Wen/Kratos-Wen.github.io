@@ -997,9 +997,9 @@ h3 {
   flex-basis: 100%;
   container: chapters / inline-size;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
   max-width: 67rem;
-  gap: 1rem;
+  gap: 1rem .5rem;
   padding-block: 8px;
 }
 
@@ -1036,12 +1036,36 @@ h3 {
   font-size: .875rem;
 }
 
-@media (width < 20em) {
-  .project-scenes { grid-template-columns: 1fr; }
+/* Each 7.5rem frame plus its gap takes 8rem. Start a second row early
+   to balance groups of four, five and six without changing tab order. */
+@container chapters (23.5rem <= width < 31.5rem) {
+  .chapter-link:nth-child(3):nth-last-child(2) { grid-column: 1; }
+}
+
+@container chapters (31.5rem <= width < 39.5rem) {
+  .chapter-link:nth-child(4):nth-last-child(2) { grid-column: 1; }
+}
+
+@container chapters (31.5rem <= width < 47.5rem) {
+  .chapter-link:nth-child(4):nth-last-child(3) { grid-column: 1; }
+}
+
+/* Pair the last thumbnail with its caption in an otherwise empty column. */
+@container chapters (18rem <= width < 23.5rem) {
+  .chapter-link:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: .5rem;
+  }
+  .chapter-link:last-child:nth-child(odd) img { margin: 0; }
+  .chapter-link span:only-child { grid-column: 1 / -1; }
 }
 
 @container chapters (width < 18rem) {
   .project-scenes .chapter-link {
+    grid-column: 1 / -1;
     display: grid;
     grid-template-columns: 34% minmax(0, 1fr);
     gap: .75rem;
