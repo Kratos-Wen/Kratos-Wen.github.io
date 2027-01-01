@@ -733,11 +733,51 @@ let registerFigureSearch;
       ['structured-world-models', ['provia2026', 'Structured World Models selection', 'PROVIA: detecting step errors', 'provia-alarm']],
       ['active-perception', ['corefgs2026', 'Active Perception selection', 'CoRef-GS: aligning local maps', 'coref-maps-75']]
     ]);
+    const topics = document.querySelector('.publication-topics');
+    if (topics && typeof topicPapers !== 'undefined') {
+      const toggle = topics.querySelector('summary');
+      const menu = topics.querySelector('nav');
+      for (const [slug, keys] of topicPapers) {
+        if (slug === 'research') continue;
+        const entries = keys.map(key => papers.find(item => item.element.id === key));
+        if (entries.some(item => !item)) continue;
+        const name = slug.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
+        const link = document.createElement('a');
+        link.href = sharedPrefix + 'q=' + encodeURIComponent(name);
+        link.dataset.topic = slug;
+        link.textContent = name;
+        const list = document.createElement('span');
+        list.textContent = entries.map(paper => paper.projectName || paper.heading.split(':')[0]).join(' · ');
+        link.append(list);
+        menu.append(link);
+      }
+      topics.hidden = !menu.childElementCount;
+      topics.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || !topics.open) return;
+        topics.open = false;
+        toggle.focus();
+      });
+      menu.addEventListener('click', event => {
+        if (!event.target.closest('a') || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        topics.open = false;
+        toggle.focus({preventScroll: true});
+      });
+      for (const type of ['click', 'focusin']) {
+        document.addEventListener(type, event => {
+          if (topics.open && !topics.contains(event.target)) topics.open = false;
+        });
+      }
+    }
+
     const example = document.createElement('a');
     example.className = 'topic-example';
     example.hidden = true;
     tools.after(example);
     function showExample(slug) {
+      for (const link of topics?.querySelectorAll('a') || []) {
+        if (link.dataset.topic === slug) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      }
       const details = examples.get(slug);
       // A year or resource filter can remove the illustrated paper.
       const row = details && document.getElementById(details[0]);

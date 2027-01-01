@@ -1,6 +1,7 @@
 /* Print only the visible bibliography, not the query or interactive controls. */
 .site-header, .skip-link, .site-footer, .back-to-top,
 .publication-profiles, .publication-tools, .publication-years,
+.publication-topics, .topic-example,
 .publication-alternatives, .citation-actions, .search-match,
 .byline-more img,
 .citation-list li:target::before {
