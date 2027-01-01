@@ -1227,7 +1227,19 @@ let registerFigureSearch;
         // Filtering still works if the browser limits history writes.
       }
     };
-    query.addEventListener('input', () => filter());
+    function filterFromControl(event) {
+      filter();
+      if (event.isComposing || event.target !== document.activeElement) return;
+      if (!query.value.trim() && reset.disabled) return;
+      // Keep every filter reachable while bringing the first match into a short viewport.
+      const offset = query.parentElement.getBoundingClientRect().top - header.getBoundingClientRect().bottom - 8;
+      if (offset <= 1) return;
+      const target = visible ? document.querySelector('.citation-list > li:not([hidden]) strong:first-child') : empty;
+      if (target.getBoundingClientRect().bottom > document.documentElement.clientHeight - 8) {
+        window.scrollBy({top: offset, behavior: 'instant'});
+      }
+    }
+    query.addEventListener('input', filterFromControl);
     query.addEventListener('keydown', event => {
       if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229 ||
           event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -1249,9 +1261,9 @@ let registerFigureSearch;
         window.scrollBy({top: start - top, behavior: 'instant'});
       }
     });
-    year.addEventListener('change', () => filter());
-    resource.addEventListener('change', () => filter());
-    firstAuthor.addEventListener('change', () => filter());
+    year.addEventListener('change', filterFromControl);
+    resource.addEventListener('change', filterFromControl);
+    firstAuthor.addEventListener('change', filterFromControl);
     clear.addEventListener('click', () => {
       query.value = '';
       filter();
