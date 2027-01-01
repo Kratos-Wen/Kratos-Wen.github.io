@@ -75,6 +75,7 @@
   const share = document.querySelector('.demo-share');
   const moment = document.querySelector('#copy-moment');
   const clock = moment.querySelector('.moment-time');
+  const copyLabel = moment.querySelector('.moment-label');
   const manual = document.querySelector('#manual-link');
   const qrButton = document.querySelector('#show-moment');
   const card = document.querySelector('#share-card');
@@ -290,6 +291,12 @@
     const {label, seconds: start} = demoPosition(current.id, seconds, !video.paused);
     record.href = video.ended || video.error ? publicationHref() : publicationHref(start, returnView);
     if (clock.textContent !== label) clock.textContent = label;
+    const action = returnView ? 'Copy view at' : 'Copy link at';
+    if (copyLabel.textContent !== action) {
+      copyLabel.textContent = action;
+      qrButton.title = returnView ? 'Show QR code for this view' : 'Show QR code for this moment';
+      qrButton.setAttribute('aria-label', qrButton.title);
+    }
     const found = current.chapters.findLastIndex((chapter) => seconds >= chapter.time);
     const showDetails = video.paused && Boolean(detailsAt(seconds)?.caption) &&
       !video.seeking && video.readyState >= 2 && !video.error;
@@ -789,9 +796,9 @@
     // A tall viewport can clamp the scroll position above the selected annotation.
     return frameView(annotations.hidden ? frameCenter() : frameAnchor);
   }
-  function frameLink() {
+  function frameLink(view = viewer.open ? currentView() : '') {
     const {seconds: time, url: base} = demoPosition(current.id, video.currentTime);
-    const position = '&t=' + time + (viewer.open ? currentView() : '');
+    const position = '&t=' + time + view;
     return {time, url: base + position, fragment: '#' + current.id + position};
   }
   frameShare.addEventListener('click', () => {
@@ -1182,10 +1189,11 @@
         qrCopy.querySelector('img').hidden = true;
         qrCopy.querySelector('span').hidden = false;
         qrFeedback.textContent = 'Link copied.';
-      } else if (viewUrl) frameFeedback.textContent = 'Copied';
+      } else if (viewUrl && viewer.open) frameFeedback.textContent = 'Copied';
       else {
         status.className = 'copied';
-        status.textContent = seconds !== undefined ? 'Link copied at ' + position.label : 'Demo link copied.';
+        status.textContent = viewUrl ? 'View copied at ' + position.label
+          : seconds !== undefined ? 'Link copied at ' + position.label : 'Demo link copied.';
       }
       feedbackTimer = setTimeout(clearFeedback, 2200);
     } catch {
@@ -1211,18 +1219,29 @@
     const position = sharePosition(seconds);
     const chapter = current.chapters.findLast(item => item.time <= seconds);
     const option = card.querySelector('[value="moment"]');
+    const view = card.querySelector('[value="view"]');
+    const crop = !frame && returnView ? frameLink(returnView) : null;
+    const hasTime = position.timed !== position.url;
+    const shared = frame || crop;
+    const area = shared && detailsAt(position.seconds)?.views.find(([, , view]) => shared.url.endsWith('&view=' + view));
+    const viewLabel = position.label + ' \u00b7 ' + magnification + '\u00d7'
+      + (area ? ' \u00b7 ' + area[0] + ': ' + area[1] : '');
+    view.parentElement.hidden = !crop;
+    option.parentElement.hidden = !hasTime;
     card.querySelector('#share-name').textContent = current.name;
-    card.querySelector('.qr-options').hidden = !!frame || position.timed === position.url;
-    option.checked = true;
+    card.querySelector('.qr-options').hidden = !!frame || (!crop && !hasTime);
+    if (crop) view.checked = true;
+    else option.checked = true;
     option.nextElementSibling.textContent = position.label;
     function draw() {
       // A pending copy belongs to the previous QR selection.
       token++;
       clearFeedback();
-      const timed = option.checked && position.timed !== position.url;
-      const url = frame?.url || (timed ? position.timed : position.url);
-      card.querySelector('#share-position').textContent = frame
-        ? position.label + ' \u00b7 ' + magnification + '\u00d7'
+      const timed = option.checked && hasTime;
+      const selectedFrame = frame || (view.checked ? crop : null);
+      const url = selectedFrame ? selectedFrame.url : timed ? position.timed : position.url;
+      card.querySelector('#share-position').textContent = selectedFrame
+        ? viewLabel
         : timed && chapter ? chapter.label : current.task;
       const [address, ...params] = url.replace('https://', '').split('&');
       qrLink.textContent = address;
@@ -1250,6 +1269,6 @@
         event.clientY < box.top || event.clientY > box.bottom) card.close();
   });
   share.addEventListener('click', () => copyLink());
-  moment.addEventListener('click', () => copyLink(momentTime()));
+  moment.addEventListener('click', () => copyLink(momentTime(), returnView && frameLink(returnView).url));
   render();
 })();

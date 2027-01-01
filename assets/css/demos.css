@@ -131,6 +131,12 @@
 .moment-actions :focus-visible { outline-offset: -2px; }
 .share-codes canvas { display: block; width: 100%; height: auto; }
 #share-card { overflow-wrap: anywhere; }
+#share-card .qr-options {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+#share-card .qr-options:has(label:first-child:not([hidden])) { max-width: 324px; }
 #share-card .share-details {
   display: flex;
   align-items: center;
