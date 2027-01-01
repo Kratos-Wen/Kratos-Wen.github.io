@@ -1004,7 +1004,7 @@ let registerFigureSearch;
     example.className = 'topic-example';
     example.hidden = true;
     tools.after(example);
-    function revealResults() {
+    function revealResults(shared = false) {
       const row = document.querySelector('.citation-list > li:not([hidden])');
       const title = row?.querySelector('strong:first-child a');
       if (!title) return;
@@ -1014,10 +1014,13 @@ let registerFigureSearch;
       const top = header.getBoundingClientRect().bottom + 8;
       // Keep as much context as fits above the first title.
       const yearHeading = row.closest('.year-block').querySelector('h3');
-      const start = [results, example, yearHeading].find(node => !node.hidden &&
+      const anchors = shared ? [query.parentElement, results, byAuthor, example, yearHeading] : [results, example, yearHeading];
+      const start = anchors.find(node => !node.hidden &&
         box.bottom - node.getBoundingClientRect().top <= bottom - top) || title;
-      const focus = start === results ? count : start === example ? example : title;
-      focus.focus({preventScroll: true});
+      if (!shared) {
+        const focus = start === results ? count : start === example ? example : title;
+        focus.focus({preventScroll: true});
+      }
       window.scrollBy({top: start.getBoundingClientRect().top - top, behavior: 'instant'});
     }
 
@@ -1350,6 +1353,15 @@ let registerFigureSearch;
     window.addEventListener('pageshow', updateSearchShortcut);
     restoreFilters();
     filter(true);
+    // A fresh shared URL has no native fragment target. Leave focus and history restoration alone.
+    if (location.hash.startsWith(sharedPrefix) && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+      document.addEventListener('DOMContentLoaded', () => {
+        if (!scrollY && document.activeElement === document.body && location.hash.startsWith(sharedPrefix)) {
+          revealResults(true);
+          updateSearchShortcut();
+        }
+      }, {once: true});
+    }
     window.addEventListener('pageshow', event => {
       if (!event.persisted) return;
       const restored = publicQuery(query.value);
