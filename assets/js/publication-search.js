@@ -478,8 +478,8 @@ let registerFigureSearch;
     }
 
     // A truncated citation gives an ordered prefix, unlike an ordinary coauthor search.
-    function citationAuthors(value) {
-      const match = /(?:\.\.\.|\bet al\.?)(?:,? \(?(20\d{2})\)?\.?)?$/.exec(value);
+    function citationAuthors(value, inCluster = false) {
+      const match = /(?:\.\.\.|\bet\s+al\.?)(?:(?:,\s*|\s+)\(?(20\d{2})\)?\.?)?$/.exec(value);
       if (!match) return;
       const prefix = value.slice(0, match.index).trim().replace(/,$/, '');
       const parts = prefix.replace(/,\s*(?:and\b|&)/g, ',').split(/[,;]|\band\b|&/).map(s => s.trim());
@@ -487,6 +487,10 @@ let registerFigureSearch;
       for (const [position, part] of parts.entries()) {
         const name = part.replace(/\.(?=[a-z])/g, '. ').replace(/\s+/g, ' ');
         const authors = names.get(name) || names.get(name.replace(/\.$/, ''));
+        // A citation cluster may also include work outside this archive.
+        if (!authors && inCluster && parts.length === 1 && match[1] && /^\p{L}[\p{L}.' -]*$/u.test(name)) {
+          return [{authors: new Set()}, {word: match[1]}];
+        }
         if (!authors) return;
         result.push({authors, position, refine: full => {
           const list = parts.slice();
@@ -498,8 +502,28 @@ let registerFigureSearch;
       return result;
     }
 
+    function inlineCitation(value) {
+      const wrapped = /^(?:\((.+)\)|\[(.+)\])[.,;:]?$/.exec(value);
+      const text = wrapped ? (wrapped[1] || wrapped[2]).trim() : value;
+      // Preserve semicolon-separated bylines. Only group complete author/year citations.
+      if (!text.includes(';')) return citationAuthors(text);
+      const years = new Map();
+      const authors = new Set();
+      for (const entry of text.split(';')) {
+        const pair = citationAuthors(entry.trim(), true);
+        if (pair?.length !== 2 || !pair[1].word) return citationAuthors(text);
+        const [name, year] = pair;
+        if (!years.has(year.word)) years.set(year.word, new Set());
+        for (const author of name.authors) {
+          years.get(year.word).add(author);
+          authors.add(author);
+        }
+      }
+      return [{years, position: 0, authors}];
+    }
+
     function terms(value) {
-      const byline = citationAuthors(value);
+      const byline = inlineCitation(value);
       if (byline) return byline;
       const words = value.replace(/\b(arxiv|doi):\s+(?=\d)/g, '$1:')
         .replace(/(^|\s)acm-?mm(?=$|[\s'\u2019\d-])/g, '$1acm mm')
@@ -566,6 +590,7 @@ let registerFigureSearch;
       if (term.track) return paper.element.dataset[term.track] === term.venue;
       if (term.kind) return paper.resources.has(term.kind);
       if (term.authors) {
+        if (term.years && !term.years.get(paper.year)?.has(paper.authors[0]?.display)) return false;
         const matched = paper.authors.filter((a, i) => authorMatch(term, a.display, i));
         for (const author of matched) {
           if (term.authors.size > 1 || !paper.text.includes(author.printed)) hints.add(author.display);
@@ -775,7 +800,7 @@ let registerFigureSearch;
       const entries = papers.filter(paper => !paper.element.hidden);
       let options;
       const term = authorTerms.find(item => {
-        if (item.authors.size < 2) return false;
+        if (!item.refine || item.authors.size < 2) return false;
         const counts = countAuthors(entries, item.position);
         options = [...item.authors].filter(name => counts.has(name))
           .map(name => ({name, size: counts.get(name)}));
@@ -1143,7 +1168,8 @@ let registerFigureSearch;
         for (const paper of papers) {
           if (paper.element.hidden) continue;
           const names = paper.authors.filter((a, i) => authorTerms.some(term => authorMatch(term, a.display, i)));
-          highlightMatches(paper, keywords, names, phrase && excerpt.matches(paper.heading) ? phrase : null);
+          const labels = authorTerms[0]?.years ? new Set([paper.year]) : keywords;
+          highlightMatches(paper, labels, names, phrase && excerpt.matches(paper.heading) ? phrase : null);
         }
       }
       shareVersion++;
