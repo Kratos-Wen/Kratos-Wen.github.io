@@ -340,6 +340,8 @@ function setDemoMoment(link, work, position, label, action, comparison) {
     const clear = section.querySelector('.search-clear');
     const status = section.querySelector('#resource-count');
     const share = section.querySelector('.chapters-qr');
+    const cite = section.querySelector('.cite-button');
+    const paper = document.createElement('a');
     const groups = section.querySelectorAll('.resource-list');
     const normalize = normalizeResource;
     const compact = text => text.replaceAll(' ', '');
@@ -450,6 +452,25 @@ function setDemoMoment(link, work, position, label, action, comparison) {
       return scenes.childElementCount;
     }
 
+    // Move the existing citation control with the single active chapter list.
+    function showPaper(row, work) {
+      const links = row.querySelector('.resource-links');
+      if (work.paper) {
+        const arxiv = /^https:\/\/arxiv\.org\/abs\/\d{4}\.\d{4,5}(?:v\d+)?$/.test(work.paper);
+        paper.href = arxiv ? work.paper.replace('/abs/', '/pdf/') : work.paper;
+        paper.textContent = arxiv ? 'PDF' : 'Paper';
+        paper.title = (arxiv ? 'arXiv PDF: ' : 'Paper: ') + work.paperTitle;
+        paper.setAttribute('aria-label', paper.title);
+        links.prepend(paper);
+      }
+      if (cite.hasAttribute('aria-haspopup') && citationTitle(work.key)) {
+        cite.dataset.citeKey = work.key;
+        cite.setAttribute('aria-label', 'Cite ' + work.paperTitle);
+        cite.hidden = false;
+        links.append(cite);
+      }
+    }
+
     // Keep an exact project's chapters together, even when its name also matches a family.
     const strip = document.createElement('div');
     strip.className = 'project-scenes';
@@ -483,6 +504,8 @@ function setDemoMoment(link, work, position, label, action, comparison) {
     let restoreDemo, resourceQuery = '';
     function filter() {
       strip.remove();
+      paper.remove();
+      cite.remove();
       restoreDemo?.();
       restoreDemo = null;
       section.querySelectorAll('.resource-match').forEach(link => link.classList.remove('resource-match'));
@@ -522,6 +545,7 @@ function setDemoMoment(link, work, position, label, action, comparison) {
           matches++;
           if (kinds.length || linked?.resource) highlightLinks(row, kinds, linked);
           if (named && kinds.every(kind => kind === 'demo')) {
+            showPaper(row, project);
             strip.setAttribute('aria-label', project.name + ' demo scenes');
             strip.replaceChildren(...project.chapters.map(chapter => demoSceneLink(demoScene(project, chapter), true)));
             row.append(strip);

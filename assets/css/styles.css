@@ -938,6 +938,48 @@ h3 {
   .resource-links { grid-area: 1 / 2 / 3 / 3; }
 }
 
+.resource-links .cite-button {
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 6px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-dark);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  scroll-margin-block: max(86px, 5rem) 12px;
+}
+
+.resource-links .cite-button:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+@media (width < 46em) {
+  .resource-list li:has(.project-scenes) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .resource-list li:has(.project-scenes) > span { flex-basis: 100%; order: 0; }
+  .resource-links:has(.cite-button) { margin-top: 6px; column-gap: .6rem; }
+}
+
+@media (width < 23em) {
+  .resource-links:has(.cite-button:nth-child(6)) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 4px;
+  }
+}
+
+@media (width < 13em) {
+  .resource-links:has(.cite-button:nth-child(6)),
+  .resource-links:has(.cite-button:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+}
+
 .project-scenes {
   grid-column: 1 / -1;
   order: 2;
