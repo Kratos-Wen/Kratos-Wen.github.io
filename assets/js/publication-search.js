@@ -260,14 +260,19 @@ let registerFigureSearch;
       return citedPaper(normalize(value).trim())?.heading || '';
     }
 
-    function countAuthors(entries) {
+    function countAuthors(entries, position) {
       const counts = new Map();
       for (const {authors} of entries) {
-        for (const name of new Set(authors.map(author => author.display))) {
+        const selected = position === undefined ? authors : authors.slice(position, position + 1);
+        for (const name of new Set(selected.map(author => author.display))) {
           counts.set(name, (counts.get(name) || 0) + 1);
         }
       }
       return counts;
+    }
+
+    function authorMatch(term, display, index) {
+      return (term.position === undefined || term.position === index) && term.authors.has(display);
     }
 
     let authorTerms = [];
@@ -315,7 +320,7 @@ let registerFigureSearch;
           list.replaceChildren(...authors.map(({display}, index) => {
             const name = document.createTextNode(display);
             let label = name;
-            if (authorTerms.some(term => term.authors.has(display))) {
+            if (authorTerms.some(term => authorMatch(term, display, index))) {
               label = document.createElement('mark');
               label.append(name);
               matches.push(label);
@@ -472,7 +477,30 @@ let registerFigureSearch;
       return venueCodes.has(code) ? space + code + ' 20' + year : match;
     }
 
+    // A truncated citation gives an ordered prefix, unlike an ordinary coauthor search.
+    function citationAuthors(value) {
+      const match = /(?:\.\.\.|\bet al\.?)(?:,? \(?(20\d{2})\)?\.?)?$/.exec(value);
+      if (!match) return;
+      const prefix = value.slice(0, match.index).trim().replace(/,$/, '');
+      const parts = prefix.replace(/,\s*(?:and\b|&)/g, ',').split(/[,;]|\band\b|&/).map(s => s.trim());
+      const result = [];
+      for (const [position, part] of parts.entries()) {
+        const name = part.replace(/\.(?=[a-z])/g, '. ').replace(/\s+/g, ' ');
+        const authors = names.get(name) || names.get(name.replace(/\.$/, ''));
+        if (!authors) return;
+        result.push({authors, position, refine: full => {
+          const list = parts.slice();
+          list[position] = full;
+          return list.join(', ') + ' et al.' + (match[1] ? ' ' + match[1] : '');
+        }});
+      }
+      if (match[1]) result.push({word: match[1]});
+      return result;
+    }
+
     function terms(value) {
+      const byline = citationAuthors(value);
+      if (byline) return byline;
       const words = value.replace(/\b(arxiv|doi):\s+(?=\d)/g, '$1:')
         .replace(/(^|\s)acm-?mm(?=$|[\s'\u2019\d-])/g, '$1acm mm')
         .replace(/(^|\s)([a-z]+)\s*['\u2019-]?(?:20)?(\d{2})(?=\s|$)/g, expandVenue)
@@ -538,7 +566,7 @@ let registerFigureSearch;
       if (term.track) return paper.element.dataset[term.track] === term.venue;
       if (term.kind) return paper.resources.has(term.kind);
       if (term.authors) {
-        const matched = paper.authors.filter(a => term.authors.has(a.display));
+        const matched = paper.authors.filter((a, i) => authorMatch(term, a.display, i));
         for (const author of matched) {
           if (term.authors.size > 1 || !paper.text.includes(author.printed)) hints.add(author.display);
         }
@@ -744,11 +772,16 @@ let registerFigureSearch;
       if (query.value.trimStart().startsWith('@') || query.value.includes('://')) return;
 
       // Count a shared paper once for each matching byline, not once per initial.
-      const counts = countAuthors(papers.filter(paper => !paper.element.hidden));
-      const term = authorTerms.find(item => [...item.authors].filter(name => counts.has(name)).length > 1);
+      const entries = papers.filter(paper => !paper.element.hidden);
+      let options;
+      const term = authorTerms.find(item => {
+        if (item.authors.size < 2) return false;
+        const counts = countAuthors(entries, item.position);
+        options = [...item.authors].filter(name => counts.has(name))
+          .map(name => ({name, size: counts.get(name)}));
+        return options.length > 1;
+      });
       if (!term) return;
-      const options = [...term.authors].filter(name => counts.has(name))
-        .map(name => ({name, size: counts.get(name)}));
       options.sort((a, b) => b.size - a.size || a.name.localeCompare(b.name));
       const list = document.createElement('div');
       if (options.length > 3) {
@@ -810,7 +843,9 @@ let registerFigureSearch;
     if (highlights) CSS.highlights.set('publication-match', highlights);
 
     function highlightMatches(paper, keywords, names, phrase) {
-      const labels = names.length ? new Set([...keywords, ...names.map(a => a.printed)]) : keywords;
+      const ordered = authorTerms[0]?.position === 0;
+      const labels = ordered || !names.length ? keywords : new Set([...keywords, ...names.map(a => a.printed)]);
+      let position = 0;
       const nodes = document.createTreeWalker(paper.element, NodeFilter.SHOW_TEXT);
       const title = normalize(paper.heading);
       let offset = 0;
@@ -846,6 +881,16 @@ let registerFigureSearch;
             paint(letters[start].index, last.index + last[0].length);
           }
           continue;
+        }
+        // Identical initials can appear twice in a row. Paint only the cited prefix.
+        if (ordered && !inTitle && !node.parentElement.closest('em')) {
+          for (const part of text.matchAll(/[^,]+/g)) {
+            const printed = names[position]?.printed;
+            if (!printed || !part[0].trim()) continue;
+            const start = part.index + part[0].indexOf(printed);
+            if (start >= part.index) paint(start, start + printed.length);
+            position++;
+          }
         }
         for (const word of labels) {
           for (let i = text.indexOf(word); i !== -1; i = text.indexOf(word, i + word.length)) {
@@ -1097,7 +1142,7 @@ let registerFigureSearch;
       if (highlights && (keywords.size || authorTerms.length || phrase?.length > 1)) {
         for (const paper of papers) {
           if (paper.element.hidden) continue;
-          const names = paper.authors.filter(a => authorTerms.some(term => term.authors.has(a.display)));
+          const names = paper.authors.filter((a, i) => authorTerms.some(term => authorMatch(term, a.display, i)));
           highlightMatches(paper, keywords, names, phrase && excerpt.matches(paper.heading) ? phrase : null);
         }
       }
