@@ -40,6 +40,8 @@
 #demo-work, .demo-index a { scroll-margin-top: max(96px, 4rem); }
 .demo-index { min-width: 0; display: grid; gap: 2px; }
 .demo-index a {
+  container: demo-link / inline-size;
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
@@ -55,6 +57,36 @@
 .demo-index a span, .demo-index time { color: var(--muted); font-size: .8125rem; }
 .demo-index a span { grid-column: 1 / -1; }
 .demo-index time { font-variant-numeric: tabular-nums; }
+.demo-index picture { display: none; }
+/* Add previews only when the two text lines and the player retain their space. */
+@media (min-width: 1192px) {
+  .demo-workspace { width: 1160px; grid-template-columns: 290px minmax(0, 1fr); }
+}
+@container demo-link (min-width: calc(11.5rem + 78px)) {
+  .demo-index picture {
+    display: block;
+    width: 70px;
+    height: 39px;
+    overflow: clip;
+    border-radius: 2px;
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .demo-index a:has(picture) :is(strong, span) { padding-inline-start: 78px; }
+  .demo-index img { object-fit: cover; }
+  /* Frame the relevant panel within each chapter still. */
+  .demo-index [href="#provia"] img { transform: scale(2.2); transform-origin: 3% 30%; }
+  .demo-index [href="#impact"] img { transform: scale(2); transform-origin: top left; }
+  .demo-index [href="#segment-to-act"] img { transform: scale(3); transform-origin: 50% 40%; }
+  .demo-index [href="#impact-scribe"] img { transform: scale(1.35); transform-origin: 50% 85%; }
+  .demo-index [href="#impact-hoi"] img { transform: scale(3.4); transform-origin: 50% 25%; }
+  .demo-index [href="#impact-cycle"] img { transform: scale(2.2); transform-origin: 4% 42%; }
+  .demo-index [href="#coref-gs"] img { transform: scale(1.55); transform-origin: 50% 47%; }
+  .demo-index [href="#interedit"] img { object-position: right; transform: scale(1.22); }
+  .demo-index [href="#rolo"] img { transform: scale(1.35); transform-origin: 50% 36%; }
+}
 .demo-index a:hover { background: var(--surface-muted); text-decoration: none; }
 .demo-index a[aria-current="true"] {
   background: var(--accent-soft);

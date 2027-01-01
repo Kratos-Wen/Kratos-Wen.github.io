@@ -132,6 +132,14 @@
     time.setAttribute('aria-label', spoken.join(' '));
     return time;
   }
+  // Choose a chapter that shows each task rather than an opening title slide.
+  const directoryFrames = {
+    provia: 6.7, impact: 6, 'segment-to-act': 3, 'impact-scribe': 9, 'impact-hoi': 43,
+    'impact-cycle': 24, 'coref-gs': 12.5, interedit: 1, rolo: 52,
+  };
+  function chapterImage(work, seconds) {
+    return 'assets/media/scenes/' + work.id + '-' + seconds + '.webp';
+  }
   researchDemos.forEach((work) => {
     const link = document.createElement('a');
     link.href = '#' + work.id;
@@ -139,6 +147,18 @@
     const task = document.createElement('span');
     name.textContent = work.name;
     task.textContent = work.task || work.resourceSummary || work.title;
+    const seconds = directoryFrames[work.id];
+    if (seconds !== undefined) {
+      const preview = document.createElement('picture');
+      const image = new Image(70, 39);
+      image.alt = '';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      image.onerror = () => preview.remove();
+      image.src = chapterImage(work, seconds);
+      preview.append(image);
+      link.append(preview);
+    }
     link.append(name);
     if (work.duration) {
       const duration = mediaTime(work.duration);
@@ -578,7 +598,7 @@
         preview.alt = '';
         preview.loading = 'lazy';
         preview.decoding = 'async';
-        preview.dataset.src = 'assets/media/scenes/' + work.id + '-' + chapter.time + '.webp';
+        preview.dataset.src = chapterImage(work, chapter.time);
         preview.onerror = () => preview.remove();
         zoom.append(preview, inspect.querySelector('img').cloneNode());
         zoom.addEventListener('click', () => seek(chapter.time, zoom));
