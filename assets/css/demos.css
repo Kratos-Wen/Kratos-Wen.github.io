@@ -519,6 +519,7 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
   color: var(--accent-dark);
 }
 .chapter-list button:focus-visible { outline-offset: -3px; }
+.chapter-regions button:focus-visible { outline-offset: 2px; }
 @media (forced-colors: active) {
   .chapter-list button[aria-current="true"] span { text-decoration: underline; }
 }

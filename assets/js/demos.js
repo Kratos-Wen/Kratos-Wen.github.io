@@ -438,7 +438,10 @@
   function savePlayback() {
     if (!current || video.ended || video.error || video.readyState < 1) return;
     const view = viewer.open && !video.seeking ? [magnification, ...frameAnchor.map(n => n * 1000)] : null;
-    markVisit({id: current.id, time: video.currentTime, atStart: video.currentTime === 0 && posterTime === null, rate: video.playbackRate, view});
+    // The viewer may have moved to another frame since the chapter button was pressed.
+    const row = view && detailOpener?.closest('.chapter-list > div');
+    const source = row ? {time: Number(row.dataset.time), region: detailOpener.dataset.view, notes: showNotes.checked} : null;
+    markVisit({id: current.id, source, time: video.currentTime, atStart: video.currentTime === 0 && posterTime === null, rate: video.playbackRate, view});
   }
   window.addEventListener('pagehide', savePlayback);
   // A trip to a paper can discard the in-memory positions of earlier demos.
@@ -485,8 +488,8 @@
     const time = previous?.time ?? (returning ? resume.time : linkedTime);
     returnView = '';
     cancelInspection();
-    sharedFrame = returning ? resume.view : null;
-    if (focusArea && !previous && !returning) sharedFrame = focusArea.slice(1).map(Number);
+    sharedFrame = returning && resume.view ? resume : null;
+    if (focusArea && !previous && !returning) sharedFrame = {view: focusArea.slice(1).map(Number)};
     token++;
     clearFeedback();
     if (manual.open) manual.close();
@@ -538,6 +541,7 @@
       copy.append(moment.querySelector('img').cloneNode());
       copy.addEventListener('click', () => copyLink(chapter.time));
       const row = document.createElement('div');
+      row.dataset.time = chapter.time;
       const summary = document.createElement('p');
       summary.className = 'chapter-summary';
       const description = document.createElement('span');
@@ -870,10 +874,16 @@
       updateChapter();
       // Keep keyboard navigation in the chapter list, even if the player is taller than the viewport.
       const activeChapterButton = chapters.contains(document.activeElement) && document.activeElement;
-      if (activeChapterButton || (chapters.contains(detailOpener) && document.activeElement.matches(':focus-visible'))) {
+      if (activeChapterButton || (chapters.contains(detailOpener) && (fromSharedView || document.activeElement.matches(':focus-visible')))) {
         const source = activeChapterButton || detailOpener;
         source.focus({preventScroll: true});
-        source.scrollIntoView({block: 'nearest', behavior: 'instant'});
+        if (fromSharedView) {
+          const row = source.closest('.chapter-list > div');
+          const inset = headerInset();
+          const target = row.offsetHeight + inset + 16 <= innerHeight ? row : source;
+          const box = target.getBoundingClientRect();
+          window.scrollBy({top: box.top - (innerHeight + inset - box.height) / 2, behavior: 'instant'});
+        } else source.scrollIntoView({block: 'nearest', behavior: 'instant'});
         revealControl(source);
       } else {
         const frame = video.getBoundingClientRect();
@@ -1019,11 +1029,21 @@
     frameQr.removeAttribute('aria-disabled');
     frameDiscuss.removeAttribute('aria-disabled');
   }
-  function inspectFrame(view = sharedFrame) {
+  function inspectFrame(view = sharedFrame?.view) {
     if (!video.paused || viewer.open || video.error) return;
     frameVisit = visit;
     frameHash = location.hash;
     fromSharedView = Boolean(sharedFrame);
+    const source = sharedFrame?.source;
+    if (source) {
+      const row = [...chapters.children].find(item => Number(item.dataset.time) === source.time);
+      if (row) {
+        showNotes.checked = source.notes;
+        loadPreviews();
+        detailOpener = [...row.querySelectorAll('.chapter-regions button')].find(b => b.dataset.view === source.region)
+          || row.querySelector('.chapter-inspect');
+      }
+    }
     drawFrame();
     viewer.showModal();
     if (view) {
