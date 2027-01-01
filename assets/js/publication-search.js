@@ -157,6 +157,21 @@ let registerFigureSearch;
     const classifiedVenues = new Set(papers.map(paper => paper.element.dataset.conference).filter(Boolean));
     const archiveTitle = document.title;
     let sharePaper;
+    let previews;
+    function showPaperScenes(row) {
+      // A matched scene already has its own frame and explanation.
+      const work = row && !row.querySelector('.scene-match') && typeof researchDemos !== 'undefined' &&
+        researchDemos.find(item => item.key === row.id);
+      if (work && previews?.parentElement === row) return;
+      previews?.remove();
+      if (!work || typeof demoSceneLink !== 'function') return;
+      previews = document.createElement('nav');
+      previews.className = 'project-scenes';
+      previews.setAttribute('aria-label', work.name + ' demo scenes');
+      previews.append(...work.chapters.map(chapter => demoSceneLink(demoScene(work, chapter), true)));
+      row.append(previews);
+    }
+
     function updateActivePaper() {
       const target = document.getElementById(location.hash.slice(1));
       const paper = target && !target.hidden && papers.find(item => item.element === target);
@@ -164,8 +179,10 @@ let registerFigureSearch;
       if (document.title !== title) document.title = title;
 
       // Wait until Figure and Cite have been grouped before adding a shortcut.
-      if (document.readyState === 'loading' || typeof createPaperShare !== 'function') return;
+      if (document.readyState === 'loading') return;
       const current = paper || (visible === 1 ? papers.find(item => !item.element.hidden) : null);
+      showPaperScenes(current?.element);
+      if (typeof createPaperShare !== 'function') return;
       const actions = current?.element.querySelector('.citation-actions');
       if (sharePaper && !actions?.contains(sharePaper)) {
         const group = sharePaper.parentElement;
@@ -715,7 +732,7 @@ let registerFigureSearch;
       });
       while (nodes.nextNode()) {
         const node = nodes.currentNode;
-        if (node.parentElement.closest('.citation-actions, button, .search-match')) continue;
+        if (node.parentElement.closest('.citation-actions, button, .search-match, .project-scenes')) continue;
         // A title can span several text nodes, as in M2-Occ with a superscript.
         const inTitle = node.parentElement.closest('strong:first-child');
         const text = inTitle ? title : normalize(node.data);
