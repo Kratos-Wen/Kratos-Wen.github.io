@@ -841,23 +841,27 @@ function citationTitle(key) {
 function demoReference(linked) {
   const work = linked?.work;
   if (!work || work.key !== linked.id || linked.comparison) return null;
-  const moment = linked.moment;
-  const time = Number(moment?.[1] || 0);
+  return demoClip(work, linked.moment?.[0]);
+}
+
+function demoClip(work, moment) {
+  const query = new URLSearchParams(moment);
+  const time = Number(query.get("t"));
   // The public duration is shown in whole seconds; keep frames in the last partial second.
   if (Math.floor(time) > work.duration) return null;
   const position = demoPosition(work.id, time);
-  const view = moment && new URLSearchParams(moment[0]).get("view");
+  const view = query.get("view");
   const area = view && demoFrameAt(work.id, time)?.views.find(item => item[2] === view);
   const chapter = moment && work.chapters.findLast(item => item.time <= time);
   const detail = area ? area[0] + ": " + area[1] : chapter?.label;
   const label = work.name + (moment ? " " + position.label : "") + (detail ? " · " + detail : "");
-  const params = work.id + (moment ? "&" + moment[0] : "");
+  const params = work.id + (moment ? "&" + moment : "");
   return {name: work.name, label, params, url: "https://diwen.ai/demos.html#" + params};
 }
 
 const paperLink = (key, clip) => "?paper=" + encodeURIComponent(key) + (clip ? "&demo=" + clip.params : "") + "#message";
 
-let showPaperCode, createPaperShare;
+let showPaperCode, createPaperShare, currentDemoClip;
 const citeButtons = document.querySelectorAll("[data-cite-key]");
 
 if (citeButtons.length) {
@@ -1164,7 +1168,7 @@ if (citeButtons.length) {
       // The row also reflects a demo pasted into search, independent of the address bar.
       const demo = button.closest(".citation-actions")?.querySelector('a[href^="demos.html#"][href*="&t="]');
       const linked = demo && typeof researchLink === "function" && researchLink("https://diwen.ai/demos.html" + demo.hash);
-      const clip = linked?.id === key && linked.moment ? demoReference(linked) : null;
+      const clip = linked?.id === key && linked.moment ? demoReference(linked) : currentDemoClip?.(key);
       discuss.href = "collaborate.html" + paperLink(key, clip);
       discuss.title = clip ? "Discuss this paper and " + clip.label : "Discuss this paper";
       discuss.setAttribute("aria-label", discuss.title);

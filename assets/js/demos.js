@@ -82,7 +82,6 @@
   const qrFeedback = card.querySelector('[role="status"]');
   const qrLink = card.querySelector('a');
   const cites = document.querySelectorAll('.demo-detail [data-cite-key]');
-  for (const cite of cites) cite.addEventListener('click', () => video.pause());
   const record = document.querySelector('#demo-citation');
   const quickPaper = document.querySelector('.demo-quick-paper');
   const proceedings = document.querySelector('#demo-proceedings');
@@ -800,6 +799,23 @@
   frameQr.addEventListener('click', () => {
     if (frameQr.getAttribute('aria-disabled') === 'true') return;
     showQr(frameLink());
+  });
+  // Read at click time: playback can advance between the last timeupdate and Cite.
+  currentDemoClip = key => {
+    if (key !== current.key) return;
+    video.pause();
+    if (video.error || video.ended || video.seeking || video.readyState < 2 || posterTime !== null) return;
+    const {seconds} = demoPosition(current.id, video.currentTime);
+    if (!seconds && !returnView && !current.posterTime) return;
+    return demoClip(current, 't=' + seconds + returnView);
+  };
+  // Reopen in place even when the frame already matches the address bar.
+  document.querySelector('.cite-frame')?.addEventListener('click', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const params = new URLSearchParams(event.currentTarget.hash.split('&').slice(1).join('&'));
+    event.preventDefault();
+    event.currentTarget.closest('dialog').close();
+    seek(Number(params.get('t')), inspect, params.get('view')?.split(',').map(Number));
   });
   const discuss = document.querySelector('#discuss');
   discuss.addEventListener('click', () => {
