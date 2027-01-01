@@ -1231,6 +1231,24 @@ h3 {
   display: block;
 }
 
+/* Match the same image coordinates, leaving the contact point unobstructed. */
+@media (hover: hover) and (pointer: fine) {
+  .research-example.is-comparing .example-frame::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    left: var(--frame-x);
+    top: var(--frame-y);
+    transform: translate(-50%, -50%);
+    width: 24px;
+    height: 24px;
+    border: 2px solid white;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px #003d3a, inset 0 0 0 1px #003d3a;
+  }
+}
+
 .example-frame > img {
   width: 100%;
   height: auto;
@@ -1242,6 +1260,7 @@ h3 {
 
 .example-frame span {
   position: absolute;
+  z-index: 2;
   bottom: 6px;
   left: 6px;
   display: flex;

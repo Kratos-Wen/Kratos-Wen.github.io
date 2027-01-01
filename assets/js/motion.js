@@ -1,4 +1,29 @@
 (() => {
+  const pair = document.querySelector('.research-example');
+  if (!pair) return;
+  const clear = () => pair.classList.remove('is-comparing');
+  for (const frame of pair.querySelectorAll('.example-frame')) {
+    frame.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse' || event.buttons || event.target.closest('span')) {
+        clear();
+        return;
+      }
+      // Use the fixed crop, not the image that scales underneath it.
+      const box = frame.getBoundingClientRect();
+      pair.style.setProperty('--frame-x', (event.clientX - box.left) / box.width * 100 + '%');
+      pair.style.setProperty('--frame-y', (event.clientY - box.top) / box.height * 100 + '%');
+      pair.classList.add('is-comparing');
+    });
+    frame.addEventListener('pointerleave', clear);
+    frame.addEventListener('pointerdown', clear);
+  }
+  pair.addEventListener('focusin', clear);
+  window.addEventListener('blur', clear);
+  window.addEventListener('resize', clear);
+  window.addEventListener('scroll', clear, {passive: true});
+})();
+
+(() => {
   const root = document.querySelector('#motion-study');
   if (!root || !window.ResizeObserver || !window.IntersectionObserver) return;
   const find = s => root.querySelector(s);
