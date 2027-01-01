@@ -227,15 +227,19 @@ function matchingDemoScenes(terms) {
     const content = terms.filter(term => !project.has(term));
     if (!content.some(term => term.length >= 3 && !['the', 'and', 'for', 'with', 'from'].includes(term))) return false;
     return content.every(term => words.has(term) || words.has(term + 's'));
-  }).map(({work, chapter}) => ({
-    work, chapter, label: demoPosition(work.id, chapter.time).label,
-    href: 'demos.html#' + work.id + '&t=' + chapter.time + '&view=1,500,500'
-  }));
+  }).map(({work, chapter}) => demoScene(work, chapter));
 }
 
-function demoSceneLink({work, chapter, label, href}) {
+function demoScene(work, chapter) {
+  return {
+    work, chapter, label: demoPosition(work.id, chapter.time).label,
+    href: 'demos.html#' + work.id + '&t=' + chapter.time + '&view=1,500,500'
+  };
+}
+
+function demoSceneLink({work, chapter, label, href}, compact = false) {
   const frame = document.createElement('a');
-  frame.className = 'scene-match';
+  frame.className = compact ? 'chapter-link' : 'scene-match';
   frame.href = href;
   frame.setAttribute('aria-label', work.name + ' demo ' + label + ': ' + chapter.label + '. ' + chapter.detail);
   const preview = document.createElement('img');
@@ -248,9 +252,12 @@ function demoSceneLink({work, chapter, label, href}) {
   const time = document.createElement('strong');
   time.textContent = 'Demo ' + label;
   title.append(time, ' ', chapter.label);
-  const text = document.createElement('span');
-  text.textContent = chapter.detail;
-  frame.append(preview, title, text);
+  frame.append(preview, title);
+  if (!compact) {
+    const text = document.createElement('span');
+    text.textContent = chapter.detail;
+    frame.append(text);
+  }
   return frame;
 }
 
@@ -286,6 +293,7 @@ function setDemoMoment(link, work, position, label, action, comparison) {
 
   if (typeof researchDemos === 'undefined' || (!list && !document.querySelector('[data-cite-key]'))) return;
   const firstStaticRow = list?.firstElementChild;
+  const codeList = more?.previousElementSibling;
 
   function resourceLink(label, href, description) {
     const link = document.createElement('a');
@@ -310,17 +318,19 @@ function setDemoMoment(link, work, position, label, action, comparison) {
       }
     });
 
-    if (list && code && work.resourceSummary) {
+    if (list && !more.parentElement.querySelector(`.resource-links a[href="demos.html#${work.id}"]`)) {
       const row = document.createElement('li');
       const name = resourceLink(work.name, `publications.html#${work.key}`, `${work.name} publication`);
       name.className = 'resource-name';
       const topic = document.createElement('span');
-      topic.textContent = work.resourceSummary;
+      topic.textContent = work.resourceSummary || work.task;
       const links = document.createElement('div');
       links.className = 'resource-links';
-      links.append(demo, code);
+      links.append(demo);
+      if (code) links.append(code);
       row.append(name, topic, links);
-      list.insertBefore(row, firstStaticRow);
+      if (code) list.insertBefore(row, firstStaticRow);
+      else codeList.append(row);
     }
   });
 
@@ -439,8 +449,13 @@ function setDemoMoment(link, work, position, label, action, comparison) {
       return scenes.childElementCount;
     }
 
+    // Keep an exact project's chapters together, even when its name also matches a family.
+    const strip = document.createElement('div');
+    strip.className = 'project-scenes';
+    strip.setAttribute('role', 'group');
     let restoreDemo, resourceQuery = '';
     function filter() {
+      strip.remove();
       restoreDemo?.();
       restoreDemo = null;
       section.querySelectorAll('.resource-match').forEach(link => link.classList.remove('resource-match'));
@@ -462,13 +477,16 @@ function setDemoMoment(link, work, position, label, action, comparison) {
       const kinds = linked?.work ? ['demo'] : requested.map(word => typeWords.get(word));
       const terms = kinds.length ? words.filter(word => !typeWords.has(word)) : words;
       const projectTerms = terms.filter(term => projectNames.has(term));
+      const projectKey = terms.join('');
+      const project = !linked && !exact && !excerpt && researchDemos.find(work => normalize(work.name) === projectKey);
       let matches = 0;
       for (const {row, id, resources, types, projects, text, topic, summary, title, heading, key: titleKey} of rows) {
-        const direct = terms.every(term => text.includes(term));
+        const named = project?.key === id;
+        const direct = named || terms.every(term => text.includes(term));
         const matched = linked ? id === linked.id || resources.has(linked.resource)
           : exact ? titleKey === key
           : excerpt?.quoted ? excerpt.matches(title)
-          : kinds.every(kind => types.has(kind)) && projectTerms.every(term => projects.has(term)) &&
+          : kinds.every(kind => types.has(kind)) && (named || projectTerms.every(term => projects.has(term))) &&
             (direct || excerpt?.matches(title) || terms.every(term => text.includes(term) || heading.includes(term)));
         row.hidden = !matched;
         const description = matched && !linked && (exact || excerpt || !direct) ? title : summary;
@@ -476,6 +494,11 @@ function setDemoMoment(link, work, position, label, action, comparison) {
         if (matched) {
           matches++;
           if (kinds.length || linked?.resource) highlightLinks(row, kinds, linked);
+          if (named && kinds.every(kind => kind === 'demo')) {
+            strip.setAttribute('aria-label', project.name + ' demo scenes');
+            strip.replaceChildren(...project.chapters.map(chapter => demoSceneLink(demoScene(project, chapter), true)));
+            row.append(strip);
+          }
         }
       }
 
@@ -490,11 +513,12 @@ function setDemoMoment(link, work, position, label, action, comparison) {
       datasets.previousElementSibling.hidden = datasets.hidden;
       code.previousElementSibling.hidden = code.hidden && extra.hidden;
       clear.hidden = !input.value;
-      const searchScenes = !linked && !exact && !excerpt && kinds.every(kind => kind === 'demo') && !projectNames.has(query);
-      const sceneCount = showScenes(searchScenes ? terms : []);
+      const searchScenes = !project && !linked && !exact && !excerpt && kinds.every(kind => kind === 'demo') && !projectNames.has(query);
+      const sceneCount = showScenes(searchScenes ? terms : []) + (strip.isConnected ? strip.childElementCount : 0);
       if (sceneCount) {
         const count = sceneCount === 1 ? '1 demo scene' : sceneCount + ' demo scenes';
-        status.textContent = count + (matches ? ' and ' + matches + (matches === 1 ? ' project' : ' projects') : '');
+        const projects = matches + (matches === 1 ? ' project' : ' projects');
+        status.textContent = strip.isConnected ? projects + ' and ' + count : count + (matches ? ' and ' + projects : '');
       } else if ((key || bib) && !matches) showAlternative(terms.join(''), linked);
       else status.textContent = key ? matches + ' of ' + rows.length + ' projects' : '';
 
@@ -562,8 +586,9 @@ function setDemoMoment(link, work, position, label, action, comparison) {
     section.addEventListener('click', event => {
       const row = event.target.closest('.resource-list a, .demo-scenes a')?.closest('li');
       if (!row || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      const anchor = row.querySelector('.demo-scenes .resource-match') || row.querySelector('.resource-name');
-      remember({href: anchor.href, top: row.getBoundingClientRect().top});
+      const chapter = event.target.closest('.chapter-link');
+      const anchor = chapter || row.querySelector('.demo-scenes .resource-match') || row.querySelector('.resource-name');
+      remember({href: anchor.href, top: (chapter || row).getBoundingClientRect().top});
     });
     window.addEventListener('pageshow', event => {
       const position = history.state?.resourceReturn;
@@ -571,9 +596,9 @@ function setDemoMoment(link, work, position, label, action, comparison) {
       remember();
       if (event.persisted) return;
       requestAnimationFrame(() => {
-        const name = [...section.querySelectorAll('.demo-scenes .resource-match, .resource-list .resource-name')].find(a => a.href === position.href);
+        const name = [...section.querySelectorAll('.demo-scenes .resource-match, .resource-list .resource-name, .chapter-link')].find(a => a.href === position.href);
         if (!name?.getClientRects().length) return;
-        const top = name.closest('li').getBoundingClientRect().top;
+        const top = (name.closest('.chapter-link') || name.closest('li')).getBoundingClientRect().top;
         window.scrollBy({top: top - position.top, behavior: 'instant'});
       });
     });

@@ -925,6 +925,52 @@ h3 {
   .resource-links { grid-area: 1 / 2 / 3 / 3; }
 }
 
+.project-scenes {
+  grid-column: 1 / -1;
+  order: 2;
+  flex-basis: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  max-width: 67rem;
+  gap: 1rem;
+  padding-block: 8px;
+}
+
+.project-scenes .chapter-link {
+  display: block;
+  font-size: .9375rem;
+  line-height: 1.4;
+}
+
+.project-scenes:has(> :last-child:nth-child(2)) { max-width: 33rem; }
+.project-scenes:has(> :last-child:nth-child(3)) { max-width: 50rem; }
+
+.chapter-link img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  margin-bottom: 6px;
+}
+
+.chapter-link strong {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  color: var(--warm);
+  font-size: .875rem;
+}
+
+@media (width < 20em) {
+  .project-scenes { grid-template-columns: 1fr; }
+  .project-scenes .chapter-link {
+    display: grid;
+    grid-template-columns: 34% minmax(0, 1fr);
+    gap: .75rem;
+  }
+  .chapter-link img { margin: 0; }
+  .chapter-link span:only-child { grid-column: 1 / -1; }
+}
+
 .interest-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
