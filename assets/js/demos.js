@@ -295,7 +295,7 @@
     chapters.querySelectorAll('.chapter-play').forEach((button, i) => {
       if (i === found) button.setAttribute('aria-current', 'true'); else button.removeAttribute('aria-current');
     });
-    const note = notes.children[found] || notes.firstElementChild;
+    const note = notes.children[found] || notes.lastElementChild;
     for (const item of notes.children) item.hidden = item !== note;
     video.setAttribute('aria-describedby', note.id);
   }
@@ -516,7 +516,6 @@
     work.comparison?.forEach((label) => { const span = document.createElement('span'); span.textContent = label; comparison.append(span); });
     chapters.replaceChildren();
     notes.replaceChildren();
-    if (!work.chapters.length) chapterNote(work.reading);
     work.chapters.forEach((chapter) => {
       const button = document.createElement('button'); button.type = 'button';
       const time = mediaTime(chapter.time);
@@ -562,6 +561,8 @@
       row.append(copy, summary);
       chapters.append(row);
     });
+    // Keep chapter indices aligned and show the overview during any lead-in.
+    if (work.chapters[0]?.time !== 0) chapterNote(work.reading);
     loadPreviews();
     document.querySelector('.demo-moments').hidden = work.chapters.length === 0;
     [...index.children].forEach((link) => { if (link.hash === `#${work.id}`) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current'); });

@@ -71,7 +71,7 @@ const researchDemos = [
     method: 'Boundary scribbles become local supervision. A cost-aware query planner proposes useful corrections, accepted edits constrain the full sequence, and correction history informs later interactions.',
     reading: 'The timeline shows dense action segments. Suggestions identify a boundary to inspect; the annotator can accept it, merge a span, or revise an action label.',
     caveat: 'This is a recorded human-in-the-loop interaction, not autonomous annotation. The video illustrates operations; annotation efficiency is evaluated separately in the paper.',
-    provenance: 'Excerpt from 00:16 onward in the public screen recording; setup dialogs omitted, subsequent timing unchanged.',
+    provenance: 'Excerpt from 00:16 onward in the public screen recording; subsequent timing unchanged.',
     source: 'https://github.com/BanzQians/IMPACT_SCRIBE#demo',
     paperTitle: 'IMPACT-Scribe: Interactive Temporal Action Segmentation with Boundary Scribbles and Query Planning',
     paper: 'https://arxiv.org/abs/2605.01668',
@@ -79,8 +79,8 @@ const researchDemos = [
     resourceSummary: 'Interactive correction of action boundaries',
     video: 'assets/media/impact-scribe.mp4', duration: 34, poster: 'assets/media/impact-scribe-poster.jpg',
     chapters: [
-      {time: 0, label: 'Action timeline', detail: 'Each colored block marks one action in the assembly video. The boundary between blocks marks when the action changes.'},
-      {time: 2.8, label: 'A proposed boundary', detail: 'The highlighted suggestion connects a point on the timeline with an accept-or-revise decision.'},
+      {time: 1, label: 'Action timeline', detail: 'Each colored block marks one action in the assembly video. The boundary between blocks marks when the action changes.'},
+      {time: 2.4, label: 'A proposed boundary', detail: 'The yellow box marks a proposed boundary between two actions. The annotator can accept or decline it.'},
       {time: 9, label: 'Revise the segmentation', detail: 'The annotation changes through local edits and merging.'},
       {time: 15.3, label: 'An accepted correction', detail: 'The accepted marker records a confirmed boundary in the sequence.'},
       {time: 27.8, label: 'Revise an action label', detail: 'A selected segment can also receive a corrected action label.'}
@@ -102,7 +102,7 @@ const researchDemos = [
     resourceSummary: 'Hand-object event annotation in first-person video',
     video: 'assets/media/impact-hoi.mp4', duration: 107, poster: 'assets/media/impact-hoi-poster.jpg',
     chapters: [
-      {time: 0, label: 'Separate hand timelines', detail: 'The first event appears on the lower track for the right hand. The upper track for the left hand stays empty.'},
+      {time: 9, label: 'Separate hand timelines', detail: 'The first event appears on the lower track for the right hand. The upper track for the left hand stays empty.'},
       {time: 14.4, label: 'Anchor the event onset', detail: 'An event is created for the right hand before all semantic fields are complete.'},
       {time: 28.6, label: 'Complete an event', detail: 'The interface displays a confirmed pick-up event with its object label.'},
       {time: 43, label: 'Ground the object', detail: 'The event is associated with a visible object region while the other hand keeps its own timeline.'},
@@ -125,7 +125,7 @@ const researchDemos = [
     resourceSummary: 'Checking and revising claims about long videos',
     video: 'assets/media/impact-cycle.mp4', duration: 49, poster: 'assets/media/impact-cycle-poster.jpg',
     chapters: [
-      {time: 0, label: 'From frame to graph', detail: 'Boxes appear around people and objects in the living room on the left. The right panel lists their relationships.'},
+      {time: 7, label: 'From frame to graph', detail: 'The living room on the left is the input. As the scene graph loads, the two tables on the right fill with objects and their relationships.'},
       {time: 15, label: 'Ground a graph element', detail: 'A selected region connects an object in the video to its semantic representation.'},
       {time: 27, label: 'Inspect validation evidence', detail: 'Dialogue, question-answer details, and validation summaries are shown together.'},
       {time: 45, label: 'Multi-turn verification', detail: 'The interface presents multiple questions about an object or relation.'}
