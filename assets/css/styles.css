@@ -1235,14 +1235,9 @@ h3 {
   width: 100%;
   height: auto;
   /* Keep the same point on the gearbox fixed in both IMPACT frames. */
-  transform-origin: 55% 56%;
-  transform: var(--hand-zoom, none);
+  transform-origin: 53% 54%;
+  transform: var(--hand-zoom, scale(1.7));
   transition: transform 180ms ease-out;
-}
-
-/* Touch readers get a closer view without having to hold a link. */
-@media (hover: none) {
-  .example-frame > img { transform: scale(1.7); }
 }
 
 .example-frame span {
@@ -1282,18 +1277,18 @@ h3 {
 .example-annotation[aria-describedby="impact-state"] { border-color: #dfab2e; }
 
 /* Connect each observation to the same annotation in both frames. */
-.research-heading:has([aria-describedby="impact-action"]:is(:focus-visible, :active)) {
+.research-heading:has(.example-frame:focus-visible, [aria-describedby="impact-action"]:is(:focus-visible, :active)) {
   --action-mark: var(--accent-soft);
-  --hand-zoom: scale(1.85);
+  --hand-zoom: scale(2.15);
 }
 .research-heading:has([aria-describedby="impact-state"]:is(:focus-visible, :active)) { --state-mark: #fff1c8; }
 
 @media (hover: hover) {
-  .research-heading:not(:has(.example-annotation:focus-visible)):has([aria-describedby="impact-action"]:hover, #impact-action:hover) {
+  .research-heading:not(:has(.research-example :focus-visible)):has(.example-frame:hover, [aria-describedby="impact-action"]:hover, #impact-action:hover) {
     --action-mark: var(--accent-soft);
-    --hand-zoom: scale(1.85);
+    --hand-zoom: scale(2.15);
   }
-  .research-heading:not(:has(.example-annotation:focus-visible)):has([aria-describedby="impact-state"]:hover, #impact-state:hover) {
+  .research-heading:not(:has(.research-example :focus-visible)):has([aria-describedby="impact-state"]:hover, #impact-state:hover) {
     --state-mark: #fff1c8;
   }
 }
