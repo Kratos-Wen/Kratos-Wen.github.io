@@ -1,13 +1,14 @@
 (() => {
-  const brand = document.querySelector('.nav .brand');
-  if (!brand || !window.HTMLDialogElement?.prototype.showModal) return;
+  const menu = document.querySelector('.nav .nav-menu');
+  if (!menu || !window.HTMLDialogElement?.prototype.showModal) return;
 
-  brand.insertAdjacentHTML('afterend', `
+  // Keep the QR button next to the menu regardless of when other nav controls load.
+  menu.insertAdjacentHTML('beforebegin', `
     <button type="button" class="icon-button show-qr" aria-haspopup="dialog" aria-controls="contact-card"
             aria-label="Show contact and website QR codes" title="Show contact and website QR codes">
       <img src="assets/icons/qr-code.svg" width="21" height="21" alt="" />
     </button>`);
-  const trigger = brand.nextElementSibling;
+  const trigger = menu.previousElementSibling;
   document.body.insertAdjacentHTML('beforeend', `
     <dialog id="contact-card" class="share-card" aria-labelledby="contact-name">
       <form method="dialog">
