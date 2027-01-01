@@ -260,6 +260,16 @@ let registerFigureSearch;
       return citedPaper(normalize(value).trim())?.heading || '';
     }
 
+    function countAuthors(entries) {
+      const counts = new Map();
+      for (const {authors} of entries) {
+        for (const name of new Set(authors.map(author => author.display))) {
+          counts.set(name, (counts.get(name) || 0) + 1);
+        }
+      }
+      return counts;
+    }
+
     let authorTerms = [];
     const byline = document.querySelector('#paper-authors');
     if (byline?.showModal) {
@@ -285,12 +295,7 @@ let registerFigureSearch;
       }
       controls.querySelector('.previous').addEventListener('click', () => showMatch(-1));
       controls.querySelector('.next').addEventListener('click', () => showMatch(1));
-      const authorCounts = new Map();
-      for (const {authors} of papers) {
-        for (const name of new Set(authors.map(author => author.display))) {
-          authorCounts.set(name, (authorCounts.get(name) || 0) + 1);
-        }
-      }
+      const authorCounts = countAuthors(papers);
       for (const {element, authors} of papers) {
         const more = element.querySelector('.byline-more');
         if (!authors.length) continue;
@@ -506,7 +511,8 @@ let registerFigureSearch;
           }
         }
         if (authors) {
-          result.push({authors});
+          const start = i;
+          result.push({authors, refine: name => [...words.slice(0, start), name, ...words.slice(end)].join(' ')});
           i = end;
         } else {
           const word = words[i++];
@@ -674,11 +680,16 @@ let registerFigureSearch;
     }
 
     function trackLink(venue, groupYear, label, size, yearInQuery) {
-      const link = document.createElement('a');
+      const search = publicQuery(query.value).trim() + ' ' + label.toLowerCase();
+      const link = resultLink(search, yearInQuery ? year.value : groupYear);
       link.textContent = label + ':\u00a0' + size;
       link.setAttribute('aria-label', `${venue} ${groupYear}, ${label}: ${size}`);
-      const search = publicQuery(query.value).trim() + ' ' + label.toLowerCase();
-      link.href = resultsFragment(search, yearInQuery ? year.value : groupYear);
+      return link;
+    }
+
+    function resultLink(search, selectedYear) {
+      const link = document.createElement('a');
+      link.href = resultsFragment(search, selectedYear);
       link.addEventListener('click', event => {
         if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         requestAnimationFrame(() => {
@@ -688,6 +699,46 @@ let registerFigureSearch;
         });
       });
       return link;
+    }
+
+    const byAuthor = document.createElement('div');
+    byAuthor.className = 'author-choices';
+    byAuthor.hidden = true;
+    tools.append(byAuthor);
+    function showAuthorChoices() {
+      byAuthor.hidden = true;
+      byAuthor.replaceChildren();
+      if (!visible || !authorTerms.some(term => term.authors.size > 1)) return;
+      // Do not turn pasted bibliography notes or URLs into search links.
+      if (query.value.trimStart().startsWith('@') || query.value.includes('://')) return;
+
+      // Count a shared paper once for each matching byline, not once per initial.
+      const counts = countAuthors(papers.filter(paper => !paper.element.hidden));
+      const term = authorTerms.find(item => [...item.authors].filter(name => counts.has(name)).length > 1);
+      if (!term) return;
+      const options = [...term.authors].filter(name => counts.has(name))
+        .map(name => ({name, size: counts.get(name)}));
+      options.sort((a, b) => b.size - a.size || a.name.localeCompare(b.name));
+      const list = document.createElement('div');
+      if (options.length > 3) {
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = 'Filter by author (' + options.length + ')';
+        details.append(summary, list);
+        byAuthor.append(details);
+      } else {
+        const label = document.createElement('span');
+        label.textContent = 'By author';
+        list.append(label);
+        byAuthor.append(list);
+      }
+      for (const {name, size} of options) {
+        const link = resultLink(term.refine(name));
+        link.textContent = name + '\u00a0(' + size + ')';
+        link.setAttribute('aria-label', `${name}: ${size} ${size === 1 ? 'paper' : 'papers'}`);
+        list.append(link);
+      }
+      byAuthor.hidden = false;
     }
 
     // Change DOM order so the keyboard and BibTeX export follow the displayed results.
@@ -1027,6 +1078,7 @@ let registerFigureSearch;
       download.setAttribute('aria-label', download.title);
       share.disabled = !visible || !(input || year.value || resource.value || firstAuthor.checked);
       updateCount();
+      showAuthorChoices();
       showExample(linked?.slug);
       empty.hidden = visible > 0;
       if (!visible) showAlternatives(alternatives, sameYear, allYears, otherPositions);

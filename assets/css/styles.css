@@ -3515,6 +3515,36 @@ body.figure-open {
   border-top: 1px solid var(--line);
 }
 
+.author-choices {
+  flex: 1 0 100%;
+  min-width: 0;
+  color: var(--muted);
+  font-size: .9375rem;
+  overflow-wrap: anywhere;
+}
+
+.author-choices div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+}
+
+.author-choices a,
+.author-choices summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  font-weight: 600;
+  color: var(--accent-dark);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.author-choices summary { display: list-item; line-height: 44px; }
+.author-choices a { text-decoration: underline; text-underline-offset: .18em; }
+
 .topic-example {
   display: grid;
   grid-template-columns: 6rem minmax(0, 1fr) 18px;
