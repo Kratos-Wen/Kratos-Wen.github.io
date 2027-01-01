@@ -400,13 +400,21 @@ let registerFigureSearch;
     reset.setAttribute('aria-label', 'Reset all publication filters');
     const results = document.createElement('div');
     results.className = 'publication-summary';
-    count.before(order, results);
+    count.before(reset, order, results);
     const share = document.createElement('button');
     share.type = 'button';
     share.className = 'icon-button share-results';
     share.innerHTML = siteIcon('link');
     share.title = 'Copy link to these results';
     share.setAttribute('aria-label', share.title);
+    const qr = document.createElement('button');
+    qr.type = 'button';
+    qr.className = 'icon-button results-qr';
+    qr.innerHTML = siteIcon('qr-code');
+    qr.title = 'Show QR code for these results';
+    qr.setAttribute('aria-label', qr.title);
+    qr.setAttribute('aria-haspopup', 'dialog');
+    qr.hidden = typeof showPaperCode !== 'function';
     const manual = document.createElement('input');
     manual.type = 'url';
     manual.className = 'results-url';
@@ -427,7 +435,7 @@ let registerFigureSearch;
       file.href = 'data:application/x-bibtex;charset=utf-8,' + encodeURIComponent(entries.join('\n\n') + '\n');
       file.click();
     });
-    results.append(reset, count, share, download);
+    results.append(count, share, qr, download);
     tools.append(manual);
 
     // Only explicit shares include filters. A fragment keeps them out of HTTP requests.
@@ -442,8 +450,7 @@ let registerFigureSearch;
     }
 
     let shareVersion = 0;
-    share.addEventListener('click', async () => {
-      const version = ++shareVersion;
+    function sharedResults() {
       const input = publicQuery(query.value).trim();
       const linked = linkedPublication(input);
       const paper = linked?.paper || citedPaper(normalize(input));
@@ -453,7 +460,38 @@ let registerFigureSearch;
       else if (linked?.comparison) sharedQuery = linked.comparison.href;
       else if (linked?.moment) sharedQuery = `https://diwen.ai/demos.html#${linked.work.id}&${linked.moment[0]}`;
       else if (linked?.view) sharedQuery = linked.view.href;
-      const url = 'https://diwen.ai/publications.html' + resultsFragment(sharedQuery);
+      return {url: 'https://diwen.ai/publications.html' + resultsFragment(sharedQuery), sharedQuery};
+    }
+
+    function selectResultsLink(url) {
+      updateCount();
+      manual.value = url;
+      manual.hidden = false;
+      manual.focus();
+      manual.select();
+    }
+
+    qr.addEventListener('click', () => {
+      if (qr.hasAttribute('aria-disabled')) return;
+      const version = ++shareVersion;
+      const {url, sharedQuery} = sharedResults();
+      const filters = [sharedQuery, year.value, resource.value, firstAuthor.checked && 'Di Wen first'];
+      manual.hidden = true;
+      updateCount();
+      qr.focus({preventScroll: true});
+      showPaperCode({
+        button: qr, href: url, kind: 'Results',
+        project: `${visible} ${visible === 1 ? 'publication' : 'publications'}`,
+        label: filters.filter(Boolean).join(' \u00b7 '),
+        isCurrent: () => version === shareVersion && document.activeElement === qr,
+        onError: () => selectResultsLink(url),
+        selectLink: selectResultsLink
+      });
+    });
+
+    share.addEventListener('click', async () => {
+      const version = ++shareVersion;
+      const {url} = sharedResults();
       try {
         await navigator.clipboard.writeText(url);
         if (version !== shareVersion) return;
@@ -464,11 +502,7 @@ let registerFigureSearch;
         }, 1800);
       } catch {
         if (version !== shareVersion) return;
-        updateCount();
-        manual.value = url;
-        manual.hidden = false;
-        manual.focus();
-        manual.select();
+        selectResultsLink(url);
       }
     });
     count.tabIndex = -1;
@@ -1197,7 +1231,7 @@ let registerFigureSearch;
       download.disabled = !visible;
       download.title = visible ? `Download BibTeX for ${visible} ${visible === 1 ? 'entry' : 'entries'}` : 'No entries to download';
       download.setAttribute('aria-label', download.title);
-      share.disabled = !visible || !(input || year.value || resource.value || firstAuthor.checked);
+      qr.disabled = share.disabled = !visible || !(input || year.value || resource.value || firstAuthor.checked);
       updateCount();
       showAuthorChoices();
       showExample(linked?.slug);
