@@ -372,6 +372,19 @@ function setDemoMoment(link, work, position, label, action, comparison) {
       return {row, id: name.hash.slice(1), resources, types, projects, text, topic, summary: topic.textContent, title, heading, key: compact(heading)};
     });
 
+    // Index the original resources first: chapter counts aren't search keywords.
+    const chaptersPath = work => '?chapters=' + encodeURIComponent(work.id) + '#resources';
+    for (const work of researchDemos) {
+      const demo = section.querySelector(`.resource-links a[href="demos.html#${work.id}"]`);
+      const count = work.chapters.length;
+      if (!demo || !count) continue;
+      const label = count === 1 ? '1 scene' : count + ' scenes';
+      const link = resourceLink(label, chaptersPath(work), 'Browse ' + label + ' from ' + work.name);
+      link.className = 'browse-scenes';
+      link.title = 'Browse ' + work.name + ' demo scenes';
+      demo.after(link);
+    }
+
     // Only offer a direct paper for an unambiguous title or project name.
     const paperKeys = new Map();
     const byTitle = [];
@@ -479,7 +492,7 @@ function setDemoMoment(link, work, position, label, action, comparison) {
     share.addEventListener('click', () => {
       const work = sharedProject;
       if (!work) return;
-      const href = 'https://diwen.ai/?chapters=' + encodeURIComponent(work.id) + '#resources';
+      const href = 'https://diwen.ai/' + chaptersPath(work);
       function selectLink() {
         const field = document.createElement('input');
         field.className = 'cite-url';
@@ -650,7 +663,8 @@ function setDemoMoment(link, work, position, label, action, comparison) {
       if (!row || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const chapter = event.target.closest('.chapter-link');
       const anchor = chapter || row.querySelector('.demo-scenes .resource-match') || row.querySelector('.resource-name');
-      remember({href: anchor.href, top: (chapter || row).getBoundingClientRect().top});
+      const keyboard = event.detail === 0 && !!event.target.closest('.browse-scenes');
+      remember({href: anchor.href, top: (chapter || row).getBoundingClientRect().top, keyboard});
     });
     window.addEventListener('pageshow', event => {
       const position = history.state?.resourceReturn;
@@ -660,6 +674,7 @@ function setDemoMoment(link, work, position, label, action, comparison) {
       requestAnimationFrame(() => {
         const name = [...section.querySelectorAll('.demo-scenes .resource-match, .resource-list .resource-name, .chapter-link')].find(a => a.href === position.href);
         if (!name?.getClientRects().length) return;
+        if (position.keyboard) name.closest('li').querySelector('.browse-scenes')?.focus({preventScroll: true});
         const top = (name.closest('.chapter-link') || name.closest('li')).getBoundingClientRect().top;
         window.scrollBy({top: top - position.top, behavior: 'instant'});
       });
