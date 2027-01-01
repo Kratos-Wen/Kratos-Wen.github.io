@@ -157,19 +157,29 @@ let registerFigureSearch;
     const classifiedVenues = new Set(papers.map(paper => paper.element.dataset.conference).filter(Boolean));
     const archiveTitle = document.title;
     let sharePaper;
-    let previews;
+    let previews, currentScene;
     function showPaperScenes(row) {
       // A matched scene already has its own frame and explanation.
       const work = row && !row.querySelector('.scene-match') && typeof researchDemos !== 'undefined' &&
         researchDemos.find(item => item.key === row.id);
-      if (work && previews?.parentElement === row) return;
-      previews?.remove();
-      if (!work || typeof demoSceneLink !== 'function') return;
-      previews = document.createElement('nav');
-      previews.className = 'project-scenes';
-      previews.setAttribute('aria-label', work.name + ' demo scenes');
-      previews.append(...work.chapters.map(chapter => demoSceneLink(demoScene(work, chapter), true)));
-      row.append(previews);
+      if (!work || typeof demoSceneLink !== 'function') {
+        previews?.remove();
+        return;
+      }
+      if (previews?.parentElement !== row) {
+        previews?.remove();
+        previews = document.createElement('nav');
+        previews.className = 'project-scenes';
+        previews.setAttribute('aria-label', work.name + ' demo scenes');
+        previews.append(...work.chapters.map(chapter => demoSceneLink(demoScene(work, chapter), true)));
+        row.append(previews);
+      }
+      const active = previews.children[work.chapters.indexOf(currentScene)];
+      const previous = previews.querySelector('[aria-current]');
+      if (active !== previous) {
+        previous?.removeAttribute('aria-current');
+        active?.setAttribute('aria-current', 'step');
+      }
     }
 
     function updateActivePaper() {
@@ -1143,12 +1153,15 @@ let registerFigureSearch;
     function showDemoPosition(linked) {
       restoreDemo?.();
       restoreDemo = null;
+      currentScene = null;
       if (typeof demoPosition !== 'function' || typeof setDemoMoment !== 'function') return;
       const {work, moment} = linked?.work ? linked : publicationLink(location);
       if (!moment) return;
       const link = document.getElementById(work.key)?.querySelector(`.citation-actions a[href="demos.html#${work.id}"]`);
       if (!link) return;
-      const {label} = demoPosition(work.id, Number(moment[1]));
+      const {label, seconds} = demoPosition(work.id, Number(moment[1]));
+      // Mark the containing chapter, but keep the precise frame on the Demo action.
+      if (seconds < work.duration) currentScene = work.chapters.findLast(chapter => chapter.time <= seconds);
       restoreDemo = setDemoMoment(link, work, moment[0], label, linked?.moment ? 'Open' : 'Return to', linked?.comparison);
     }
 

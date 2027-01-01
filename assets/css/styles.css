@@ -1036,6 +1036,18 @@ h3 {
   font-size: .875rem;
 }
 
+.chapter-link[aria-current="step"] img {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: -2px;
+}
+
+.chapter-link[aria-current="step"] strong {
+  width: fit-content;
+  padding-inline: .35em;
+  color: white;
+  background: var(--accent-dark);
+}
+
 /* Each 7.5rem frame plus its gap takes 8rem. Start a second row early
    to balance groups of four, five and six without changing tab order. */
 @container chapters (23.5rem <= width < 31.5rem) {
