@@ -1,7 +1,6 @@
 (() => {
   const button = document.querySelector('#discuss');
   const dialog = document.querySelector('#discussion');
-  const video = document.querySelector('#demo-video');
   const select = document.querySelector('#demo-work');
   if (!dialog.showModal || !select.value || typeof researchDemos === 'undefined') return;
 
@@ -36,25 +35,28 @@
     resetCopy();
   }
 
-  function openDiscussion(frame) {
+  function openDiscussion({detail}) {
     const work = researchDemos.find(item => item.id === select.value);
     if (!work) return;
-    video.pause();
-    const seconds = frame?.time ?? (video.readyState >= 1 && !video.error ? video.currentTime : 0);
-    const chapter = work.chapters.findLast(item => item.time <= seconds);
-    position = demoPosition(work.id, seconds);
-    if (frame) position.timed = frame.url;
+    position = demoPosition(work.id, detail?.time ?? 0);
+    const chapter = work.chapters.findLast(item => item.time <= position.seconds);
+    const view = detail?.view || '';
+    if (view || (detail && work.posterTime)) {
+      position.timed = position.url + '&t=' + position.seconds + view;
+    }
     stamp = position.timed !== position.url ? 'Playback time: ' + position.label + (chapter ? ' (' + chapter.label + ')' : '') : '';
+    const focus = view && demoFrameAt(work.id, position.seconds)?.views.find(([, , area]) => view === '&view=' + area);
+    if (focus) stamp += '\n' + focus[0] + ': ' + focus[1];
     get('#subject').textContent = work.name + ' demo';
-    get('#include-time span').textContent = frame ? 'Include current view and time' : 'Include playback time';
+    get('#include-time span').textContent = view ? 'Include current view and time' : 'Include playback time';
     get('#include-time').hidden = !stamp;
     include.checked = Boolean(stamp);
     update();
     dialog.showModal();
   }
-  button.addEventListener('click', () => openDiscussion());
+  button.addEventListener('discussview', openDiscussion);
   const frameDiscuss = document.querySelector('.frame-discuss');
-  frameDiscuss.addEventListener('discussview', event => openDiscussion(event.detail));
+  frameDiscuss.addEventListener('discussview', openDiscussion);
   frameDiscuss.hidden = false;
   include.addEventListener('change', update);
   get('.icon-button').addEventListener('click', () => dialog.close());

@@ -57,7 +57,7 @@ function publicationLink(url) {
   const frame = view && (time + '&view=' + view).match(demoMoment);
   if (frame) return {id, work, moment: frame};
   const moment = time.match(demoMoment);
-  return moment && Number(moment[1]) ? {id, work, moment} : {id};
+  return moment && (Number(moment[1]) || work.posterTime) ? {id, work, moment} : {id};
 }
 
 const citationIndex = typeof buildCitationIndex === 'function' && buildCitationIndex();

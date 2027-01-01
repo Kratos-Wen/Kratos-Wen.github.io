@@ -276,15 +276,15 @@
     return description.id;
   }
   function publicationHref(time, view) {
-    const query = time || view ? `?demo=${current.id}&t=${time}${view}` : '';
+    const query = time || view || (time === 0 && current.posterTime)
+      ? `?demo=${current.id}&t=${time}${view}` : '';
     return `publications.html${query}#${current.key}`;
   }
   function updateChapter() {
     if (!current) return;
     const seconds = momentTime();
     const {label, seconds: start} = demoPosition(current.id, seconds, !video.paused);
-    record.href = video.ended || video.error
-      ? publicationHref(0, '') : publicationHref(start, returnView);
+    record.href = video.ended || video.error ? publicationHref() : publicationHref(start, returnView);
     if (clock.textContent !== label) clock.textContent = label;
     const found = current.chapters.findLastIndex((chapter) => seconds >= chapter.time);
     const showDetails = video.paused && Boolean(detailsAt(seconds)?.caption) &&
@@ -753,9 +753,17 @@
     if (frameQr.getAttribute('aria-disabled') === 'true') return;
     showQr(frameLink());
   });
+  const discuss = document.querySelector('#discuss');
+  discuss.addEventListener('click', () => {
+    video.pause();
+    const detail = video.ended || video.error ? null : {time: momentTime(), view: returnView};
+    discuss.dispatchEvent(new CustomEvent('discussview', {detail}));
+  });
   frameDiscuss.addEventListener('click', () => {
     if (frameDiscuss.getAttribute('aria-disabled') === 'true') return;
-    frameDiscuss.dispatchEvent(new CustomEvent('discussview', {detail: frameLink()}));
+    frameDiscuss.dispatchEvent(new CustomEvent('discussview', {
+      detail: {time: video.currentTime, view: currentView()}
+    }));
   });
   zoomIn.addEventListener('click', () => scaleFrame(2));
   zoomOut.addEventListener('click', () => scaleFrame(.5));
