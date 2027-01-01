@@ -646,6 +646,17 @@
         ['Agent A', 'Left view', '2,328,330'],
         ['Agent B', 'Right view', '2,682,330']
       ]
+    },
+    {
+      id: 'coref-gs', time: 75,
+      caption: ['In Scene 4, the two ', 'local maps', ' are aligned into one ', 'global map', '.'],
+      note: "In Scene 4, Agent B's horizontal strip meets Agent A's vertical section in the global map.",
+      // Bound the two rows in the source slide so adjacent scenes stay out of the comparison.
+      viewHeights: [154, 180],
+      views: [
+        ['Scene 4', 'Local maps', '4,609,525'],
+        ['Scene 4', 'Global map', '4,609,756']
+      ]
     }
   ];
   function detailsAt(time) {
@@ -748,10 +759,11 @@
     canvas.style.height = height + 'px';
     canvas.classList.toggle('enlarged', magnification > 1);
     frameAnchor = [x, y];
-    // Keep the cabinet stationary between the two ROLO views. The input is
-    // near the left edge and the output near the bottom of the source frame.
     const pair = detailsAt(video.currentTime);
-    const paired = pair?.crops && pair.views.some(([, , view]) => frameView(frameAnchor) === '&view=' + view);
+    const selected = pair?.views.findIndex(([, , view]) => frameView(frameAnchor) === '&view=' + view);
+    const paired = pair?.crops && selected >= 0;
+    const rowHeight = pair?.viewHeights?.[selected];
+    // Keep the cabinet stationary between the two ROLO views near opposite edges.
     let left = 1, right = 1, top = 1, bottom = 1;
     if (paired) {
       const [[, x1, y1], [, x2, y2]] = pair.views.map(([, , view]) => view.split(',').map(Number));
@@ -761,8 +773,13 @@
       bottom = 1 - y2 / 1000;
     }
     const pixels = canvas.offsetWidth;
-    stage.style.maxWidth = paired ? Math.floor(pixels * (left + right)) + 'px' : '';
-    viewer.style.setProperty('--frame-height', Math.floor(height * Math.min(1, top + bottom)) + 'px');
+    const fullHeight = Math.floor(height * Math.min(1, top + bottom) / (rowHeight ? magnification : 1));
+    const visibleHeight = rowHeight ? Math.floor(height * rowHeight / canvas.height) : fullHeight;
+    // Keep the controls stationary when switching between different-height map rows.
+    stage.style.marginBlock = rowHeight ? (fullHeight - visibleHeight) / 2 + 'px' : '';
+    stage.style.maxWidth = rowHeight ? Math.floor(width) + 'px' :
+      paired ? Math.floor(pixels * (left + right)) + 'px' : '';
+    viewer.style.setProperty('--frame-height', visibleHeight + 'px');
     const offsetX = Math.min(stage.clientWidth / 2, pixels * left);
     const offsetY = Math.max(stage.clientHeight / 2, stage.clientHeight - height * bottom);
     stage.scrollLeft = pixels * x - offsetX;
