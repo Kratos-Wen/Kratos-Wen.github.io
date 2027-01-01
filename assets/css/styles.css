@@ -1121,11 +1121,14 @@ h3 {
   text-underline-offset: 0.18em;
 }
 
-.research-intro a {
+.research-intro a,
+.interest .research-evidence {
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: .18em;
 }
+
+.interest .research-evidence { white-space: nowrap; }
 
 .research-example {
   display: grid;
