@@ -669,7 +669,8 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
 #demo-work img { flex: none; transform: rotate(90deg); }
 #demo-work[aria-expanded="true"] img { transform: rotate(-90deg); }
 @media (max-height: 420px) {
-  .demo-page .site-header { position: static; }
+  /* Keep the menu above player controls while the header scrolls away. */
+  .demo-page .site-header { position: relative; }
 }
 @media (max-width: 860px) {
   .demo-workspace { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-top: 12px; }
