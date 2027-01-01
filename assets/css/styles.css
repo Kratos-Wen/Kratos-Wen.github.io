@@ -1317,6 +1317,21 @@ h3 {
 }
 
 .clip-play { display: block; }
+.clip-play.map-pair { display: grid; }
+.map-pair > img,
+.map-pair::after { grid-area: 1 / 1; }
+
+/* The gap between the maps is centered at x = 141 in the 410px still. */
+.map-pair::after {
+  content: "";
+  align-self: center;
+  margin-left: 34.4%;
+  width: 10%;
+  aspect-ratio: 1;
+  background: url("../icons/arrow-up.svg") center / contain no-repeat;
+  transform: translateX(-50%) rotate(90deg);
+}
+
 .clip-play:hover { text-decoration: none; }
 .clip-play:hover > span { text-decoration: underline; }
 
