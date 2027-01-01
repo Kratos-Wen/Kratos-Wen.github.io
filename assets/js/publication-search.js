@@ -278,7 +278,7 @@ let registerFigureSearch;
           byline.querySelector('h2').textContent = `${authors.length} authors`;
           body.querySelector('p').textContent = title;
           matches = [];
-          list.replaceChildren(...authors.map(({display}) => {
+          list.replaceChildren(...authors.map(({display}, index) => {
             const name = document.createTextNode(display);
             let label = name;
             if (authorTerms.some(term => term.authors.has(display))) {
@@ -302,8 +302,9 @@ let registerFigureSearch;
             number.textContent = size + ' papers';
             find.append(label, ' ', number);
             find.addEventListener('click', () => {
+              const offset = find.getBoundingClientRect().top - body.getBoundingClientRect().top;
               byline.close();
-              searchAuthor(display, element);
+              searchAuthor(display, element, index, offset);
             });
             item.append(find);
             return item;
@@ -318,11 +319,26 @@ let registerFigureSearch;
         if (more) more.replaceWith(button);
         else element.querySelector('.citation-actions .cite-button')?.before(button);
       }
+      // Dismissing a restored roster ends the author lookup for this history entry.
+      function forgetLookup() {
+        if (!history.state?.bylineReturn) return;
+        const {bylineReturn, ...state} = history.state;
+        try {
+          history.replaceState(state, '');
+        } catch {
+          // Local previews can restrict history updates.
+        }
+      }
+      byline.addEventListener('cancel', forgetLookup);
+      byline.addEventListener('submit', forgetLookup);
       byline.addEventListener('click', event => {
         if (event.target !== byline) return;
         const box = byline.getBoundingClientRect();
         if (event.clientX < box.left || event.clientX > box.right ||
-            event.clientY < box.top || event.clientY > box.bottom) byline.close();
+            event.clientY < box.top || event.clientY > box.bottom) {
+          forgetLookup();
+          byline.close();
+        }
       });
     }
 
@@ -898,11 +914,11 @@ let registerFigureSearch;
       filter();
       query.focus();
     });
-    function searchAuthor(display, paper) {
+    function searchAuthor(display, paper, index, offset) {
       // An existing fragment can otherwise restore an unrelated paper on Back.
       try {
         const {bylineReturn, ...state} = history.state || {};
-        const position = {id: paper.id, top: paper.getBoundingClientRect().top};
+        const position = {id: paper.id, top: paper.getBoundingClientRect().top, index, offset};
         history.replaceState({...state, bylineReturn: position}, '');
         history.pushState(state, '', location.href.split('#')[0]);
       } catch {
@@ -1016,6 +1032,7 @@ let registerFigureSearch;
       }
     });
     window.addEventListener('popstate', event => {
+      if (byline?.open) byline.close();
       restoreFilters();
       filter(true);
       if (location.hash.startsWith(sharedPrefix) && !event.state?.publicationFilters) {
@@ -1026,6 +1043,19 @@ let registerFigureSearch;
         const paper = document.getElementById(position.id);
         if (!paper || paper.hidden) return;
         window.scrollBy({top: paper.getBoundingClientRect().top - position.top, behavior: 'instant'});
+        // Resume at the chosen coauthor even if the roster changed between one and two columns.
+        const opener = paper.querySelector('button.byline-more');
+        if (!opener || position.index == null || document.querySelector('dialog[open]')) return;
+        opener.focus({preventScroll: true});
+        opener.click();
+        const body = byline.querySelector('.byline-body');
+        const author = body.querySelectorAll('li')[position.index]?.querySelector('.byline-search');
+        if (!author) return;
+        const row = author.getBoundingClientRect();
+        const box = body.getBoundingClientRect();
+        const offset = Math.max(0, Math.min(position.offset, box.height - row.height));
+        body.scrollTop += row.top - box.top - offset;
+        author.focus({preventScroll: true});
       });
     });
     window.addEventListener('hashchange', () => {
