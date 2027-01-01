@@ -104,8 +104,8 @@ const researchDemos = [
     chapters: [
       {time: 9, label: 'Separate hand timelines', detail: 'The first event appears on the lower track for the right hand. The upper track for the left hand stays empty.'},
       {time: 14.4, label: 'Anchor the event onset', detail: 'An event is created for the right hand before all semantic fields are complete.'},
-      {time: 28.6, label: 'Complete an event', detail: 'The interface displays a confirmed pick-up event with its object label.'},
-      {time: 43, label: 'Ground the object', detail: 'The event is associated with a visible object region while the other hand keeps its own timeline.'},
+      {time: 28.6, label: 'Confirm the label', detail: 'The right hand picks up an anti-vibration handle. The label is confirmed, but the object box is still missing at frame 12.'},
+      {time: 43, label: 'Ground the object', detail: 'At frame 12, the green box around the handle overlaps the blue box around the right hand.'},
       {time: 71.6, label: 'Continue the supervision loop', detail: 'The annotator can confirm the verb before choosing the object.'}
     ]
   },
@@ -209,6 +209,24 @@ const demoFrameDetails = [
     views: [
       ['Text prompt', 'Wrong word', '2,250,594'],
       ['Mask', 'Altered shape', '2,750,594']
+    ]
+  },
+  {
+    id: 'impact-hoi', time: 28.6, compare: 43,
+    caption: ['The ', 'blue box', ' marks the right hand. The label names the anti-vibration handle, but the ', 'grounding panel', ' still reports no object box.'],
+    viewHeights: [90, 132],
+    views: [
+      ['Frame 12', 'Right hand', '8,524,337'],
+      ['Grounding', 'Pending', '4,500,700']
+    ]
+  },
+  {
+    id: 'impact-hoi', time: 43, compare: 28.6,
+    caption: ['The ', 'green box', ' now marks the anti-vibration handle. The ', 'grounding panel', ' confirms its location in frame 12.'],
+    viewHeights: [90, 132],
+    views: [
+      ['Frame 12', 'Handle', '8,524,337'],
+      ['Grounding', 'Box visible', '4,500,700']
     ]
   },
   {
