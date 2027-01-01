@@ -55,9 +55,9 @@ const researchDemos = [
     paper: 'https://arxiv.org/abs/2509.16677',
     code: 'https://github.com/mylwx/ActiSeg-NL',
     resourceSummary: 'Action-guided video segmentation with noisy labels',
-    video: 'assets/media/segment-to-act.mp4', duration: 48, poster: 'assets/media/segment-to-act-poster.jpg',
+    video: 'assets/media/segment-to-act.mp4', duration: 48, poster: 'assets/media/segment-to-act-opening.webp',
     chapters: [
-      {time: 0, label: 'Two sources of noise', detail: 'In the dishwashing example, the left panel changes a word in the prompt. The right panel changes the mask instead.'},
+      {time: 0, label: 'Two sources of noise', detail: 'Both panels show the same dishwashing clip. On the left, "scourer" replaces "sink" in the prompt. On the right, only the mask changes.'},
       {time: 3, label: 'Noise-60 comparison', detail: 'The source compares GCE, Co-teaching, and APL on the same action-conditioned frames.'},
       {time: 21, label: 'Mask-15 comparison', detail: 'PMHM appears alongside the baselines under perturbed-mask supervision.'},
       {time: 33, label: 'Mask-21 comparison', detail: 'The condition changes again; inspect foreground coverage and leakage separately.'}
@@ -200,6 +200,16 @@ const researchDemos = [
 
 // Coordinates use the full video frame, in thousandths, just like shared views.
 const demoFrameDetails = [
+  {
+    id: 'segment-to-act', time: 0,
+    caption: ['The same dishwashing clip has two kinds of label noise: a wrong word in the ', 'text prompt', ' or a distorted ', 'mask', '.'],
+    // The two panels occupy the same row of the opening slide.
+    viewHeights: [220, 220],
+    views: [
+      ['Text prompt', 'Wrong word', '2,250,594'],
+      ['Mask', 'Altered shape', '2,750,594']
+    ]
+  },
   {
     id: 'impact', time: 3, compare: 6, subject: 'Model A',
     caption: ['The ', 'left hand', ' holds the gearbox. The lever is already ', 'installed', '.'],

@@ -240,8 +240,11 @@
       button.prepend(icon);
       button.addEventListener('click', () => {
         if (video.readyState < 2 || video.seeking || video.error || !video.paused || video.currentTime !== details.time) return;
+        const focus = view.split(',').map(Number);
+        // A poster can still be showing at 0:00. Wait for the first decoded frame.
+        if (details.time === 0) return seek(0, button, focus);
         detailOpener = button;
-        inspectFrame(view.split(',').map(Number));
+        inspectFrame(focus);
       });
       return button;
     }
@@ -381,11 +384,11 @@
   });
   document.addEventListener('pointerdown', cancelInspection, true);
 
-  function seek(time, opener = null) {
+  function seek(time, opener = null, view) {
     sharedFrame = null;
     cancelInspection();
     if (opener) {
-      pendingInspection = {time, opener};
+      pendingInspection = {time, opener, view};
       opener.setAttribute('aria-busy', 'true');
       video.pause();
       video.preload = 'auto';
@@ -964,11 +967,11 @@
       } else if (focusedDetail) fitFrame();
       else fitFrame(magnification, ...center);
     } else if (pendingInspection && !video.seeking && video.readyState >= 2) {
-      const {time, opener} = pendingInspection;
+      const {time, opener, view} = pendingInspection;
       cancelInspection();
       if (video.paused && video.currentTime === time && !document.querySelector('dialog[open]')) {
         detailOpener = opener;
-        inspectFrame();
+        inspectFrame(view);
       }
     } else if (sharedFrame && viewer.showModal && video.readyState >= 2) {
       inspectFrame();
