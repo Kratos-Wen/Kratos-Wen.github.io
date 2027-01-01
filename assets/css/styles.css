@@ -4161,6 +4161,24 @@ body.figure-open {
   .hero .lead, .hero .bio { align-self: start; }
 }
 
+/* Give the first research example room on short screens without shrinking controls. */
+@media screen and (460px < height <= 800px) {
+  .site-header:has(+ main .intro-band) .nav { min-height: 56px; padding-block: 6px; }
+  .hero { padding-block: 20px 16px; }
+  .hero-actions { margin-block: 12px; }
+  #research {
+    padding-top: 24px;
+    scroll-margin-top: max(56px, 16px + 2.4rem);
+  }
+}
+@media screen and (460px < height <= 800px) and (max-width: 560px) {
+  .hero { padding-block: 12px 8px; column-gap: 10px; }
+  .hero-heading .eyebrow { margin-bottom: .25rem; }
+  .affiliation { margin-top: 2px; }
+  .hero-actions { margin-block: 10px 6px; }
+  #research { padding-top: 20px; }
+}
+
 /* Keep both research links in view on short landscape screens. */
 @media screen and (max-height: 460px) and (min-width: 480px) {
   .site-header:has(+ main .intro-band) .nav { min-height: 56px; padding-block: 6px; }
