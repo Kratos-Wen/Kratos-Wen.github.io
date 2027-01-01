@@ -392,9 +392,11 @@ let registerFigureSearch;
       const linked = linkedPublication(input);
       const paper = linked?.paper || citedPaper(normalize(input));
       // Rebuild public views without forwarding unrelated parameters from the pasted URL.
-      const sharedQuery = linked?.comparison?.href || (linked?.moment
-        ? `https://diwen.ai/demos.html#${linked.work.id}&${linked.moment[0]}`
-        : linked?.view?.href || paper?.heading || input);
+      let sharedQuery = paper?.heading || input;
+      if (linked?.chapters) sharedQuery = input;
+      else if (linked?.comparison) sharedQuery = linked.comparison.href;
+      else if (linked?.moment) sharedQuery = `https://diwen.ai/demos.html#${linked.work.id}&${linked.moment[0]}`;
+      else if (linked?.view) sharedQuery = linked.view.href;
       const url = 'https://diwen.ai/publications.html' + resultsFragment(sharedQuery);
       try {
         await navigator.clipboard.writeText(url);
@@ -741,6 +743,10 @@ let registerFigureSearch;
         const found = reference ? paper.title === reference.title
           : excerpt?.matches(paper.heading) || (!excerpt?.quoted && words.every(term => matches(paper, term, hints)));
         if (found) matchesByPaper.set(paper, {hints});
+      }
+      if (linked?.chapters) {
+        const {work, paper} = linked;
+        matchesByPaper.get(paper).scenes = work.chapters.map(chapter => demoScene(work, chapter));
       }
       // Only fall back to a recorded scene if no citation matches the query.
       if (!matchesByPaper.size && !reference && !excerpt && !input.startsWith('@') && typeof matchingDemoScenes === 'function') {

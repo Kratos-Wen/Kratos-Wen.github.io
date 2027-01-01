@@ -74,7 +74,15 @@ for (const item of document.querySelectorAll('.publication[id], .paper-figure[da
   if (key) overviewPapers.set(slug, key);
 }
 
-// Keep only the public paper URL or DOI in saved searches.
+const chaptersPath = work => '?chapters=' + encodeURIComponent(work.id) + '#resources';
+
+function chapterProject(url) {
+  if (typeof researchDemos === 'undefined' || url.hash !== '#resources') return;
+  const id = url.searchParams.get('chapters');
+  return researchDemos.find(work => work.id === id);
+}
+
+// Keep only the public destination in saved searches.
 function publisherQuery(value) {
   const input = value.trim();
   const bare = /^(?:www\.)?(?:diwen\.ai|kratos-wen\.github\.io)[/?#]/i.test(input);
@@ -89,6 +97,8 @@ function publisherQuery(value) {
   if (url.username || url.password) return value;
   if (/^(?:www\.)?(?:diwen\.ai|kratos-wen\.github\.io)$/.test(url.host) &&
       (url.pathname === '/' || url.pathname === '/index.html')) {
+    const project = chapterProject(url);
+    if (project) return 'https://diwen.ai/' + chaptersPath(project);
     if (url.hash === '#motion-entry') {
       // Only carry public InterEdit frames (20 fps, 0 to 3.90 s) into search history.
       const time = url.searchParams.get('interedit');
@@ -164,6 +174,10 @@ function researchLink(input) {
   if (!/^(?:www\.)?(?:diwen\.ai|kratos-wen\.github\.io)$/.test(url.host)) return;
   if (url.pathname === '/publications.html' && url.hash) return publicationLink(url);
   if (typeof researchDemos === 'undefined') return;
+  if (url.pathname === '/' || url.pathname === '/index.html') {
+    const project = chapterProject(url);
+    if (project) return {id: project.key, work: project, chapters: true};
+  }
   if (url.pathname === '/' && url.hash === '#motion-entry') {
     const work = researchDemos.find(item => item.id === 'interedit');
     if (!work) return;
@@ -373,7 +387,6 @@ function setDemoMoment(link, work, position, label, action, comparison) {
     });
 
     // Index the original resources first: chapter counts aren't search keywords.
-    const chaptersPath = work => '?chapters=' + encodeURIComponent(work.id) + '#resources';
     for (const work of researchDemos) {
       const demo = section.querySelector(`.resource-links a[href="demos.html#${work.id}"]`);
       const count = work.chapters.length;
@@ -541,7 +554,8 @@ function setDemoMoment(link, work, position, label, action, comparison) {
       const terms = kinds.length ? words.filter(word => !typeWords.has(word)) : words;
       const projectTerms = terms.filter(term => projectNames.has(term));
       const projectKey = terms.join('');
-      const project = !linked && !exact && !excerpt && researchDemos.find(work => normalize(work.name) === projectKey);
+      const project = linked?.chapters ? linked.work :
+        !linked && !exact && !excerpt && researchDemos.find(work => normalize(work.name) === projectKey);
       let matches = 0;
       for (const {row, id, resources, types, projects, text, topic, summary, title, heading, key: titleKey} of rows) {
         const named = project?.key === id;
@@ -556,11 +570,12 @@ function setDemoMoment(link, work, position, label, action, comparison) {
         if (topic.textContent !== description) topic.textContent = description;
         if (matched) {
           matches++;
-          if (kinds.length || linked?.resource) highlightLinks(row, kinds, linked);
+          if (!linked?.chapters && (kinds.length || linked?.resource)) highlightLinks(row, kinds, linked);
           if (named && kinds.every(kind => kind === 'demo')) {
             showPaper(row, project);
             strip.setAttribute('aria-label', project.name + ' demo scenes');
             strip.replaceChildren(...project.chapters.map(chapter => demoSceneLink(demoScene(project, chapter), true)));
+            if (linked?.chapters) strip.firstElementChild?.classList.add('resource-match');
             row.append(strip);
           }
         }
@@ -682,8 +697,7 @@ function setDemoMoment(link, work, position, label, action, comparison) {
     window.addEventListener('popstate', restore);
     window.addEventListener('hashchange', restore);
     // Only resolve public demo IDs, never a pasted search string or citation notes.
-    const chapterId = new URLSearchParams(location.search).get('chapters');
-    const initial = location.hash === '#resources' && researchDemos.find(work => work.id === chapterId);
+    const initial = chapterProject(new URL(location.href));
     if (initial && history.state?.resourceQuery === undefined) {
       input.value = initial.name;
       update();
