@@ -633,6 +633,8 @@
       id: 'rolo', time: 22,
       // Matching regions of the input and output panoramas in this 1280 x 804 frame.
       crops: [[116, 226], [750, 547]],
+      // Shared panorama bounds in source pixels, relative to the cabinet center.
+      panorama: {left: 146, right: 310, height: 200},
       caption: ['The ', 'green cabinet', ' in the panorama appears inside the ', 'white box', ' in the output.'],
       views: [
         ['Input', 'Green cabinet', '4,139,330'],
@@ -761,27 +763,20 @@
     frameAnchor = [x, y];
     const pair = detailsAt(video.currentTime);
     const selected = pair?.views.findIndex(([, , view]) => frameView(frameAnchor) === '&view=' + view);
-    const paired = pair?.crops && selected >= 0;
+    const panorama = selected >= 0 && pair.panorama;
     const rowHeight = pair?.viewHeights?.[selected];
-    // Keep the cabinet stationary between the two ROLO views near opposite edges.
-    let left = 1, right = 1, top = 1, bottom = 1;
-    if (paired) {
-      const [[, x1, y1], [, x2, y2]] = pair.views.map(([, , view]) => view.split(',').map(Number));
-      left = x1 / 1000;
-      right = 1 - x2 / 1000;
-      top = y1 / 1000;
-      bottom = 1 - y2 / 1000;
-    }
     const pixels = canvas.offsetWidth;
-    const fullHeight = Math.floor(height * Math.min(1, top + bottom) / (rowHeight ? magnification : 1));
-    const visibleHeight = rowHeight ? Math.floor(height * rowHeight / canvas.height) : fullHeight;
+    const fullHeight = rowHeight ? Math.floor(height / magnification) : height;
+    const cropHeight = rowHeight || panorama?.height;
+    const visibleHeight = cropHeight ? Math.floor(height * cropHeight / canvas.height) : fullHeight;
     // Keep the controls stationary when switching between different-height map rows.
     stage.style.marginBlock = rowHeight ? (fullHeight - visibleHeight) / 2 + 'px' : '';
     stage.style.maxWidth = rowHeight ? Math.floor(width) + 'px' :
-      paired ? Math.floor(pixels * (left + right)) + 'px' : '';
+      panorama ? Math.floor(pixels * (panorama.left + panorama.right) / canvas.width) + 'px' : '';
     viewer.style.setProperty('--frame-height', visibleHeight + 'px');
-    const offsetX = Math.min(stage.clientWidth / 2, pixels * left);
-    const offsetY = Math.max(stage.clientHeight / 2, stage.clientHeight - height * bottom);
+    // Keep both ROLO views on the same part of the panorama, even on wide screens.
+    const offsetX = panorama ? Math.min(stage.clientWidth / 2, pixels * panorama.left / canvas.width) : stage.clientWidth / 2;
+    const offsetY = stage.clientHeight / 2;
     stage.scrollLeft = pixels * x - offsetX;
     stage.scrollTop = height * y - offsetY;
     updateFrameLinks();
