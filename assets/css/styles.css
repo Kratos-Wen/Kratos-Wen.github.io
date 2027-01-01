@@ -1074,7 +1074,29 @@ h3 {
   border-color: transparent;
 }
 
-.research-heading .eyebrow { margin-bottom: 0; }
+.example-source {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 .75rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: .9375rem;
+  overflow-wrap: anywhere;
+}
+
+/* Keep both controls clear of the title even in a short landscape viewport. */
+.research-heading .topic-heading { margin-top: -16px; }
+.research-heading .topic-qr { margin-block: 0; }
+
+.example-source a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
 
 .research-intro,
 #research .interest-grid {
@@ -1138,7 +1160,6 @@ h3 {
   text-underline-offset: 0.18em;
 }
 
-.research-intro a,
 .interest .research-evidence {
   font-weight: 600;
   text-decoration: underline;
