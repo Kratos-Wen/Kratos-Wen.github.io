@@ -192,6 +192,77 @@ const researchDemos = [
   }
 ];
 
+// Coordinates use the full video frame, in thousandths, just like shared views.
+const demoFrameDetails = [
+  {
+    id: 'impact', time: 3, compare: 6, subject: 'Model A',
+    caption: ['The ', 'left hand', ' holds the gearbox. The lever is already ', 'installed', '.'],
+    views: [
+      ['Left hand', 'Hold gearbox', '8,615,108'],
+      ['Lever state', 'Installed', '8,800,482']
+    ]
+  },
+  {
+    id: 'impact', time: 6, compare: 3, subject: 'Model A',
+    caption: ['The ', 'left hand', ' holds the lever. The yellow grid marks it as ', 'installed', '.'],
+    views: [
+      ['Left hand', 'Hold lever', '8,596,108'],
+      ['Lever state', 'Installed', '8,800,482']
+    ]
+  },
+  {
+    id: 'provia', time: 6.5, compare: 6.7,
+    note: 'At stream time 3:16, the sequential statistic is 0.94, below the threshold of 1.13. One alarm so far.',
+    views: [
+      ['Statistic', '0.94 < 1.13', '2,748,281'],
+      ['Stream 3:16', '1 alarm', '4,618,618']
+    ]
+  },
+  {
+    id: 'provia', time: 6.7, compare: 6.5,
+    note: 'At stream time 3:21, the sequential statistic reaches 1.40, above the threshold of 1.13. A second alarm is raised.',
+    caption: ['The ', 'sequential statistic', ' exceeds 1.13. The second ', 'red triangle', ' marks the new alarm.'],
+    views: [
+      ['Statistic', '1.40 > 1.13', '2,748,281'],
+      ['Stream 3:21', '2 alarms', '4,618,618']
+    ]
+  },
+  {
+    id: 'rolo', time: 22,
+    // Matching regions of the input and output panoramas in this 1280 x 804 frame.
+    crops: [[116, 226], [750, 547]],
+    // Shared panorama bounds in source pixels, relative to the cabinet center.
+    panorama: {left: 146, right: 310, height: 200},
+    caption: ['The ', 'green cabinet', ' in the panorama appears inside the ', 'white box', ' in the output.'],
+    views: [
+      ['Input', 'Green cabinet', '4,139,330'],
+      ['Output', 'White box', '4,634,729']
+    ]
+  },
+  {
+    id: 'coref-gs', time: 12.5,
+    caption: ['', 'Agent A', ' and ', 'Agent B', ' see different parts of the same room.'],
+    views: [
+      ['Agent A', 'Left view', '2,328,330'],
+      ['Agent B', 'Right view', '2,682,330']
+    ]
+  },
+  {
+    id: 'coref-gs', time: 75,
+    caption: ['In Scene 4, the two ', 'local maps', ' are aligned into one ', 'global map', '.'],
+    note: "In Scene 4, Agent B's horizontal strip meets Agent A's vertical section in the global map.",
+    // Bound the two rows in the source slide so adjacent scenes stay out of the comparison.
+    viewHeights: [154, 180],
+    views: [
+      ['Scene 4', 'Local maps', '4,609,525'],
+      ['Scene 4', 'Global map', '4,609,756']
+    ]
+  }
+];
+function demoFrameAt(id, time) {
+  return demoFrameDetails.find(detail => detail.id === id && detail.time === time);
+}
+
 // Keep links at millisecond precision even when the running clock uses a shorter label.
 function demoPosition(id, seconds, compact = false) {
   const ms = Math.round(seconds * 1000);

@@ -280,8 +280,14 @@ function setDemoMoment(link, work, position, label, action, comparison) {
   link.href = `demos.html#${work.id}&${position}`;
   const zoom = position.match(/&view=([1248]),/);
   const detail = zoom ? '\u00a0' + zoom[1] + '\u00d7' : '';
-  link.textContent = 'Demo\u00a0' + label + detail;
-  link.title = `${action} ${work.name} demo at ${label}` + detail;
+  const params = new URLSearchParams(position);
+  const frame = zoom && demoFrameAt(work.id, Number(params.get('t')));
+  const focus = frame?.views.find(([, , view]) => view === params.get('view'));
+  const [context, name] = focus || [];
+  // Scene and stream labels locate the frame, not the region within it.
+  const region = /^(Scene |Stream )/.test(context) ? name : context;
+  link.textContent = 'Demo\u00a0' + label + (region ? ' \u00b7 ' + region : detail);
+  link.title = `${action} ${work.name} demo at ${label}` + detail + (focus ? `: ${context}, ${name}` : '');
   link.setAttribute('aria-label', link.title);
   if (!comparison) return () => link.replaceWith(original);
 
