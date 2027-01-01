@@ -32,11 +32,12 @@ const siteIcon = (name) => `<img class="ui-icon" src="assets/icons/${name}.svg" 
   const sections = [...document.querySelectorAll('.nav-links a[href^="#"]')]
     .map(link => ({link, section: document.getElementById(link.hash.slice(1))}))
     .filter(item => item.section);
-  if (sections.length) {
+  const pickers = [...document.querySelectorAll('.inquiry-topics .topic-picker')];
+  if (sections.length || pickers.length) {
     // The same paper can appear in both Research and News. Restore the link
     // that was followed, not the first reference to that paper on the page.
     const sources = [...document.querySelectorAll(
-      ':is(#research, #news) a:is([href^="publications.html#"], [href^="demos.html#"])'
+      ':is(#research, #news, #questions) a:is([href^="publications.html#"], [href^="demos.html#"])'
     )].filter(link => !link.closest('#motion-entry'));
     const header = document.querySelector('.site-header');
     function readingArea(link) {
@@ -55,6 +56,7 @@ const siteIcon = (name) => `<img class="ui-icon" src="assets/icons/${name}.svg" 
       if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const {top, start, range} = readingArea(link);
       saveReturn({
+        openGroups: pickers.map(group => group.open),
         section: link.closest('section').id, path: link.getAttribute('href'),
         fraction: Math.min(1, Math.max(0, (top - start) / range)), keyboard: event.detail === 0
       });
@@ -64,6 +66,8 @@ const siteIcon = (name) => `<img class="ui-icon" src="assets/icons/${name}.svg" 
       if (!position) return;
       saveReturn();
       if (!event.persisted && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
+      // A rebuilt page can lose native disclosure state. Open the rows before measuring.
+      if (position.openGroups) pickers.forEach((group, i) => { group.open = position.openGroups[i]; });
       requestAnimationFrame(() => {
         const link = sources.find(item => item.getAttribute('href') === position.path &&
           item.closest('section').id === position.section);
@@ -71,11 +75,15 @@ const siteIcon = (name) => `<img class="ui-icon" src="assets/icons/${name}.svg" 
         // Rotation can change both the header height and the link's line breaks.
         const {top, start, range} = readingArea(link);
         const delta = top - (start + position.fraction * range);
-        if (position.keyboard && !event.persisted) link.focus({preventScroll: true});
+        if (!event.persisted && (position.keyboard || position.section === 'questions')) {
+          link.focus({preventScroll: true});
+        }
         if (Math.abs(delta) >= 1) window.scrollBy({top: delta, behavior: 'instant'});
       });
     });
+  }
 
+  if (sections.length) {
     const query = document.querySelector('#resource-query');
     const resources = sections.find(item => item.link.hash === '#resources');
     let current;
