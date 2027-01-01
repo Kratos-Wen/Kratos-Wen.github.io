@@ -634,19 +634,36 @@ let registerFigureSearch;
       if (resource.selectedIndex < 0) resource.value = '';
     }
 
-    // Promote an exact project within its year in both reading and tab order.
-    function prioritizeProject(group, key) {
-      const entries = group.entries;
-      const match = key && entries.find(paper => !paper.element.hidden && paper.projects.has(key));
-      const first = match && entries.find(paper => !paper.element.hidden);
-      const next = match !== first ? match : undefined;
-      if (group.promoted === next && (!next || next.element.nextElementSibling === first.element)) return;
-      if (group.promoted) {
-        const previous = entries[entries.indexOf(group.promoted) - 1];
-        previous.element.after(group.promoted.element);
+    // Change DOM order so the keyboard and BibTeX export follow the displayed results.
+    function orderResults(group, key, venue) {
+      const {entries, block} = group;
+      if (!key && !venue && !group.reordered) return;
+      const visible = entries.filter(paper => !paper.element.hidden);
+      const conference = venue && visible.filter(paper => paper.element.dataset.conference === venue);
+      const workshops = venue && visible.filter(paper => paper.element.dataset.workshop === venue);
+      const heading = block.querySelector('h3');
+      heading.querySelector('.venue-count')?.remove();
+      let ranked;
+      // Do not infer the track of an unclassified result from a mention of the venue.
+      if (conference?.length && workshops.length && conference.length + workshops.length === visible.length) {
+        const summary = document.createElement('small');
+        summary.className = 'venue-count';
+        summary.textContent = ` · Main conference:\u00a0${conference.length} · Workshop:\u00a0${workshops.length}`;
+        heading.append(summary);
+        ranked = [...conference, ...workshops];
+      } else if (key) {
+        const match = visible.find(paper => paper.projects.has(key));
+        if (match && match !== visible[0]) ranked = [match, ...visible.filter(paper => paper !== match)];
       }
-      if (next) first.element.before(next.element);
-      group.promoted = next;
+      if (!ranked && !group.reordered) return;
+      // Start from archive order on each change, leaving hidden rows in their original slots.
+      const list = block.querySelector('.citation-list');
+      let index = 0;
+      entries.forEach((paper, i) => {
+        const row = ranked && !paper.element.hidden ? ranked[index++] : paper;
+        if (list.children[i] !== row.element) list.children[i].before(row.element);
+      });
+      group.reordered = !!ranked;
     }
 
     // Paint ranges without wrapping links or changing copied citation text.
@@ -839,6 +856,7 @@ let registerFigureSearch;
       if (resource.value) kinds.add(resource.value);
       const textTerms = words.filter(term => !term.kind);
       const project = textTerms.length === 1 && textTerms[0].word ? projectKey(textTerms[0].word) : '';
+      const venue = textTerms.find(term => venueCodes.has(term.word))?.word.toUpperCase();
       highlights?.clear();
       const keywords = new Set(words.map(term => term.word).filter(word => word?.length > 1));
       authorTerms = words.filter(term => term.authors);
@@ -925,7 +943,8 @@ let registerFigureSearch;
         if (group.option.text !== label) group.option.text = label;
         group.block.hidden = !inYear || countInYear === 0;
         if (group.link) group.link.hidden = group.block.hidden;
-        prioritizeProject(group, group.block.hidden || countInYear < 2 ? '' : project);
+        const multiple = !group.block.hidden && countInYear > 1;
+        orderResults(group, multiple && projectNames.has(project) && project, multiple && venue);
         if (inYear) visible += countInYear;
         else if (countInYear) alternatives.push({year: group.year, size: countInYear});
       });
