@@ -349,7 +349,7 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
   border-color: var(--accent);
   background: var(--accent-soft);
 }
-.frame-annotations button + [aria-pressed="true"] {
+.frame-annotations button + [aria-pressed="true"]:not([data-field="left"]) {
   border-color: #bf8314;
   background: #fff3cc;
   color: #624408;

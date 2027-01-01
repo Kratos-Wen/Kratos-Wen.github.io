@@ -215,16 +215,24 @@ const demoFrameDetails = [
     id: 'impact', time: 3, compare: 6, subject: 'Model A',
     caption: ['The ', 'left hand', ' holds the gearbox. The lever is already ', 'installed', '.'],
     views: [
-      ['Left hand', 'Hold gearbox', '8,615,108'],
-      ['Lever state', 'Installed', '8,800,482']
+      ['Left hand', 'Hold gearbox', '8,615,108', 'left'],
+      ['Lever state', 'Installed', '8,800,482', 'state']
+    ]
+  },
+  {
+    id: 'impact', time: 4, subject: 'Model A',
+    caption: ['In Model A, the ', 'right hand', ' aligns a tool while the ', 'left hand', ' steadies the gearbox.'],
+    views: [
+      ['Right hand', 'Align tool', '8,596,157', 'right'],
+      ['Left hand', 'Hold assembly', '8,637,108', 'left']
     ]
   },
   {
     id: 'impact', time: 6, compare: 3, subject: 'Model A',
     caption: ['The ', 'left hand', ' holds the lever. The yellow grid marks it as ', 'installed', '.'],
     views: [
-      ['Left hand', 'Hold lever', '8,596,108'],
-      ['Lever state', 'Installed', '8,800,482']
+      ['Left hand', 'Hold lever', '8,596,108', 'left'],
+      ['Lever state', 'Installed', '8,800,482', 'state']
     ]
   },
   {

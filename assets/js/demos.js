@@ -632,20 +632,21 @@
     map.style.setProperty('--region-width', stage.clientWidth / width * 100 + '%');
     map.style.setProperty('--region-height', stage.clientHeight / height * 100 + '%');
   }
-  // Model A uses the same annotation grid at both comparison times.
-  // Source pixels are measured on the public 1280 x 720 IMPACT video.
-  const impactFields = [
-    {x: 740, y: 64, width: 524, height: 30},
-    {x: 1004, y: 337, width: 123, height: 23}
-  ];
+  // Model A annotation rows in the public 1280 x 720 IMPACT video.
+  const impactFields = {
+    left: {x: 740, y: 64, width: 524, height: 30},
+    right: {x: 740, y: 99, width: 524, height: 30},
+    state: {x: 1004, y: 337, width: 123, height: 23}
+  };
   function markImpactField() {
-    const index = [...targets].findIndex(button => button.getAttribute('aria-pressed') === 'true');
-    field.hidden = current.id !== 'impact' || frameCompare.hidden || index < 0;
-    if (field.hidden) return;
-    const box = impactFields[index];
+    const active = annotations.querySelector('[aria-pressed="true"]');
+    const key = active?.dataset.field;
+    const box = impactFields[key];
+    field.hidden = !box;
+    if (!box) return;
     const sx = canvas.offsetWidth / 1280;
     const sy = canvas.offsetHeight / 720;
-    field.classList.toggle('state-field', index === 1);
+    field.classList.toggle('state-field', key === 'state');
     field.style.left = box.x * sx + 'px';
     field.style.top = box.y * sy + 'px';
     field.style.width = box.width * sx + 'px';
@@ -654,7 +655,7 @@
     const inset = field.querySelector('canvas');
     const room = stage.scrollTop + stage.clientHeight - (box.y + box.height) * sy;
     const width = Math.floor(Math.min(360, stage.clientWidth - 32, (room - 32) * 2));
-    inset.hidden = width < 180;
+    inset.hidden = width < 144;
     if (!inset.hidden) {
       inset.style.width = width + 'px';
       inset.style.left = stage.scrollLeft + (stage.clientWidth - width) / 2 - field.offsetLeft - field.clientLeft + 'px';
@@ -736,7 +737,10 @@
     viewer.style.setProperty('--frame-height', visibleHeight + 'px');
     // Keep both ROLO views on the same part of the panorama, even on wide screens.
     const offsetX = panorama ? Math.min(stage.clientWidth / 2, pixels * panorama.left / canvas.width) : stage.clientWidth / 2;
-    const offsetY = stage.clientHeight / 2;
+    // Reserve room below a selected IMPACT label for the live crop of the hands.
+    const hasInset = pair?.views[selected]?.[3];
+    const offsetY = hasInset ? Math.min(stage.clientHeight / 2,
+      Math.max(stage.clientHeight / 4, stage.clientHeight - 212 - height * .022)) : stage.clientHeight / 2;
     stage.scrollLeft = pixels * x - offsetX;
     stage.scrollTop = height * y - offsetY;
     updateFrameLinks();
@@ -953,10 +957,10 @@
     setNote(frameNote, details?.note || chapter?.detail || current.reading, chapter?.label);
     annotations.hidden = !details;
     frameCompare.hidden = !details?.compare;
+    if (details && current.id === 'impact') {
+      field.querySelector('canvas').getContext('2d').drawImage(canvas, 142, 158, 288, 144, 0, 0, 288, 144);
+    }
     if (!frameCompare.hidden) {
-      if (current.id === 'impact') {
-        field.querySelector('canvas').getContext('2d').drawImage(canvas, 142, 158, 288, 144, 0, 0, 288, 144);
-      }
       const time = demoPosition(current.id, details.compare).label;
       frameCompare.querySelector('strong').textContent = time;
       frameCompare.title = 'Compare ' + time + ' with ' + label + (details.subject ? ' in ' + details.subject : '');
@@ -967,7 +971,9 @@
     if (!annotations.hidden) {
       if (details.subject) subject += ' · ' + details.subject;
       annotations.setAttribute('aria-label', subject + ' details at ' + label);
-      details.views.forEach(([context, name, view], i) => {
+      details.views.forEach(([context, name, view, fieldKey], i) => {
+        if (fieldKey) targets[i].dataset.field = fieldKey;
+        else delete targets[i].dataset.field;
         const heading = document.createElement('span');
         if (details.crops) {
           const preview = document.createElement('canvas');
