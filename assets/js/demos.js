@@ -660,6 +660,20 @@
       inset.style.left = stage.scrollLeft + (stage.clientWidth - width) / 2 - field.offsetLeft - field.clientLeft + 'px';
     }
   }
+  let frameHash, frameHashTimer;
+  function syncFrameHash() {
+    clearTimeout(frameHashTimer);
+    // A delayed pan or close must not overwrite a navigation to another demo.
+    if (frameVisit !== visit || location.hash !== frameHash || video.error || video.seeking) return;
+    const {fragment: hash} = frameLink();
+    if (hash === frameHash) return;
+    try {
+      history.replaceState(history.state, '', hash);
+      frameHash = hash;
+    } catch {
+      // The copy button still works if the browser restricts history updates.
+    }
+  }
   function updateFrameLinks() {
     if (video.seeking) return;
     if (!map.hidden) markFrameRegion();
@@ -726,6 +740,7 @@
     stage.scrollLeft = pixels * x - offsetX;
     stage.scrollTop = height * y - offsetY;
     updateFrameLinks();
+    syncFrameHash();
     fittedStage = {width: stage.clientWidth, height: stage.clientHeight, left: stage.scrollLeft, top: stage.scrollTop};
     zoomIn.setAttribute('aria-disabled', String(magnification === 8));
     zoomOut.setAttribute('aria-disabled', String(magnification === 1));
@@ -748,7 +763,8 @@
   }
   function frameLink() {
     const {seconds: time, url: base} = demoPosition(current.id, video.currentTime);
-    return {time, url: base + '&t=' + time + currentView()};
+    const position = '&t=' + time + (viewer.open ? currentView() : '');
+    return {time, url: base + position, fragment: '#' + current.id + position};
   }
   frameShare.addEventListener('click', () => {
     if (frameShare.getAttribute('aria-disabled') === 'true') return;
@@ -808,6 +824,9 @@
     if (stage.scrollLeft === fittedStage.left && stage.scrollTop === fittedStage.top) return;
     frameAnchor = frameCenter();
     updateFrameLinks();
+    // Avoid a history write for every pixel of a drag.
+    clearTimeout(frameHashTimer);
+    frameHashTimer = setTimeout(syncFrameHash, 150);
     fittedStage.left = stage.scrollLeft;
     fittedStage.top = stage.scrollTop;
   });
@@ -821,6 +840,7 @@
   viewer.addEventListener('close', () => {
     if (viewer.open) return;
     comparisonView = null;
+    syncFrameHash();
     // A shared frame has no opener. Rotation can also move the paused player offscreen.
     if (frameVisit === visit && !inspect.hidden && error.hidden) {
       // A closed dialog has no layout. Use the last focus point from zoom or pan.
@@ -978,6 +998,7 @@
   function inspectFrame(view = sharedFrame) {
     if (!video.paused || viewer.open || video.error) return;
     frameVisit = visit;
+    frameHash = location.hash;
     fromSharedView = Boolean(sharedFrame);
     drawFrame();
     viewer.showModal();
