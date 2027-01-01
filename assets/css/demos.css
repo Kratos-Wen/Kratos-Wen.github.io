@@ -406,8 +406,8 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
   display: grid;
   place-items: center;
 }
-.chapter-inspect[aria-busy="true"] { cursor: progress; }
-.chapter-inspect[aria-busy="true"] img { opacity: .45; }
+.chapter-list button[aria-busy="true"] { cursor: progress; }
+.chapter-list button[aria-busy="true"] img { opacity: .45; }
 .chapter-copy img { opacity: .6; }
 .chapter-copy:is(:hover, :focus-visible) img { opacity: 1; }
 .chapter-play[aria-current="true"] ~ button { background: var(--accent-soft); }
@@ -531,7 +531,13 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
 .with-details > * { grid-area: 1 / 1; }
 .detail-caption, .has-details .with-details > :first-child { visibility: hidden; }
 .has-details .with-details:not([hidden]) .detail-caption { visibility: visible; }
-.detail-caption button {
+.chapter-regions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: 4px;
+}
+.detail-caption button, .chapter-regions button {
   display: inline-block;
   max-width: 100%;
   min-height: 28px;
@@ -545,8 +551,9 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
   text-underline-offset: .2em;
   cursor: pointer;
 }
-.detail-caption img { display: inline; vertical-align: -.2em; margin-right: 4px; }
-.detail-caption button:hover { color: var(--accent); }
+.detail-caption img, .chapter-regions img { display: inline; vertical-align: -.2em; margin-right: 4px; }
+.chapter-regions button { min-height: 36px; }
+.detail-caption button:hover, .chapter-regions button:hover { color: var(--accent); }
 @media (max-width: 360px) {
   .demo-detail .demo-moments { margin-top: 0; }
   .chapter-detail { margin-top: 8px; line-height: 1.45; }

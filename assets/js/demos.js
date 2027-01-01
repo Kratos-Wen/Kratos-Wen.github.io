@@ -230,32 +230,37 @@
   function momentTime() {
     return posterTime ?? pendingTime ?? video.currentTime;
   }
+  function zoomButton(details, text, view, chapterTime) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = text;
+    button.title = 'Zoom in on ' + text;
+    if (chapterTime) {
+      button.title += ' at ' + chapterTime;
+      button.setAttribute('aria-label', button.title);
+    }
+    button.dataset.view = view;
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-controls', viewer.id);
+    const icon = inspect.querySelector('img').cloneNode();
+    icon.width = icon.height = 15;
+    button.prepend(icon);
+    button.addEventListener('click', () => {
+      const focus = view.split(',').map(Number);
+      if (chapterTime) return seek(details.time, button, focus);
+      if (video.readyState < 2 || video.seeking || video.error || !video.paused || detailsAt(momentTime()) !== details) return;
+      // A poster can still be showing at 0:00. Wait for the first decoded frame.
+      if (video.currentTime === 0) return seek(details.time, button, focus);
+      detailOpener = button;
+      inspectFrame(focus);
+    });
+    return button;
+  }
   function detailCaption(details) {
     const caption = document.createElement('span');
     caption.className = 'detail-caption';
-    function zoomButton(text, view) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = text;
-      button.title = 'Zoom in on ' + text;
-      button.dataset.view = view;
-      button.setAttribute('aria-haspopup', 'dialog');
-      button.setAttribute('aria-controls', viewer.id);
-      const icon = inspect.querySelector('img').cloneNode();
-      icon.width = icon.height = 15;
-      button.prepend(icon);
-      button.addEventListener('click', () => {
-        if (video.readyState < 2 || video.seeking || video.error || !video.paused || detailsAt(momentTime()) !== details) return;
-        const focus = view.split(',').map(Number);
-        // A poster can still be showing at 0:00. Wait for the first decoded frame.
-        if (video.currentTime === 0) return seek(details.time, button, focus);
-        detailOpener = button;
-        inspectFrame(focus);
-      });
-      return button;
-    }
     const [start, first, between, second, end] = details.caption;
-    caption.append(start, zoomButton(first, details.views[0][2]), between, zoomButton(second, details.views[1][2]), end);
+    caption.append(start, zoomButton(details, first, details.views[0][2]), between, zoomButton(details, second, details.views[1][2]), end);
     return caption;
   }
   function chapterNote(text, label, time) {
@@ -535,9 +540,11 @@
       const row = document.createElement('div');
       const summary = document.createElement('p');
       summary.className = 'chapter-summary';
-      summary.textContent = chapter.detail;
-      // The play button already exposes this text through aria-describedby.
-      summary.setAttribute('aria-hidden', 'true');
+      const description = document.createElement('span');
+      description.textContent = chapter.detail;
+      // Only the text is already exposed through the play button's aria-describedby.
+      description.setAttribute('aria-hidden', 'true');
+      summary.append(description);
       row.append(button);
       if (viewer.showModal) {
         const zoom = document.createElement('button');
@@ -557,6 +564,17 @@
         zoom.append(preview, inspect.querySelector('img').cloneNode());
         zoom.addEventListener('click', () => seek(chapter.time, zoom));
         row.append(zoom);
+
+        const details = detailsAt(chapter.time);
+        if (details) {
+          const regions = document.createElement('span');
+          regions.className = 'chapter-regions';
+          for (const [context, name, view] of details.views) {
+            const region = /^(Scene |Stream |Frame )/.test(context) ? name : context;
+            regions.append(zoomButton(details, region, view, time.textContent));
+          }
+          summary.append(regions);
+        }
       }
       row.append(copy, summary);
       chapters.append(row);
