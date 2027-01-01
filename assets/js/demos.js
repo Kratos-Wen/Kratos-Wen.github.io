@@ -692,6 +692,11 @@
     if (!viewer.open) return;
     magnification = Math.max(1, Math.min(8, level));
     map.hidden = magnification === 1;
+    for (const button of [framePrev, frameNext]) {
+      if (magnification === 1 && button.getAttribute('aria-disabled') === 'false') {
+        button.setAttribute('aria-keyshortcuts', button === framePrev ? 'ArrowLeft' : 'ArrowRight');
+      } else button.removeAttribute('aria-keyshortcuts');
+    }
     frameNote.tabIndex = frameCompare.hidden && frameNote.scrollHeight > frameNote.clientHeight ? 0 : -1;
     const controlsHeight = viewer.querySelector('.frame-tools').offsetHeight + frameNote.parentElement.offsetHeight;
     const ratio = canvas.width / canvas.height;
@@ -882,6 +887,30 @@
   }
   framePrev.addEventListener('click', () => moveFrame(current.chapters[activeChapter - 1]));
   frameNext.addEventListener('click', () => moveFrame(current.chapters[activeChapter + 1]));
+  // At higher magnification, leave arrow keys and touch gestures to native panning.
+  viewer.addEventListener('keydown', event => {
+    if (magnification !== 1 || event.defaultPrevented || event.repeat || event.isComposing ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    (event.key === 'ArrowRight' ? frameNext : framePrev).click();
+  });
+  let swipeStart;
+  canvas.addEventListener('touchstart', event => {
+    swipeStart = magnification === 1 && event.touches.length === 1 ? event.touches[0] : null;
+  }, {passive: true});
+  canvas.addEventListener('touchcancel', () => { swipeStart = null; });
+  canvas.addEventListener('touchend', event => {
+    const start = swipeStart;
+    swipeStart = null;
+    if (!start || magnification !== 1 || event.touches.length || window.visualViewport?.scale > 1) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - start.clientX;
+    const dy = end.clientY - start.clientY;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > 2 * Math.abs(dy)) {
+      (dx < 0 ? frameNext : framePrev).click();
+    }
+  }, {passive: true});
   frameCompare.addEventListener('click', () => {
     const other = detailsAt(detailsAt(video.currentTime)?.compare);
     if (!other) return;

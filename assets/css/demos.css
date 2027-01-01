@@ -357,6 +357,7 @@ body:has(#frame-viewer[open]) { overflow: hidden; }
 .frame-note:focus-visible { outline-offset: -3px; }
 .frame-note strong { color: var(--accent-dark); }
 #frame-viewer .figure-stage > canvas { flex: none; margin: auto; cursor: zoom-in; }
+#frame-viewer .figure-stage > canvas:not(.enlarged) { touch-action: pan-y pinch-zoom; }
 #frame-viewer canvas.enlarged { cursor: grab; }
 #frame-viewer canvas.enlarged:active { cursor: grabbing; }
 @media (width < 496px) {
