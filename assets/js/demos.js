@@ -140,6 +140,12 @@
   function chapterImage(work, seconds) {
     return 'assets/media/scenes/' + work.id + '-' + seconds + '.webp';
   }
+  function loadingPoster(work, time) {
+    // Use exact chapter and comparison stills, never round an arbitrary shared time.
+    if (time === null || (time === 0 && !work.posterTime)) return work.poster;
+    const known = work.chapters.some(chapter => chapter.time === time) || demoFrameAt(work.id, time);
+    return known ? 'assets/media/moments/' + work.id + '-' + time + '.webp' : work.poster;
+  }
   researchDemos.forEach((work) => {
     const link = document.createElement('a');
     link.href = '#' + work.id;
@@ -399,18 +405,23 @@
     if (document.activeElement === retry) video.focus({preventScroll: true});
     error.hidden = true;
   }
-  function reloadVideo(time) {
+  function setPendingTime(work, time) {
     pendingTime = time;
+    posterTime = time === null ? work.posterTime ?? null : null;
+    video.poster = loadingPoster(work, time);
+  }
+  function reloadVideo(time) {
+    setPendingTime(current, time);
+    updateChapter();
     retry.setAttribute('aria-disabled', 'true');
     message.textContent = 'Loading video...';
-    updateChapter();
     video.preload = 'auto';
     video.load();
     watchBuffer();
   }
   retry.addEventListener('click', () => {
     if (retry.hasAttribute('aria-disabled')) return;
-    reloadVideo(pendingTime ?? video.currentTime);
+    reloadVideo(posterTime !== null ? null : pendingTime ?? video.currentTime);
     frameChapter();
   });
   let pendingInspection;
@@ -440,7 +451,10 @@
         active.getBoundingClientRect().bottom > innerHeight + 1) video.focus({preventScroll: true});
     if (!error.hidden || video.error) reloadVideo(time);
     else if (video.readyState >= 1) { video.currentTime = Math.min(time, video.duration); pendingTime = null; }
-    else pendingTime = time;
+    else {
+      setPendingTime(current, time);
+      updateChapter();
+    }
     if (opener) {
       watchBuffer();
       return;
@@ -539,8 +553,7 @@
     document.querySelector('.cite-dialog[open]')?.close();
     moment.hidden = qrButton.hidden = true;
     const showStart = previous?.atStart ?? (returning ? resume.atStart : validTime && !view);
-    pendingTime = time || sharedFrame || pendingCrop || (work.posterTime && showStart) ? time : null;
-    posterTime = pendingTime === null ? work.posterTime ?? null : null;
+    const targetTime = time || sharedFrame || pendingCrop || (work.posterTime && showStart) ? time : null;
     if (previous || returning || current !== work) {
       const rate = previous?.rate ?? (returning ? resume.rate : 1);
       video.defaultPlaybackRate = rate >= 0.25 && rate <= 2 ? rate : 1;
@@ -549,7 +562,9 @@
     const fields = {name: work.name, area: work.area, thesis: work.title, question: work.question, method: work.method, reading: work.reading, caveat: work.caveat, provenance: work.provenance};
     Object.entries(fields).forEach(([key, value]) => { document.querySelector(`#demo-${key}`).textContent = value; });
     document.title = `${work.name} Demo · Di Wen`;
-    video.poster = work.poster; video.src = work.video; video.preload = time || sharedFrame || pendingCrop ? 'auto' : 'metadata';
+    setPendingTime(work, targetTime);
+    video.src = work.video;
+    video.preload = time || sharedFrame || pendingCrop ? 'auto' : 'metadata';
     video.setAttribute('aria-label', `${work.name} research demonstration`);
     video.muted = true; video.loop = Boolean(work.comparison); video.load();
     syncSpeed();
