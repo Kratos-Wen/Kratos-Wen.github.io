@@ -433,10 +433,13 @@
       // Direct links still work when the browser restricts history changes.
     }
   }
+  function frameFocus() {
+    return [magnification, ...frameAnchor.map(n => n * 1000)];
+  }
   // Back/Forward can rebuild the document instead of restoring it from cache.
   function savePlayback() {
     if (!current || video.ended || video.error || video.readyState < 1) return;
-    const view = viewer.open && !video.seeking ? [magnification, ...frameAnchor.map(n => n * 1000)] : null;
+    const view = viewer.open && !video.seeking ? frameFocus() : null;
     // The viewer may have moved to another frame since the chapter button was pressed.
     const row = view && detailOpener?.closest('.chapter-list > div');
     const source = row ? {time: Number(row.dataset.time), region: detailOpener.dataset.view, notes: showNotes.checked} : null;
@@ -928,6 +931,8 @@
   inspect.addEventListener('click', () => {
     if (video.readyState < 2 || video.seeking || video.error) return;
     if (posterTime !== null) return seek(posterTime, inspect);
+    // Only the same paused frame retains a crop. Re-seeking at zero would clear it.
+    if (returnView && video.paused) return inspectFrame(frameFocus());
     video.pause();
     // With a poster, loadeddata can fire before the first frame is presented.
     if (!video.currentTime) {
