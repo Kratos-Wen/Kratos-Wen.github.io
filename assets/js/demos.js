@@ -174,7 +174,10 @@
     picker.setAttribute('aria-expanded', 'false');
   }
   picker.addEventListener('click', () => {
-    picker.setAttribute('aria-expanded', picker.getAttribute('aria-expanded') !== 'true');
+    const opening = picker.getAttribute('aria-expanded') !== 'true';
+    // The expanded directory can leave just a sliver of the video on screen.
+    if (opening && !video.paused) video.pause();
+    picker.setAttribute('aria-expanded', opening);
   });
   const directory = picker.parentElement;
   directory.addEventListener('keydown', event => {
@@ -474,7 +477,9 @@
     // The viewer may have moved to another frame since the chapter button was pressed.
     const row = view && detailOpener?.closest('.chapter-list > div');
     const source = row ? {time: Number(row.dataset.time), region: detailOpener.dataset.view, notes: showNotes.checked} : null;
-    markVisit({id: current.id, source, time: video.currentTime, atStart: video.currentTime === 0 && posterTime === null, rate: video.playbackRate, view, crop: pausedCrop()});
+    const fromPicker = document.activeElement === picker && picker.getAttribute('aria-expanded') === 'false';
+    markVisit({id: current.id, source, time: video.currentTime, atStart: video.currentTime === 0 && posterTime === null,
+      rate: video.playbackRate, view, crop: pausedCrop(), fromPicker});
   }
   window.addEventListener('pagehide', savePlayback);
   // A trip to a paper can discard the in-memory positions of earlier demos.
@@ -502,7 +507,7 @@
     const fromFooter = adjacent.contains(focus);
     if (visit) {
       // Neighbor links are rebuilt on every visit; remember the direction, not the node.
-      const returnFocus = fromFooter ? focus.rel : (focus === heading || focus === video ? focus.id : null);
+      const returnFocus = fromFooter ? focus.rel : ([picker, heading, video].includes(focus) ? focus.id : null);
       positions.set(visit, {work: current, time: pendingTime ?? video.currentTime, atStart: video.currentTime === 0 && posterTime === null, rate: video.playbackRate, returnFocus, crop: pausedCrop()});
     }
     if (previous) {
@@ -635,9 +640,11 @@
       workspace.hidden = false;
     }
     fitDirectory();
-    if (switching || (time && !previous && !returning)) {
+    // Back may restore the scroll offset of a long directory that is now collapsed.
+    const fromPicker = previous?.returnFocus === picker.id || (returning && resume.fromPicker);
+    if (switching || fromPicker || (time && !previous && !returning)) {
       const target = frameChapter(true);
-      if (fromFooter) target.focus({preventScroll: true});
+      if (fromFooter || fromPicker) target.focus({preventScroll: true});
     } else if (previous?.returnFocus) {
       const key = previous.returnFocus;
       const target = key === 'prev' || key === 'next'
