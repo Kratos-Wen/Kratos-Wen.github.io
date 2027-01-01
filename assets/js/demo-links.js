@@ -339,6 +339,7 @@ function setDemoMoment(link, work, position, label, action, comparison) {
     const input = section.querySelector('#resource-query');
     const clear = section.querySelector('.search-clear');
     const status = section.querySelector('#resource-count');
+    const share = section.querySelector('.chapters-qr');
     const groups = section.querySelectorAll('.resource-list');
     const normalize = normalizeResource;
     const compact = text => text.replaceAll(' ', '');
@@ -453,6 +454,32 @@ function setDemoMoment(link, work, position, label, action, comparison) {
     const strip = document.createElement('div');
     strip.className = 'project-scenes';
     strip.setAttribute('role', 'group');
+    let sharedProject;
+    share.addEventListener('click', () => {
+      const work = sharedProject;
+      if (!work) return;
+      const href = 'https://diwen.ai/?chapters=' + encodeURIComponent(work.id) + '#resources';
+      function selectLink() {
+        const field = document.createElement('input');
+        field.className = 'cite-url';
+        field.type = 'url';
+        field.value = href;
+        field.readOnly = true;
+        field.setAttribute('aria-label', work.name + ' demo chapters link to copy');
+        field.addEventListener('blur', () => field.remove(), {once: true});
+        share.parentElement.after(field);
+        field.focus();
+        field.select();
+      }
+      share.focus({preventScroll: true});
+      showPaperCode({
+        button: share, href, kind: 'Demo chapters', project: work.name,
+        label: work.task + ' \u00b7 ' + work.chapters.length + ' scenes',
+        isCurrent: () => sharedProject === work && document.activeElement === share,
+        onError: selectLink, selectLink
+      });
+    });
+
     let restoreDemo, resourceQuery = '';
     function filter() {
       strip.remove();
@@ -502,6 +529,13 @@ function setDemoMoment(link, work, position, label, action, comparison) {
         }
       }
 
+      sharedProject = strip.isConnected ? project : null;
+      share.hidden = !sharedProject || typeof showPaperCode !== 'function';
+      if (sharedProject) {
+        share.title = 'Share ' + sharedProject.name + ' demo chapters by QR code';
+        share.setAttribute('aria-label', share.title);
+      }
+
       // Keep the user's disclosure state intact while showing matches from the full list.
       if (words.length && more.contains(list)) more.after(list);
       if (!words.length && !more.contains(list)) more.append(list);
@@ -533,7 +567,11 @@ function setDemoMoment(link, work, position, label, action, comparison) {
 
     function remember(position) {
       try {
-        history.replaceState({...history.state, resourcesOpen: more.open, resourceQuery, resourceReturn: position}, '');
+        const url = new URL(location.href);
+        if (url.searchParams.has('chapters') && url.searchParams.get('chapters') !== sharedProject?.id) {
+          url.searchParams.delete('chapters');
+        }
+        history.replaceState({...history.state, resourcesOpen: more.open, resourceQuery, resourceReturn: position}, '', url);
       } catch {
         // The list remains searchable when history writes are restricted.
       }
@@ -604,7 +642,13 @@ function setDemoMoment(link, work, position, label, action, comparison) {
     });
     window.addEventListener('popstate', restore);
     window.addEventListener('hashchange', restore);
-    restore();
+    // Only resolve public demo IDs, never a pasted search string or citation notes.
+    const chapterId = new URLSearchParams(location.search).get('chapters');
+    const initial = location.hash === '#resources' && researchDemos.find(work => work.id === chapterId);
+    if (initial && history.state?.resourceQuery === undefined) {
+      input.value = initial.name;
+      update();
+    } else restore();
   }
 
   if (list?.childElementCount) {

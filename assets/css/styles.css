@@ -792,7 +792,20 @@ h3 {
 }
 
 .resource-tools .search-clear { flex-basis: 44px; height: 42px; }
-#resource-count:not(:empty) { margin-bottom: 0.75rem; }
+.resource-results {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.resource-results:has(#resource-count:not(:empty)) { margin-bottom: .75rem; }
+.resource-results .chapters-qr {
+  flex-basis: 44px;
+  height: 44px;
+  border-color: transparent;
+  scroll-margin-block: max(86px, 5rem) 12px;
+}
+.chapters-qr:hover { background: var(--surface-muted); }
 
 .resource-alternative {
   display: flex;
