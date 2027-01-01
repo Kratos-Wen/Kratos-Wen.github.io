@@ -74,6 +74,21 @@ for (const item of document.querySelectorAll('.publication[id], .paper-figure[da
   if (key) overviewPapers.set(slug, key);
 }
 
+// Match the papers listed in each homepage example, not every paper on the broader topic.
+const topicPapers = new Map([
+  ['research', ['impact2026']],
+  ['visual-grounding', ['egoproof2026', 'heir2026', 'rolo2026']],
+  ['structured-world-models', ['ocwm2026', 'provia2026']],
+  ['active-perception', ['inspect2026', 'visograsp2025', 'corefgs2026']]
+]);
+
+function topicSlug(input) {
+  // Leave the generic word "research" available for ordinary title searches.
+  const slug = input.trim().toLowerCase().replace(/\s+/g, '-');
+  if (/^what-changed-in-the-scene\??$/.test(slug)) return 'research';
+  if (slug !== 'research' && topicPapers.has(slug)) return slug;
+}
+
 const chaptersPath = work => '?chapters=' + encodeURIComponent(work.id) + '#resources';
 
 function chapterProject(url) {
@@ -95,8 +110,17 @@ function publisherQuery(value) {
     return value;
   }
   if (url.username || url.password) return value;
-  if (/^(?:www\.)?(?:diwen\.ai|kratos-wen\.github\.io)$/.test(url.host) &&
-      (url.pathname === '/' || url.pathname === '/index.html')) {
+  const ownSite = /^(?:www\.)?(?:diwen\.ai|kratos-wen\.github\.io)$/.test(url.host);
+  if (ownSite && url.pathname === '/publications.html' && url.hash.startsWith('#filter?')) {
+    const params = new URLSearchParams(url.hash.slice('#filter?'.length));
+    const query = params.get('q');
+    if (query && params.size === 1 && (topicSlug(query) ||
+        (query.startsWith('https://diwen.ai/#') && topicPapers.has(query.slice('https://diwen.ai/#'.length))))) {
+      return query;
+    }
+  }
+  if (ownSite && (url.pathname === '/' || url.pathname === '/index.html')) {
+    if (topicPapers.has(url.hash.slice(1))) return 'https://diwen.ai/' + url.hash;
     const project = chapterProject(url);
     if (project) return 'https://diwen.ai/' + chaptersPath(project);
     if (url.hash === '#motion-entry') {
@@ -156,6 +180,8 @@ function publisherQuery(value) {
 }
 
 function researchLink(input) {
+  const topic = topicPapers.get(topicSlug(input));
+  if (topic) return {topic};
   if (citationIndex) {
     const identifier = citationIdentifier(input);
     const id = citationIndex.get(identifier);
@@ -175,6 +201,8 @@ function researchLink(input) {
   if (url.pathname === '/publications.html' && url.hash) return publicationLink(url);
   if (typeof researchDemos === 'undefined') return;
   if (url.pathname === '/' || url.pathname === '/index.html') {
+    const papers = topicPapers.get(url.hash.slice(1));
+    if (papers) return {topic: papers};
     const project = chapterProject(url);
     if (project) return {id: project.key, work: project, chapters: true};
   }
@@ -422,7 +450,7 @@ function setDemoMoment(link, work, position, label, action, comparison) {
         if (prefix) indexPaper(prefix[1], id);
       }
       byTitle.sort((a, b) => b.title.length - a.title.length);
-      document.querySelectorAll('.news-list a[href^="publications.html#"], .research-papers a[href^="publications.html#"]').forEach(link => {
+      document.querySelectorAll('.news-list a[href^="publications.html#"], .research-papers span a[href^="publications.html#"]').forEach(link => {
         indexPaper(link.textContent, link.hash.slice(1));
       });
       researchDemos.forEach(work => indexPaper(work.name, work.key));
@@ -566,7 +594,8 @@ function setDemoMoment(link, work, position, label, action, comparison) {
       for (const {row, id, resources, types, projects, text, topic, summary, title, heading, key: titleKey} of rows) {
         const named = project?.key === id;
         const direct = named || terms.every(term => text.includes(term));
-        const matched = linked ? id === linked.id || resources.has(linked.resource)
+        const matched = linked?.topic ? linked.topic.includes(id)
+          : linked ? id === linked.id || resources.has(linked.resource)
           : exact ? titleKey === key
           : excerpt?.quoted ? excerpt.matches(title)
           : kinds.every(kind => types.has(kind)) && (named || projectTerms.every(term => projects.has(term))) &&

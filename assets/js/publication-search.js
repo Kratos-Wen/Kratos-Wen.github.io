@@ -206,6 +206,7 @@ let registerFigureSearch;
       const match = typeof researchLink === 'function' && researchLink(input);
       // Keep the existing publication arXiv and DOI match labels.
       if (!match || /^(arxiv|doi):/.test(match.identifier)) return;
+      if (match.topic) return match;
       const paper = papers.find(item => match.resource
         ? item.resourceKeys.has(match.resource) : item.element.id === match.id);
       if (!paper) return;
@@ -742,8 +743,9 @@ let registerFigureSearch;
       const reference = linked?.paper || citedPaper(input);
       showDemoPosition(linked);
       showFigurePosition(linked);
-      const excerpt = !reference && typeof titleExcerpt === 'function' ? titleExcerpt(input) : null;
-      const words = reference || excerpt?.quoted ? [] : terms(input);
+      const topic = linked?.topic;
+      const excerpt = !topic && !reference && typeof titleExcerpt === 'function' ? titleExcerpt(input) : null;
+      const words = topic || reference || excerpt?.quoted ? [] : terms(input);
       document.querySelectorAll('.citation-actions .resource-match').forEach(link => link.classList.remove('resource-match'));
       const kinds = new Set(words.filter(term => term.kind).map(term => term.kind));
       if (resource.value) kinds.add(resource.value);
@@ -756,7 +758,8 @@ let registerFigureSearch;
       const matchesByPaper = new Map();
       for (const paper of papers) {
         const hints = new Set();
-        const found = reference ? paper.title === reference.title
+        const found = topic ? topic.includes(paper.element.id)
+          : reference ? paper.title === reference.title
           : excerpt?.matches(paper.heading) || (!excerpt?.quoted && words.every(term => matches(paper, term, hints)));
         if (found) matchesByPaper.set(paper, {hints});
       }
@@ -765,7 +768,7 @@ let registerFigureSearch;
         matchesByPaper.get(paper).scenes = work.chapters.map(chapter => demoScene(work, chapter));
       }
       // Only fall back to a recorded scene if no citation matches the query.
-      if (!matchesByPaper.size && !reference && !excerpt && !input.startsWith('@') && typeof matchingDemoScenes === 'function') {
+      if (!matchesByPaper.size && !topic && !reference && !excerpt && !input.startsWith('@') && typeof matchingDemoScenes === 'function') {
         const isFilter = term => term.kind || term.authors || term.id || /^20\d{2}$/.test(term.word);
         const filters = words.filter(isFilter);
         const text = words.filter(term => !isFilter(term)).map(term => term.word).join(' ');

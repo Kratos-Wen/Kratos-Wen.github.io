@@ -1452,7 +1452,8 @@ if (collaborationForm && inquiryEmail) {
         const linked = typeof researchLink === "function" && researchLink(publisherQuery(input));
         const words = input.toLowerCase().match(/[\p{L}\p{N}+]+/gu) || [];
         const query = words.join("");
-        const results = linked?.id ? papers.filter(item => item.key === linked.id)
+        const results = linked?.topic ? papers.filter(item => linked.topic.includes(item.key))
+          : linked?.id ? papers.filter(item => item.key === linked.id)
           : papers.filter(item => words.every(word => item.text.includes(word)));
         results.sort((a, b) => Number(b.name === query) - Number(a.name === query));
         matches.replaceChildren(...results.map(item => {
