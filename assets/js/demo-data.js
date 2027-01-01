@@ -57,6 +57,7 @@ const researchDemos = [
     resourceSummary: 'Action-guided video segmentation with noisy labels',
     video: 'assets/media/segment-to-act.mp4', duration: 48, poster: 'assets/media/segment-to-act-poster.jpg',
     chapters: [
+      {time: 0, label: 'Two sources of noise', detail: 'In the dishwashing example, the left panel changes a word in the prompt. The right panel changes the mask instead.'},
       {time: 3, label: 'Noise-60 comparison', detail: 'The source compares GCE, Co-teaching, and APL on the same action-conditioned frames.'},
       {time: 21, label: 'Mask-15 comparison', detail: 'PMHM appears alongside the baselines under perturbed-mask supervision.'},
       {time: 33, label: 'Mask-21 comparison', detail: 'The condition changes again; inspect foreground coverage and leakage separately.'}
@@ -78,6 +79,7 @@ const researchDemos = [
     resourceSummary: 'Interactive correction of action boundaries',
     video: 'assets/media/impact-scribe.mp4', duration: 34, poster: 'assets/media/impact-scribe-poster.jpg',
     chapters: [
+      {time: 0, label: 'Action timeline', detail: 'Each colored block marks one action in the assembly video. The boundary between blocks marks when the action changes.'},
       {time: 2.8, label: 'A proposed boundary', detail: 'The highlighted suggestion connects a point on the timeline with an accept-or-revise decision.'},
       {time: 9, label: 'Revise the segmentation', detail: 'The annotation changes through local edits and merging.'},
       {time: 15.3, label: 'An accepted correction', detail: 'The accepted marker records a confirmed boundary in the sequence.'},
@@ -100,6 +102,7 @@ const researchDemos = [
     resourceSummary: 'Hand-object event annotation in first-person video',
     video: 'assets/media/impact-hoi.mp4', duration: 107, poster: 'assets/media/impact-hoi-poster.jpg',
     chapters: [
+      {time: 0, label: 'Separate hand timelines', detail: 'The first event appears on the lower track for the right hand. The upper track for the left hand stays empty.'},
       {time: 14.4, label: 'Anchor the event onset', detail: 'An event is created for the right hand before all semantic fields are complete.'},
       {time: 28.6, label: 'Complete an event', detail: 'The interface displays a confirmed pick-up event with its object label.'},
       {time: 43, label: 'Ground the object', detail: 'The event is associated with a visible object region while the other hand keeps its own timeline.'},
@@ -122,6 +125,7 @@ const researchDemos = [
     resourceSummary: 'Checking and revising claims about long videos',
     video: 'assets/media/impact-cycle.mp4', duration: 49, poster: 'assets/media/impact-cycle-poster.jpg',
     chapters: [
+      {time: 0, label: 'From frame to graph', detail: 'Boxes appear around people and objects in the living room on the left. The right panel lists their relationships.'},
       {time: 15, label: 'Ground a graph element', detail: 'A selected region connects an object in the video to its semantic representation.'},
       {time: 27, label: 'Inspect validation evidence', detail: 'Dialogue, question-answer details, and validation summaries are shown together.'},
       {time: 45, label: 'Multi-turn verification', detail: 'The interface presents multiple questions about an object or relation.'}
@@ -141,6 +145,7 @@ const researchDemos = [
     paper: 'https://arxiv.org/abs/2609.20586',
     video: 'assets/media/coref-gs.mp4', duration: 84, poster: 'assets/media/coref-gs-poster.jpg',
     chapters: [
+      {time: 0, label: 'Viewpoint and reference', detail: 'Which sofa is "in the back"? The middle diagram shows how the second robot helps locate it from the first robot\'s viewpoint.'},
       {time: 12.5, label: 'Complementary real views', detail: 'Two robots observe different regions of the same physical environment.'},
       {time: 25, label: 'Simulation setting', detail: 'The source explicitly separates the simulated scene from the real-world example.'},
       {time: 50, label: 'Temporal calibration', detail: 'Synchronization precedes interpreting measurements in a shared frame.'},
@@ -184,6 +189,7 @@ const researchDemos = [
     resourceSummary: 'Locating objects in panoramic views from language',
     video: 'assets/media/rolo.mp4', duration: 110, poster: 'assets/media/rolo-poster.jpg',
     chapters: [
+      {time: 0, label: 'The green cabinet', detail: 'Which pixels in the parking garage panorama match the phrase "the green cabinet"?'},
       {time: 22, label: 'Panoramic reference', detail: 'The output highlights the green cabinet in red inside the white box.'},
       {time: 52, label: 'Physical target acquisition', detail: 'The robot demonstration retains the reference to the green cabinet.'},
       {time: 67, label: 'Relational description', detail: 'A chair is specified by color and its position relative to a window.'},

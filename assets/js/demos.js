@@ -133,10 +133,6 @@
     return time;
   }
   researchDemos.forEach((work) => {
-    // Use the existing reading guide for the interval before the first timestamp.
-    if (work.chapters[0]?.time > 0) {
-      work.chapters.unshift({time: 0, label: 'Overview', detail: work.reading});
-    }
     const link = document.createElement('a');
     link.href = '#' + work.id;
     const name = document.createElement('strong');
