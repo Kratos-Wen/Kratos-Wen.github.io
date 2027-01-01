@@ -25,7 +25,7 @@
     <link rel="canonical" href="https://diwen.ai/" />
     <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="256x256" />
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
-    <link rel="stylesheet" href="assets/css/styles.css?v=472" />
+    <link rel="stylesheet" href="assets/css/styles.css?v=475" />
     <link rel="stylesheet" href="assets/css/motion.css?v=439" />
   </head>
   <body>
@@ -217,8 +217,8 @@
               </a>
             </div>
           </article>
-          <article class="interest">
-            <h3>Structured World Models</h3>
+          <article class="interest" id="structured-world-models" aria-labelledby="world-title">
+            <h3 id="world-title">Structured World Models</h3>
             <p>
               OCWM tracks changes in object configuration.
               PROVIA tracks actions and task progress separately to <a class="research-evidence" href="demos.html#provia&amp;t=6.7&amp;view=2,748,281" aria-label="Flag mistakes: see PROVIA cross the alarm threshold at 0:06.7">flag mistakes</a>.
@@ -231,13 +231,16 @@
               </span>
             </p>
             <div class="research-clip">
-              <a class="clip-play" href="demos.html#provia&amp;t=6.7" aria-label="PROVIA demo at 6.7 seconds: Red triangles mark the model's alarms">
-                <img src="assets/media/provia-alarm.webp" width="504" height="180" alt="" loading="lazy" decoding="async" />
+              <a class="clip-play" href="demos.html#provia&amp;t=6.7" aria-label="PROVIA demo at 6.7 seconds: Red triangles mark two alarms above the dashed threshold">
+                <span class="alarm-preview">
+                  <img src="assets/media/provia-alarm.webp" width="504" height="180" alt="" loading="lazy" decoding="async" />
+                  <img src="assets/media/provia-alarm.webp" width="504" height="180" alt="" loading="lazy" decoding="async" />
+                </span>
                 <span><img src="assets/icons/play.svg" width="15" height="15" alt="" />PROVIA <span>0:06.7</span></span>
               </a>
-              <a class="clip-detail" href="demos.html#provia&amp;t=6.7&amp;view=4,618,618" aria-label="Red triangles mark the model's alarms. Enlarge detail in PROVIA">
+              <a class="clip-detail" href="demos.html#provia&amp;t=6.7&amp;view=4,618,618" aria-label="Two alarms above the dashed threshold. Enlarge the red triangles in PROVIA">
                 <img src="assets/icons/zoom-in.svg" width="16" height="16" alt="" />
-                Red triangles mark the model's alarms
+                Two alarms above the dashed threshold
               </a>
             </div>
           </article>
@@ -983,7 +986,7 @@
 
     <script>
       // Reach static research anchors before the rest of the homepage scripts load.
-      if ((location.hash === "#research" || location.hash === "#active-perception") &&
+      if (["#research", "#structured-world-models", "#active-perception"].includes(location.hash) &&
           !window.scrollY && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
         document.getElementById(location.hash.slice(1)).scrollIntoView({ behavior: "instant" });
       }

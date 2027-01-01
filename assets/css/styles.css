@@ -1261,14 +1261,45 @@ h3 {
   line-height: 1.4;
 }
 
-.clip-play > img {
+.clip-play > img,
+.alarm-preview img {
   width: 100%;
   height: auto;
   aspect-ratio: 14 / 5;
   object-fit: contain;
 }
 
-.clip-play > span {
+/* Enlarge only the plot (the rightmost 162 of 504 pixels), keeping the action in view. */
+.alarm-preview {
+  display: block;
+  position: relative;
+  overflow: clip;
+}
+
+.alarm-preview img + img {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 67.86%);
+  transform-origin: 100% 20%;
+  transform: var(--plot-zoom, none);
+  transition: transform 180ms ease-out;
+}
+
+.interest:has(:is(.research-evidence, .clip-detail, .clip-play):focus-visible) .alarm-preview {
+  --plot-zoom: scale(1.7);
+}
+
+@media (hover: hover) {
+  .interest:has(:is(.research-evidence, .clip-detail, .clip-play):hover) .alarm-preview {
+    --plot-zoom: scale(1.7);
+  }
+}
+
+@media (hover: none) {
+  .alarm-preview { --plot-zoom: scale(1.7); }
+}
+
+.clip-play > span:not(.alarm-preview) {
   display: flex;
   align-items: center;
   gap: 6px;
