@@ -136,7 +136,7 @@ img {
   text-decoration: none;
 }
 
-.nav-menu { display: none; }
+.nav-menu, .nav-topics { display: none; }
 .nav-toggle::-webkit-details-marker { display: none; }
 .nav-toggle {
   display: inline-flex;
@@ -4018,6 +4018,44 @@ body.figure-open {
     border-radius: 4px;
   }
 
+  .nav-menu[open] + .nav-links:has(.nav-topics) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nav-links:has(.nav-topics) > a {
+    padding: 4px 10px;
+    line-height: 1.3;
+  }
+
+  .nav-links:has(.nav-topics) > a:first-child {
+    grid-column: 1 / -1;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .nav-topics {
+    display: grid;
+    grid-column: 1 / -1;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+    gap: 4px;
+  }
+
+  .nav-topics a {
+    gap: 12px;
+    color: var(--accent-dark);
+    font-weight: 600;
+    line-height: 1.3;
+    padding-block: 4px;
+  }
+
+  .nav-topics img {
+    width: 84px;
+    height: 30px;
+    object-fit: contain;
+    flex: none;
+  }
+
   .nav-links a:hover { background: var(--surface-muted); }
 
   .nav-links a[aria-current] {
@@ -4030,6 +4068,26 @@ body.figure-open {
 
 @media (min-width: 20em) {
   .nav-menu[open] + .nav-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container navigation (width >= 32rem) {
+  .nav-menu[open] + .nav-links:has(.nav-topics) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .nav-topics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .nav-topics a { flex-direction: column; text-align: center; gap: 6px; }
+  .nav-topics img { width: 112px; height: 40px; }
+}
+
+@media (max-height: 460px) {
+  @container navigation (width >= 28rem) {
+    .nav-menu[open] + .nav-links:has(.nav-topics) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: 0;
+      padding-block: 4px;
+    }
+    .nav-topics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .nav-topics a { flex-direction: column; text-align: center; gap: 4px; padding-inline: 4px; }
+    .nav-topics img { width: 84px; height: 30px; }
+  }
 }
 
 @media (max-width: 860px) {

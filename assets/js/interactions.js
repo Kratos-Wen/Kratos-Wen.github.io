@@ -97,6 +97,8 @@ const siteIcon = (name) => `<img class="ui-icon" src="assets/icons/${name}.svg" 
   }
 
   if (sections.length) {
+    const topics = document.querySelector('.nav-topics');
+    const toggle = document.querySelector('.nav-toggle');
     const query = document.querySelector('#resource-query');
     const resources = sections.find(item => item.link.hash === '#resources');
     let current;
@@ -107,7 +109,10 @@ const siteIcon = (name) => `<img class="ui-icon" src="assets/icons/${name}.svg" 
       pending = false;
       const atEnd = document.documentElement.scrollHeight - scrollY <= innerHeight + 1;
       let next = atEnd ? sections.at(-1).link : null;
+      // Only the compact menu lists individual topics; desktop keeps Research active.
+      const inline = topics && !toggle.getClientRects().length;
       for (const {link, section} of sections) {
+        if (inline && topics.contains(link)) continue;
         // Use the same offset as native fragment navigation, including subpixel rounding.
         const margin = parseFloat(getComputedStyle(section).scrollMarginTop);
         const top = section.getBoundingClientRect().top;
