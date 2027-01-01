@@ -225,6 +225,10 @@
     }
     note.append(text);
   }
+  // A poster can preview a later chapter. Its links must seek to the pictured frame.
+  function captionAt(time) {
+    return detailsAt(time === 0 ? current.posterTime ?? 0 : time);
+  }
   function detailCaption(details) {
     const caption = document.createElement('span');
     caption.className = 'detail-caption';
@@ -233,16 +237,17 @@
       button.type = 'button';
       button.textContent = text;
       button.title = 'Zoom in on ' + text;
+      button.dataset.view = view;
       button.setAttribute('aria-haspopup', 'dialog');
       button.setAttribute('aria-controls', viewer.id);
       const icon = inspect.querySelector('img').cloneNode();
       icon.width = icon.height = 15;
       button.prepend(icon);
       button.addEventListener('click', () => {
-        if (video.readyState < 2 || video.seeking || video.error || !video.paused || video.currentTime !== details.time) return;
+        if (video.readyState < 2 || video.seeking || video.error || !video.paused || captionAt(video.currentTime) !== details) return;
         const focus = view.split(',').map(Number);
         // A poster can still be showing at 0:00. Wait for the first decoded frame.
-        if (details.time === 0) return seek(0, button, focus);
+        if (video.currentTime === 0) return seek(details.time, button, focus);
         detailOpener = button;
         inspectFrame(focus);
       });
@@ -259,7 +264,7 @@
     const description = document.createElement('span');
     description.id = note.id + '-text';
     description.textContent = text;
-    const details = detailsAt(time);
+    const details = captionAt(time);
     if (details?.caption && viewer.showModal) {
       note.classList.add('with-details');
       const plain = document.createElement('span');
@@ -281,7 +286,7 @@
       ? publicationHref(0, '') : publicationHref(start, returnView);
     if (clock.textContent !== label) clock.textContent = label;
     const found = current.chapters.findLastIndex((chapter) => seconds >= chapter.time);
-    const showDetails = video.paused && Boolean(detailsAt(seconds)?.caption) &&
+    const showDetails = video.paused && Boolean(captionAt(seconds)?.caption) &&
       !video.seeking && video.readyState >= 2 && !video.error;
     notes.classList.toggle('has-details', showDetails);
     if (found === activeChapter) return;
@@ -815,8 +820,12 @@
         const frame = video.getBoundingClientRect();
         if (frame.top < headerInset() || frame.bottom > innerHeight) frameChapter(true);
         // Native focus restoration can finish before close fires and the reader may already have tabbed on.
+        // A poster link may have moved playback to another chapter with the same caption.
+        const visibleLink = detailOpener?.dataset.view && notes.querySelector(
+          '.chapter-detail:not([hidden]) button[data-view="' + detailOpener.dataset.view + '"]'
+        );
         const opener = notes.contains(document.activeElement) ? document.activeElement
-          : detailOpener && notes.classList.contains('has-details') ? detailOpener : inspect;
+          : notes.classList.contains('has-details') && visibleLink ? visibleLink : inspect;
         const button = opener.getBoundingClientRect();
         const returnToButton = !fromSharedView && button.top >= headerInset() && button.bottom <= innerHeight;
         (returnToButton ? opener : video).focus({preventScroll: true});
@@ -1053,7 +1062,9 @@
   document.addEventListener('DOMContentLoaded', updateQrButton);
   qrButton.addEventListener('click', () => showQr());
   qrCopy.addEventListener('click', () => copyLink(undefined, qrLink.href));
+  let qrTrigger;
   function showQr(frame) {
+    qrTrigger = frame ? frameQr : qrButton;
     video.pause();
     const seconds = frame?.time ?? pendingTime ?? video.currentTime;
     const position = demoPosition(current.id, seconds);
@@ -1086,8 +1097,8 @@
     if (card.open) return;
     token++;
     clearFeedback();
-    const trigger = viewer.open ? frameQr : qrButton;
-    if (!trigger.hidden) trigger.focus({preventScroll: true});
+    // Both dialogs may already be closed after two quick presses of Escape.
+    if (qrTrigger?.getClientRects().length) qrTrigger.focus({preventScroll: true});
   });
   card.addEventListener('click', event => {
     if (event.target !== card) return;

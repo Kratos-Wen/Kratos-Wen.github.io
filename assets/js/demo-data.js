@@ -143,9 +143,10 @@ const researchDemos = [
     source: 'https://github.com/ruojiruoli17/CoRef-GS#demo',
     paperTitle: 'CoRef-GS: Cooperative Referring Gaussian Splatting for Multi-Agent Scene Understanding',
     paper: 'https://arxiv.org/abs/2609.20586',
-    video: 'assets/media/coref-gs.mp4', duration: 84, poster: 'assets/media/coref-gs-poster.jpg',
+    video: 'assets/media/coref-gs.mp4', duration: 84, poster: 'assets/media/coref-gs-opening.webp', posterTime: 2,
     chapters: [
-      {time: 0, label: 'Viewpoint and reference', detail: 'Which sofa is "in the back"? The middle diagram shows how the second robot helps locate it from the first robot\'s viewpoint.'},
+      {time: 0, label: 'Cooperative referring', detail: 'How can two robots use different views of a room to locate the same object?'},
+      {time: 2, label: 'The sofa in the back', detail: '"In the back" depends on where the robot stands. After map alignment, the red overlay marks the sofa in the querying robot\'s view.'},
       {time: 12.5, label: 'Complementary real views', detail: 'Two robots observe different regions of the same physical environment.'},
       {time: 25, label: 'Simulation setting', detail: 'The source explicitly separates the simulated scene from the real-world example.'},
       {time: 50, label: 'Temporal calibration', detail: 'Synchronization precedes interpreting measurements in a shared frame.'},
@@ -253,6 +254,15 @@ const demoFrameDetails = [
     views: [
       ['Input', 'Green cabinet', '4,139,330'],
       ['Output', 'White box', '4,634,729']
+    ]
+  },
+  {
+    id: 'coref-gs', time: 2,
+    caption: ['At 0:02, compare ', 'the request', ' for "the sofa in the back" with ', 'the marked sofa', ' after map alignment.'],
+    viewHeights: [112, 128],
+    views: [
+      ['Request', 'Before alignment', '4,595,371'],
+      ['Target', 'Aligned views', '4,595,531']
     ]
   },
   {
