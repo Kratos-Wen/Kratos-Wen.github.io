@@ -180,8 +180,8 @@ function publisherQuery(value) {
 }
 
 function researchLink(input) {
-  const topic = topicPapers.get(topicSlug(input));
-  if (topic) return {topic};
+  const slug = topicSlug(input);
+  if (slug) return {topic: topicPapers.get(slug), slug};
   if (citationIndex) {
     const identifier = citationIdentifier(input);
     const id = citationIndex.get(identifier);
@@ -202,7 +202,7 @@ function researchLink(input) {
   if (typeof researchDemos === 'undefined') return;
   if (url.pathname === '/' || url.pathname === '/index.html') {
     const papers = topicPapers.get(url.hash.slice(1));
-    if (papers) return {topic: papers};
+    if (papers) return {topic: papers, slug: url.hash.slice(1)};
     const project = chapterProject(url);
     if (project) return {id: project.key, work: project, chapters: true};
   }

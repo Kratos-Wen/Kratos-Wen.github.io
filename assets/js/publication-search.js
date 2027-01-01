@@ -726,6 +726,32 @@ let registerFigureSearch;
       }
     }
 
+    // Topic results are the homepage selection, not a full-text match.
+    const examples = new Map([
+      ['research', ['impact2026', 'IMPACT', 'Hand actions and component states', 'impact-6']],
+      ['visual-grounding', ['rolo2026', 'Visual Grounding selection', 'ROLO: finding the green cabinet', 'rolo-pair-22']],
+      ['structured-world-models', ['provia2026', 'Structured World Models selection', 'PROVIA: detecting step errors', 'provia-alarm']],
+      ['active-perception', ['corefgs2026', 'Active Perception selection', 'CoRef-GS: aligning local maps', 'coref-maps-75']]
+    ]);
+    const example = document.createElement('a');
+    example.className = 'topic-example';
+    example.hidden = true;
+    tools.after(example);
+    function showExample(slug) {
+      const details = examples.get(slug);
+      // A year or resource filter can remove the illustrated paper.
+      const row = details && document.getElementById(details[0]);
+      example.hidden = !row || row.hidden;
+      if (example.hidden || example.hash === '#' + slug) return;
+      const [, topic, caption, image] = details;
+      example.href = 'index.html#' + slug;
+      example.setAttribute('aria-label', topic + '. View homepage example: ' + caption);
+      example.innerHTML = '<img alt=""><span><strong></strong><span></span></span>' + siteIcon('chevron-right');
+      example.querySelector('img').src = 'assets/media/' + image + '.webp';
+      example.querySelector('strong').textContent = topic;
+      example.querySelector('span span').textContent = caption;
+    }
+
     function updateCount() {
       count.textContent = visible === total ? `${total} entries` : `${visible} of ${total}`;
       if (visible !== total) {
@@ -862,6 +888,7 @@ let registerFigureSearch;
       download.setAttribute('aria-label', download.title);
       share.disabled = !visible || !(input || year.value || resource.value || firstAuthor.checked);
       updateCount();
+      showExample(linked?.slug);
       empty.hidden = visible > 0;
       if (!visible) showAlternatives(alternatives, sameYear, allYears, otherPositions);
       else empty.replaceChildren();
