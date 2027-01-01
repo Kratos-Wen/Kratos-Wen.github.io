@@ -830,6 +830,27 @@ function citationDoi(key) {
   return citations[key]?.bibtex.match(/^\s*doi=\{(10\.\d{4,9}\/[^\s}]+)\}/m)?.[1];
 }
 
+function expandVenueQuery(value, venueCodes, classifiedVenues) {
+  // Expand venue shorthand only, keeping project names and identifiers intact.
+  function expandVenue(match, space, code, year) {
+    return venueCodes.has(code) ? space + code + ' 20' + year : match;
+  }
+
+  function expandWorkshop(match, space, code, year) {
+    if (!classifiedVenues.has(code.toUpperCase())) return match;
+    return space + code + ' workshop' + (year ? ' 20' + year : '');
+  }
+
+  return value
+    .replace(/(^|\s)workshops(?=\s|$)/g, '$1workshop')
+    .replace(/(^|\s)acm-?mm(?=$|[\s'\u2019\d-])/g, '$1acm mm')
+    .replace(/(^|\s)([a-z]+)\s*['\u2019-]?(?:20)?(\d{2})(?=\s|$)/g, expandVenue)
+    // Expand ECCVW, ICRA W '25 and ICRA2026W only for known venues.
+    .replace(/(^|\s)([a-z]+)[-\s]?w\s*['\u2019-]?(?:20)?(\d{2})(?=\s|$)/g, expandWorkshop)
+    .replace(/(^|\s)([a-z]+)\s*['\u2019-]?(?:20)?(\d{2})w(?=\s|$)/g, expandWorkshop)
+    .replace(/(^|\s)([a-z]+)-?w(?=\s|$)/g, (match, space, code) => expandWorkshop(match, space, code));
+}
+
 // The site's BibTeX templates use either one or two pairs of braces for titles.
 function citationTitle(key) {
   // BibTeX case protection is not part of the title displayed on the site.
@@ -1499,28 +1520,77 @@ if (collaborationForm && inquiryEmail) {
       const status = picker.querySelector('[role="status"]');
       const matches = picker.querySelector(".paper-matches");
       const normalize = value => value.toLowerCase().replace(/[^\p{L}\p{N}+]/gu, "");
+      // Match the published year, not the preprint year embedded in some archive keys.
+      const venueNames = new Map([
+        ["Advances in Neural Information Processing Systems", "NeurIPS"],
+        ["European Conference on Computer Vision", "ECCV"],
+        ["International Conference on Learning Representations", "ICLR"],
+        ["International Journal of Computer Vision", "IJCV"],
+        ["IEEE/RSJ International Conference on Intelligent Robots and Systems", "IROS"],
+        ["IEEE International Conference on Systems, Man, and Cybernetics", "SMC"]
+      ]);
+      const venueCodes = new Set();
+      const classifiedVenues = new Set();
+      function publicationInfo({bibtex}) {
+        const fields = Object.fromEntries([...bibtex.matchAll(/^\s*(\w+)=\{(.+)\},?$/gm)]
+          .map(([, key, value]) => [key, value.replace(/[{}]/g, "")]));
+        const {year, note = ""} = fields;
+        const venue = fields.booktitle || fields.journal || fields.howpublished || "";
+        const workshop = /\bWorkshop\b/.test(venue);
+        const code = workshop ? venue.match(/\b(?:ICRA|ECCV|BIBM)\b/)?.[0]
+          : venueNames.get(venue) || venue.match(/\((\w+)\)$/)?.[1] ||
+            (venue.includes("ACM International Conference on Multimedia") ? "MM" : venue.includes("AAAI") ? "AAAI" : "");
+        if (workshop && code) classifiedVenues.add(code);
+        const source = code === "MM" ? "ACM Multimedia" : code || venue || fields.archivePrefix ||
+          (note.includes("KITopen") ? "KITopen preprint" : "");
+        const presentation = note.match(/presented at ([A-Z]+) \d{4}/)?.[1];
+        const status = note.startsWith("Withdrawn") ? "Withdrawn" : note === "Accepted" ? "Accepted"
+          : presentation ? "Presented at " + presentation : "";
+        const event = workshop && venue.match(/\(([A-Z]+)\)/)?.[1];
+        const info = [event, source, workshop && "Workshop", year, status && "· " + status].filter(Boolean).join(" ");
+        const terms = new Set(info.toLowerCase().match(/[a-z]+/g));
+        for (const name of [code, event, presentation]) {
+          if (!name) continue;
+          venueCodes.add(name.toLowerCase());
+          terms.add(name.toLowerCase());
+        }
+        return {info, terms, workshop, year};
+      }
+
       const papers = Object.keys(citations).map(key => {
         const title = citationTitle(key);
         const alias = aliases[key];
         const label = alias ? alias + " · " + title : title;
-        return {key, label, name: normalize(paperName(key, title)), text: normalize(label)};
+        return {key, label, name: normalize(paperName(key, title)), text: normalize(label), ...publicationInfo(citations[key])};
       });
 
       function filterPapers() {
         const input = search.value.trim();
         // Resolve only public archive keys and demo coordinates.
         const linked = typeof researchLink === "function" && researchLink(publisherQuery(input));
-        const words = input.toLowerCase().match(/[\p{L}\p{N}+]+/gu) || [];
+        const expanded = expandVenueQuery(input.toLowerCase(), venueCodes, classifiedVenues);
+        const words = expanded.match(/[\p{L}\p{N}+]+/gu) || [];
         const query = words.join("");
+        const venue = words.find(word => venueCodes.has(word));
+        const track = words.some(word => classifiedVenues.has(word.toUpperCase()));
         const results = linked?.topic ? papers.filter(item => linked.topic.includes(item.key))
           : linked?.id ? papers.filter(item => item.key === linked.id)
-          : papers.filter(item => words.every(word => item.text.includes(word)));
-        results.sort((a, b) => Number(b.name === query) - Number(a.name === query));
+          : papers.filter(item => words.every(word => {
+            if (venueCodes.has(word)) return item.terms.has(word);
+            if (/^20\d{2}$/.test(word)) return item.year === word;
+            if (word === "workshop" || (track && word === "w")) return item.workshop;
+            if (track && words.includes("main") && ["main", "track", "conference"].includes(word)) return !item.workshop;
+            return item.text.includes(word) || item.terms.has(word);
+          }));
+        results.sort((a, b) => Number(b.name === query) - Number(a.name === query) ||
+          (venue ? Number(a.workshop) - Number(b.workshop) : 0));
         const clip = demoReference(linked);
         matches.replaceChildren(...results.map(item => {
           const button = document.createElement("button");
           button.type = "button";
-          button.textContent = clip ? clip.label + " · " + item.label : item.label;
+          const source = document.createElement("span");
+          source.textContent = item.info;
+          button.append(source, " ", clip ? clip.label + " · " + item.label : item.label);
           if (item !== results[0]) button.tabIndex = -1;
           button.addEventListener("click", () => {
             choosePaper(item.key, clip);

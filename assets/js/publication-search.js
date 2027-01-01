@@ -507,16 +507,6 @@ let registerFigureSearch;
     });
     count.tabIndex = -1;
     const longestName = Math.max(0, ...[...names.keys()].map(name => name.split(' ').length));
-    // Expand venue shorthand only, keeping project names and identifiers intact.
-    function expandVenue(match, space, code, year) {
-      return venueCodes.has(code) ? space + code + ' 20' + year : match;
-    }
-
-    function expandWorkshop(match, space, code, year) {
-      if (!classifiedVenues.has(code.toUpperCase())) return match;
-      return space + code + ' workshop' + (year ? ' 20' + year : '');
-    }
-
     // A truncated citation gives an ordered prefix, unlike an ordinary coauthor search.
     function citationAuthors(value, inCluster = false) {
       const match = /(?:\.\.\.|\bet\s+al\.?)(?:(?:,\s*|\s+)\(?(20\d{2})\)?\.?)?$/.exec(value);
@@ -565,14 +555,9 @@ let registerFigureSearch;
     function terms(value) {
       const byline = inlineCitation(value);
       if (byline) return byline;
-      const words = value.replace(/\b(arxiv|doi):\s+(?=\d)/g, '$1:')
-        .replace(/(^|\s)workshops(?=\s|$)/g, '$1workshop')
-        .replace(/(^|\s)acm-?mm(?=$|[\s'\u2019\d-])/g, '$1acm mm')
-        .replace(/(^|\s)([a-z]+)\s*['\u2019-]?(?:20)?(\d{2})(?=\s|$)/g, expandVenue)
-        // Expand ECCVW, ICRA W '25 and ICRA2026W only for known venues.
-        .replace(/(^|\s)([a-z]+)[-\s]?w\s*['\u2019-]?(?:20)?(\d{2})(?=\s|$)/g, expandWorkshop)
-        .replace(/(^|\s)([a-z]+)\s*['\u2019-]?(?:20)?(\d{2})w(?=\s|$)/g, expandWorkshop)
-        .replace(/(^|\s)([a-z]+)-?w(?=\s|$)/g, (match, space, code) => expandWorkshop(match, space, code))
+      const input = value.replace(/\b(arxiv|doi):\s+(?=\d)/g, '$1:');
+      const expanded = typeof expandVenueQuery === 'function' ? expandVenueQuery(input, venueCodes, classifiedVenues) : input;
+      const words = expanded
         .replace(/(?:^|\s)(?:[a-z]\.)+(?=[a-z])/g, initials => initials.replaceAll('.', '. '))
         .split(/\s+/).filter(Boolean);
       // Prefer "IMPACT HOI" to separate matches for "IMPACT" and "HOI".

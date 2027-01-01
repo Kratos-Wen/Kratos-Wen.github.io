@@ -1918,6 +1918,12 @@ h3 {
   line-height: 1.45;
 }
 
+.paper-matches button span {
+  display: block;
+  font-size: .875rem;
+  color: var(--muted);
+}
+
 .paper-matches button:is(:hover, :focus-visible) {
   background: var(--surface-muted);
   outline-offset: -2px;
