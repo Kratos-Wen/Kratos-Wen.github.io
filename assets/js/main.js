@@ -964,13 +964,13 @@ if (citeButtons.length) {
       await loadQr();
       if (!isCurrent()) return;
       const title = code.querySelector("a");
-      title.textContent = label;
       title.target = selectLink ? "_blank" : "_self";
       title.rel = "noopener";
       code.querySelector("h2").textContent = project || kind;
       code.querySelector("form button").setAttribute("aria-label", "Close " + kind.toLowerCase() + " QR code");
       const canvas = code.querySelector("canvas");
-      function draw(name, target) {
+      function draw(name, target, caption = label) {
+        title.textContent = caption;
         const description = name.endsWith("PDF") ? name : name.toLowerCase();
         QrCreator.render({
           text: target, size: 820, quiet: 4, radius: 0, ecLevel: "M", background: "#fff"
@@ -984,7 +984,7 @@ if (citeButtons.length) {
       destinations.replaceChildren();
       destinations.hidden = !resources.length;
       if (resources.length) {
-        for (const [name, target] of [[kind, href], ...resources]) {
+        for (const [name, target, caption] of [[kind, href], ...resources]) {
           const option = document.createElement("label");
           const radio = document.createElement("input");
           radio.type = "radio";
@@ -997,7 +997,7 @@ if (citeButtons.length) {
             copyButtons.forEach(control => control.removeAttribute("aria-disabled"));
             clearTimeout(resetTimer);
             resetCodeCopy();
-            draw(name, target);
+            draw(name, target, caption);
           });
           option.append(radio, name === "Publication" ? "Entry" : name);
           destinations.append(option);
@@ -1048,15 +1048,11 @@ if (citeButtons.length) {
   });
 
   // Standalone share buttons use the same destinations and manual copy fallback.
-  createPaperShare = (cite, row, project) => {
-    const key = cite.dataset.citeKey;
-    const label = citationTitle(key);
-    const kind = project ? "Overview" : "Publication";
-    const href = project ? "https://diwen.ai/#" + row.closest(".publication").id
-      : "https://diwen.ai/publications.html#" + key;
+  function createShare(row, {project, label, kind, href, className, resources}) {
     const share = qr.cloneNode(true);
-    share.className = project ? "icon-button selected-qr" : "archive-qr";
-    share.title = "Share " + (project || label) + " by QR code";
+    share.className = className;
+    const subject = kind === "Topic" ? label + " (" + project + ")" : project || label;
+    share.title = "Share " + subject + " by QR code";
     share.setAttribute("aria-label", share.title);
 
     function selectLink(target = href, description = kind.toLowerCase()) {
@@ -1067,22 +1063,51 @@ if (citeButtons.length) {
       field.readOnly = true;
       field.setAttribute("aria-label", (project || label) + " " + description + " link to copy");
       field.addEventListener("blur", () => field.remove(), {once: true});
-      row.after(field);
+      if (kind === "Topic") row.append(field);
+      else row.after(field);
       field.focus();
       field.select();
     }
 
     share.addEventListener("click", () => {
       share.focus({preventScroll: true});
-      const resources = paperResources(cite.closest(".paper-links, .citation-actions"));
       showPaperCode({
-        button: share, href, kind, project, resources, label,
+        button: share, href, kind, project, resources: resources(), label,
         isCurrent: () => document.activeElement === share,
         onError: selectLink, selectLink
       });
     });
     return share;
+  }
+
+  createPaperShare = (cite, row, project) => {
+    const key = cite.dataset.citeKey;
+    return createShare(row, {
+      project, label: citationTitle(key),
+      kind: project ? "Overview" : "Publication",
+      href: project ? "https://diwen.ai/#" + row.closest(".publication").id
+        : "https://diwen.ai/publications.html#" + key,
+      className: project ? "icon-button selected-qr" : "archive-qr",
+      resources: () => paperResources(cite.closest(".paper-links, .citation-actions"))
+    });
   };
+
+  for (const row of document.querySelectorAll("#research .topic-heading")) {
+    const topic = row.parentElement;
+    const paper = topic.querySelector("[data-topic-paper]");
+    const frame = topic.querySelector("[data-topic-frame]");
+    if (!paper || !frame) continue;
+    const project = paper.textContent.trim();
+    row.append(createShare(row, {
+      project, label: topic.querySelector("h2, h3").textContent,
+      kind: "Topic", href: "https://diwen.ai/#" + (topic.id || "research"),
+      className: "icon-button topic-qr",
+      resources: () => [
+        ["Paper", "https://diwen.ai/publications.html" + paper.hash, project + " paper"],
+        ["Frame", "https://diwen.ai/demos.html" + frame.hash, frame.dataset.topicFrame]
+      ]
+    }));
+  }
 
   // The homepage overview includes the figure and explanation, unlike the citation permalink.
   for (const link of document.querySelectorAll(".selected-index a")) {

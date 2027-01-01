@@ -25,7 +25,7 @@
     <link rel="canonical" href="https://diwen.ai/" />
     <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="256x256" />
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
-    <link rel="stylesheet" href="assets/css/styles.css?v=477" />
+    <link rel="stylesheet" href="assets/css/styles.css?v=478" />
     <link rel="stylesheet" href="assets/css/motion.css?v=439" />
   </head>
   <body>
@@ -152,7 +152,7 @@
 
       <section class="section" id="research" aria-labelledby="research-title">
         <div class="section-heading research-heading">
-          <p class="eyebrow">Research</p>
+          <div class="topic-heading"><p class="eyebrow">Research</p></div>
           <h2 id="research-title">What changed in the scene?</h2>
           <div class="research-example">
             <div class="example-moment">
@@ -174,7 +174,7 @@
                 <img src="assets/media/impact-6.webp" width="240" height="160" loading="lazy" decoding="async" alt="The same operator holding the lever while aligning a tool" />
                 <span><img src="assets/icons/play.svg" alt="" width="15" height="15" />0:06</span>
               </a>
-              <a class="example-annotation" aria-describedby="impact-action" href="demos.html#impact&amp;t=6&amp;view=8,596,108" aria-label="Left hand: hold lever. Enlarge the IMPACT action annotation at 0:06">
+              <a class="example-annotation" aria-describedby="impact-action" data-topic-frame="0:06 · Left hand" href="demos.html#impact&amp;t=6&amp;view=8,596,108" aria-label="Left hand: hold lever. Enlarge the IMPACT action annotation at 0:06">
                 <span>Left hand</span>
                 Hold lever&nbsp;<img src="assets/icons/zoom-in.svg" alt="" width="15" height="15" />
               </a>
@@ -187,13 +187,13 @@
           <p class="section-note research-intro">
             <span id="impact-action">The worker&rsquo;s left hand moves from the gearbox to the lever.</span>
             <span id="impact-state">The lever is installed in both frames.</span>
-            In <a href="publications.html#impact2026" aria-label="IMPACT paper">IMPACT</a>, we label hand actions and component states separately
+            In <a data-topic-paper href="publications.html#impact2026" aria-label="IMPACT paper">IMPACT</a>, we label hand actions and component states separately
             because one can change without the other.
           </p>
         </div>
         <div class="interest-grid">
           <article class="interest" id="visual-grounding" aria-labelledby="grounding-title">
-            <h3 id="grounding-title">Visual Grounding</h3>
+            <div class="topic-heading"><h3 id="grounding-title">Visual Grounding</h3></div>
             <p>
               EgoProof tests whether video evidence supports a model&rsquo;s answer.
               ROLO locates <a class="research-evidence" href="demos.html#rolo&amp;t=22&amp;view=4,139,330" aria-label="&ldquo;the green cabinet&rdquo;: inspect the ROLO input at 0:22">&ldquo;the green cabinet&rdquo;</a> in a panorama.
@@ -203,7 +203,7 @@
               <span>
                 <a aria-label="EgoProof paper" href="publications.html#egoproof2026">EgoProof</a>
                 <a aria-label="HEIR paper" href="publications.html#heir2026">HEIR</a>
-                <a aria-label="ROLO paper" href="publications.html#rolo2026">ROLO</a>
+                <a aria-label="ROLO paper" data-topic-paper href="publications.html#rolo2026">ROLO</a>
               </span>
             </p>
             <div class="research-clip">
@@ -211,14 +211,14 @@
                 <img src="assets/media/rolo-pair-22.webp" width="284" height="100" alt="" loading="lazy" decoding="async" />
                 <span><img src="assets/icons/play.svg" width="15" height="15" alt="" />ROLO <span>0:22</span></span>
               </a>
-              <a class="clip-detail" href="demos.html#rolo&amp;t=22&amp;view=4,634,729" aria-label="Input (left) and predicted mask (right). Enlarge the ROLO prediction at 0:22">
+              <a class="clip-detail" data-topic-frame="0:22 · Predicted mask" href="demos.html#rolo&amp;t=22&amp;view=4,634,729" aria-label="Input (left) and predicted mask (right). Enlarge the ROLO prediction at 0:22">
                 <img src="assets/icons/zoom-in.svg" width="16" height="16" alt="" />
                 Input (left) and predicted mask (right)
               </a>
             </div>
           </article>
           <article class="interest" id="structured-world-models" aria-labelledby="world-title">
-            <h3 id="world-title">Structured World Models</h3>
+            <div class="topic-heading"><h3 id="world-title">Structured World Models</h3></div>
             <p>
               OCWM tracks changes in object configuration.
               PROVIA tracks actions and task progress separately to <a class="research-evidence" href="demos.html#provia&amp;t=6.7&amp;view=2,748,281" aria-label="Flag mistakes: see PROVIA cross the alarm threshold at 0:06.7">flag mistakes</a>.
@@ -227,7 +227,7 @@
               Papers:
               <span>
                 <a aria-label="OCWM paper" href="publications.html#ocwm2026">OCWM</a>
-                <a aria-label="PROVIA paper" href="publications.html#provia2026">PROVIA</a>
+                <a aria-label="PROVIA paper" data-topic-paper href="publications.html#provia2026">PROVIA</a>
               </span>
             </p>
             <div class="research-clip">
@@ -238,24 +238,24 @@
                 </span>
                 <span><img src="assets/icons/play.svg" width="15" height="15" alt="" />PROVIA <span>0:06.7</span></span>
               </a>
-              <a class="clip-detail" href="demos.html#provia&amp;t=6.7&amp;view=4,618,618" aria-label="Two alarms above the dashed threshold. Enlarge the red triangles in PROVIA">
+              <a class="clip-detail" data-topic-frame="0:06.7 · Two alarms" href="demos.html#provia&amp;t=6.7&amp;view=4,618,618" aria-label="Two alarms above the dashed threshold. Enlarge the red triangles in PROVIA">
                 <img src="assets/icons/zoom-in.svg" width="16" height="16" alt="" />
                 Two alarms above the dashed threshold
               </a>
             </div>
           </article>
           <article class="interest" id="active-perception" aria-labelledby="active-title">
-            <h3 id="active-title">Active Perception</h3>
+            <div class="topic-heading"><h3 id="active-title">Active Perception</h3></div>
             <p>
               INSPECT uses video from smart glasses to learn where a robot should look.
-              CoRef-GS <a class="research-evidence" href="demos.html#coref-gs&amp;t=75&amp;view=4,609,756" aria-label="Aligns maps: enlarge the global map in CoRef-GS at 1:15">aligns maps</a> built by different robots.
+              CoRef-GS <a class="research-evidence" data-topic-frame="1:15 · Global map" href="demos.html#coref-gs&amp;t=75&amp;view=4,609,756" aria-label="Aligns maps: enlarge the global map in CoRef-GS at 1:15">aligns maps</a> built by different robots.
             </p>
             <p class="research-papers">
               Papers:
               <span>
                 <a aria-label="INSPECT paper" href="publications.html#inspect2026">INSPECT</a>
                 <a aria-label="VISO-Grasp paper" href="publications.html#visograsp2025">VISO-Grasp</a>
-                <a aria-label="CoRef-GS paper" href="publications.html#corefgs2026">CoRef-GS</a>
+                <a aria-label="CoRef-GS paper" data-topic-paper href="publications.html#corefgs2026">CoRef-GS</a>
               </span>
             </p>
             <div class="research-clip">
@@ -992,7 +992,7 @@
       }
     </script>
     <script async src="assets/js/contact-card.js?v=467"></script>
-    <script src="assets/js/main.js?v=453"></script>
+    <script src="assets/js/main.js?v=478"></script>
     <script src="assets/js/demo-data.js?v=474"></script>
     <script src="assets/js/demo-links.js?v=474"></script>
     <script src="assets/js/interactions.js?v=452"></script>
