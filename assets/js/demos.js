@@ -225,9 +225,10 @@
     }
     note.append(text);
   }
-  // A poster can preview a later chapter. Its links must seek to the pictured frame.
-  function captionAt(time) {
-    return detailsAt(time === 0 ? current.posterTime ?? 0 : time);
+  // Before the first play or seek, the visible poster may picture a later chapter.
+  let posterTime = null;
+  function momentTime() {
+    return posterTime ?? pendingTime ?? video.currentTime;
   }
   function detailCaption(details) {
     const caption = document.createElement('span');
@@ -244,7 +245,7 @@
       icon.width = icon.height = 15;
       button.prepend(icon);
       button.addEventListener('click', () => {
-        if (video.readyState < 2 || video.seeking || video.error || !video.paused || captionAt(video.currentTime) !== details) return;
+        if (video.readyState < 2 || video.seeking || video.error || !video.paused || detailsAt(momentTime()) !== details) return;
         const focus = view.split(',').map(Number);
         // A poster can still be showing at 0:00. Wait for the first decoded frame.
         if (video.currentTime === 0) return seek(details.time, button, focus);
@@ -264,7 +265,7 @@
     const description = document.createElement('span');
     description.id = note.id + '-text';
     description.textContent = text;
-    const details = captionAt(time);
+    const details = detailsAt(time);
     if (details?.caption && viewer.showModal) {
       note.classList.add('with-details');
       const plain = document.createElement('span');
@@ -280,13 +281,13 @@
   }
   function updateChapter() {
     if (!current) return;
-    const seconds = pendingTime ?? video.currentTime;
+    const seconds = momentTime();
     const {label, seconds: start} = demoPosition(current.id, seconds, !video.paused);
     record.href = video.ended || video.error
       ? publicationHref(0, '') : publicationHref(start, returnView);
     if (clock.textContent !== label) clock.textContent = label;
     const found = current.chapters.findLastIndex((chapter) => seconds >= chapter.time);
-    const showDetails = video.paused && Boolean(captionAt(seconds)?.caption) &&
+    const showDetails = video.paused && Boolean(detailsAt(seconds)?.caption) &&
       !video.seeking && video.readyState >= 2 && !video.error;
     notes.classList.toggle('has-details', showDetails);
     if (found === activeChapter) return;
@@ -432,7 +433,7 @@
   function savePlayback() {
     if (!current || video.ended || video.error || video.readyState < 1) return;
     const view = viewer.open && !video.seeking ? [magnification, ...frameAnchor.map(n => n * 1000)] : null;
-    markVisit({id: current.id, time: video.currentTime, rate: video.playbackRate, view});
+    markVisit({id: current.id, time: video.currentTime, atStart: video.currentTime === 0 && posterTime === null, rate: video.playbackRate, view});
   }
   window.addEventListener('pagehide', savePlayback);
   // A trip to a paper can discard the in-memory positions of earlier demos.
@@ -461,7 +462,7 @@
     if (visit) {
       // Neighbor links are rebuilt on every visit; remember the direction, not the node.
       const returnFocus = fromFooter ? focus.rel : (focus === heading || focus === video ? focus.id : null);
-      positions.set(visit, {work: current, time: pendingTime ?? video.currentTime, rate: video.playbackRate, returnFocus});
+      positions.set(visit, {work: current, time: pendingTime ?? video.currentTime, atStart: video.currentTime === 0 && posterTime === null, rate: video.playbackRate, returnFocus});
     }
     if (previous) {
       visit = saved;
@@ -489,7 +490,9 @@
     if (card.open) card.close();
     document.querySelector('.cite-dialog[open]')?.close();
     moment.hidden = qrButton.hidden = true;
-    pendingTime = time || sharedFrame ? time : null;
+    const showStart = previous?.atStart ?? (returning ? resume.atStart : validTime && !view);
+    pendingTime = time || sharedFrame || (work.posterTime && showStart) ? time : null;
+    posterTime = pendingTime === null ? work.posterTime ?? null : null;
     if (previous || returning || current !== work) {
       const rate = previous?.rate ?? (returning ? resume.rate : 1);
       video.defaultPlaybackRate = rate >= 0.25 && rate <= 2 ? rate : 1;
@@ -842,6 +845,7 @@
   });
   inspect.addEventListener('click', () => {
     if (video.readyState < 2 || video.seeking || video.error) return;
+    if (posterTime !== null) return seek(posterTime, inspect);
     video.pause();
     // With a poster, loadeddata can fire before the first frame is presented.
     if (!video.currentTime) {
@@ -955,6 +959,7 @@
   });
   video.addEventListener('waiting', watchBuffer);
   video.addEventListener('seeking', () => {
+    posterTime = null;
     returnView = '';
     notes.classList.remove('has-details');
     watchBuffer();
@@ -987,7 +992,10 @@
     }
   });
   video.addEventListener('play', () => {
-    if (!video.paused) cancelInspection();
+    if (!video.paused) {
+      posterTime = null;
+      cancelInspection();
+    }
     returnView = '';
     sharedFrame = null;
     updateChapter();
@@ -1028,10 +1036,19 @@
     status.className = 'visually-hidden';
     status.textContent = '';
   }
+  function sharePosition(seconds) {
+    const position = demoPosition(current.id, seconds ?? 0);
+    // Keep an explicit start distinct from the work link that displays the poster.
+    if (current.posterTime && seconds !== undefined) {
+      position.url += '&t=0';
+      if (!position.seconds) position.timed = position.url;
+    }
+    return position;
+  }
   async function copyLink(seconds, viewUrl) {
     const fromCard = card.open;
     const selected = ++token;
-    const position = demoPosition(current.id, seconds ?? 0);
+    const position = sharePosition(seconds);
     const url = viewUrl || position.timed;
     clearFeedback();
     try {
@@ -1066,8 +1083,8 @@
   function showQr(frame) {
     qrTrigger = frame ? frameQr : qrButton;
     video.pause();
-    const seconds = frame?.time ?? pendingTime ?? video.currentTime;
-    const position = demoPosition(current.id, seconds);
+    const seconds = frame?.time ?? momentTime();
+    const position = sharePosition(seconds);
     const chapter = current.chapters.findLast(item => item.time <= seconds);
     const option = card.querySelector('[value="moment"]');
     card.querySelector('#share-name').textContent = current.name;
@@ -1097,8 +1114,10 @@
     if (card.open) return;
     token++;
     clearFeedback();
-    // Both dialogs may already be closed after two quick presses of Escape.
-    if (qrTrigger?.getClientRects().length) qrTrigger.focus({preventScroll: true});
+    // Native focus restoration may already have let the reader move to another tool.
+    if (document.activeElement === document.body && qrTrigger?.getClientRects().length) {
+      qrTrigger.focus({preventScroll: true});
+    }
   });
   card.addEventListener('click', event => {
     if (event.target !== card) return;
@@ -1107,6 +1126,6 @@
         event.clientY < box.top || event.clientY > box.bottom) card.close();
   });
   share.addEventListener('click', () => copyLink());
-  moment.addEventListener('click', () => copyLink(video.currentTime));
+  moment.addEventListener('click', () => copyLink(momentTime()));
   render();
 })();
