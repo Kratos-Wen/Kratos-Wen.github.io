@@ -154,6 +154,7 @@ let registerFigureSearch;
     const papers = groups.flatMap(group => group.entries);
 
     // Only public paper titles belong in browser tabs, never a pasted search or citation.
+    const classifiedVenues = new Set(papers.map(paper => paper.element.dataset.conference).filter(Boolean));
     const archiveTitle = document.title;
     let sharePaper;
     function updateActivePaper() {
@@ -393,10 +394,10 @@ let registerFigureSearch;
 
     // Only explicit shares include filters. A fragment keeps them out of HTTP requests.
     const sharedPrefix = '#filter?';
-    function resultsFragment(input) {
+    function resultsFragment(input, selectedYear = year.value) {
       const params = new URLSearchParams();
       if (input) params.set('q', input);
-      if (year.value) params.set('year', year.value);
+      if (selectedYear) params.set('year', selectedYear);
       if (resource.value) params.set('with', resource.value);
       if (firstAuthor.checked) params.set('first', '1');
       return sharedPrefix + params;
@@ -487,10 +488,21 @@ let registerFigureSearch;
           result.push(kind ? {kind} : {word, id: identifier(word)});
         }
       }
+      // In an explicitly classified venue, "main" means the track, not part of "domain".
+      const venue = result.find(term => classifiedVenues.has(term.word?.toUpperCase()))?.word.toUpperCase();
+      if (venue) {
+        const i = result.findIndex(term => term.word === 'main' || term.word === 'workshop');
+        if (i !== -1) {
+          const main = result[i].word === 'main';
+          const phrase = main && ['conference', 'track'].includes(result[i + 1]?.word);
+          result.splice(i, phrase ? 2 : 1, {venue, track: main ? 'conference' : 'workshop'});
+        }
+      }
       return result;
     }
 
     function matches(paper, term, hints) {
+      if (term.track) return paper.element.dataset[term.track] === term.venue;
       if (term.kind) return paper.resources.has(term.kind);
       if (term.authors) {
         const matched = paper.authors.filter(a => term.authors.has(a.display));
@@ -634,8 +646,25 @@ let registerFigureSearch;
       if (resource.selectedIndex < 0) resource.value = '';
     }
 
+    function trackLink(venue, groupYear, label, size, yearInQuery) {
+      const link = document.createElement('a');
+      link.textContent = label + ':\u00a0' + size;
+      link.setAttribute('aria-label', `${venue} ${groupYear}, ${label}: ${size}`);
+      const search = publicQuery(query.value).trim() + ' ' + label.toLowerCase();
+      link.href = resultsFragment(search, yearInQuery ? year.value : groupYear);
+      link.addEventListener('click', event => {
+        if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        requestAnimationFrame(() => {
+          if (location.hash !== link.hash) return;
+          count.focus({preventScroll: true});
+          revealResults();
+        });
+      });
+      return link;
+    }
+
     // Change DOM order so the keyboard and BibTeX export follow the displayed results.
-    function orderResults(group, key, venue) {
+    function orderResults(group, key, venue, yearInQuery) {
       const {entries, block} = group;
       if (!key && !venue && !group.reordered) return;
       const visible = entries.filter(paper => !paper.element.hidden);
@@ -648,7 +677,8 @@ let registerFigureSearch;
       if (conference?.length && workshops.length && conference.length + workshops.length === visible.length) {
         const summary = document.createElement('small');
         summary.className = 'venue-count';
-        summary.textContent = ` · Main conference:\u00a0${conference.length} · Workshop:\u00a0${workshops.length}`;
+        summary.append(' · ', trackLink(venue, group.year, 'Main conference', conference.length, yearInQuery),
+          ' · ', trackLink(venue, group.year, 'Workshop', workshops.length, yearInQuery));
         heading.append(summary);
         ranked = [...conference, ...workshops];
       } else if (key) {
@@ -781,7 +811,7 @@ let registerFigureSearch;
         toggle.focus({preventScroll: true});
         // Only a menu choice should reposition results, not typing or history traversal.
         requestAnimationFrame(() => {
-          if (location.hash === link.hash) revealTopic();
+          if (location.hash === link.hash) revealResults();
         });
       });
       for (const type of ['click', 'focusin']) {
@@ -795,7 +825,7 @@ let registerFigureSearch;
     example.className = 'topic-example';
     example.hidden = true;
     tools.after(example);
-    function revealTopic() {
+    function revealResults() {
       const row = document.querySelector('.citation-list > li:not([hidden])');
       const title = row?.querySelector('strong:first-child a');
       if (!title) return;
@@ -874,7 +904,7 @@ let registerFigureSearch;
         matchesByPaper.get(paper).scenes = work.chapters.map(chapter => demoScene(work, chapter));
       }
       // Only fall back to a recorded scene if no citation matches the query.
-      if (!matchesByPaper.size && !topic && !reference && !excerpt && !input.startsWith('@') && typeof matchingDemoScenes === 'function') {
+      if (!matchesByPaper.size && !words.some(term => term.track) && !topic && !reference && !excerpt && !input.startsWith('@') && typeof matchingDemoScenes === 'function') {
         const isFilter = term => term.kind || term.authors || term.id || /^20\d{2}$/.test(term.word);
         const filters = words.filter(isFilter);
         const text = words.filter(term => !isFilter(term)).map(term => term.word).join(' ');
@@ -944,7 +974,8 @@ let registerFigureSearch;
         group.block.hidden = !inYear || countInYear === 0;
         if (group.link) group.link.hidden = group.block.hidden;
         const multiple = !group.block.hidden && countInYear > 1;
-        orderResults(group, multiple && projectNames.has(project) && project, multiple && venue);
+        orderResults(group, multiple && projectNames.has(project) && project, multiple && venue,
+          textTerms.some(term => term.word === group.year));
         if (inYear) visible += countInYear;
         else if (countInYear) alternatives.push({year: group.year, size: countInYear});
       });
