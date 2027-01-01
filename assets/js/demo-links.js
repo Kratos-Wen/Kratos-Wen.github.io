@@ -233,6 +233,27 @@ function matchingDemoScenes(terms) {
   }));
 }
 
+function demoSceneLink({work, chapter, label, href}) {
+  const frame = document.createElement('a');
+  frame.className = 'scene-match';
+  frame.href = href;
+  frame.setAttribute('aria-label', work.name + ' demo ' + label + ': ' + chapter.label + '. ' + chapter.detail);
+  const preview = document.createElement('img');
+  preview.alt = '';
+  preview.loading = 'lazy';
+  preview.decoding = 'async';
+  preview.onerror = () => preview.remove();
+  preview.src = 'assets/media/scenes/' + work.id + '-' + chapter.time + '.webp';
+  const title = document.createElement('span');
+  const time = document.createElement('strong');
+  time.textContent = 'Demo ' + label;
+  title.append(time, ' ', chapter.label);
+  const text = document.createElement('span');
+  text.textContent = chapter.detail;
+  frame.append(preview, title, text);
+  return frame;
+}
+
 function setDemoMoment(link, work, position, label, action, comparison) {
   const original = link.cloneNode(true);
   link.href = `demos.html#${work.id}&${position}`;
@@ -398,26 +419,20 @@ function setDemoMoment(link, work, position, label, action, comparison) {
 
     // One recording can match at several times, including demos without public code.
     const scenes = document.createElement('ul');
-    scenes.className = 'resource-list demo-scenes';
+    scenes.className = 'demo-scenes';
     scenes.setAttribute('aria-label', 'Matching demo scenes');
     scenes.hidden = true;
     groups[0].previousElementSibling.before(scenes);
     function showScenes(terms) {
       scenes.replaceChildren();
-      for (const {work, chapter, label, href} of matchingDemoScenes(terms)) {
+      for (const scene of matchingDemoScenes(terms)) {
+        const {work} = scene;
         const row = document.createElement('li');
         const name = resourceLink(work.name, 'publications.html#' + work.key, work.name + ' publication');
         name.className = 'resource-name';
-        const note = document.createElement('span');
-        const title = document.createElement('strong');
-        title.textContent = chapter.label + '. ';
-        note.append(title, chapter.detail);
-        const links = document.createElement('div');
-        links.className = 'resource-links';
-        const frame = resourceLink('View ' + label, href, 'View ' + label + ' in ' + work.name + ': ' + chapter.label);
-        frame.className = 'resource-match';
-        links.append(frame);
-        row.append(name, note, links);
+        const frame = demoSceneLink(scene);
+        frame.classList.add('resource-match');
+        row.append(name, frame);
         scenes.append(row);
       }
       scenes.hidden = !scenes.childElementCount;
@@ -545,7 +560,7 @@ function setDemoMoment(link, work, position, label, action, comparison) {
     input.parentElement.hidden = false;
     // Anchor Back to the project, even if content above the list changes height.
     section.addEventListener('click', event => {
-      const row = event.target.closest('.resource-list a')?.closest('li');
+      const row = event.target.closest('.resource-list a, .demo-scenes a')?.closest('li');
       if (!row || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const anchor = row.querySelector('.demo-scenes .resource-match') || row.querySelector('.resource-name');
       remember({href: anchor.href, top: row.getBoundingClientRect().top});
@@ -556,7 +571,7 @@ function setDemoMoment(link, work, position, label, action, comparison) {
       remember();
       if (event.persisted) return;
       requestAnimationFrame(() => {
-        const name = [...section.querySelectorAll('.demo-scenes .resource-match, .resource-list:not(.demo-scenes) .resource-name')].find(a => a.href === position.href);
+        const name = [...section.querySelectorAll('.demo-scenes .resource-match, .resource-list .resource-name')].find(a => a.href === position.href);
         if (!name?.getClientRects().length) return;
         const top = name.closest('li').getBoundingClientRect().top;
         window.scrollBy({top: top - position.top, behavior: 'instant'});

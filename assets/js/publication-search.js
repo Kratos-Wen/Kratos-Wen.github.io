@@ -803,25 +803,7 @@ let registerFigureSearch;
             const note = document.createElement('small');
             note.className = 'search-match';
             if (hints.size) note.textContent = 'Matched: ' + [...hints].join(' · ');
-            for (const {work, chapter, label, href} of scenes || []) {
-              const frame = document.createElement('a');
-              frame.className = 'scene-match';
-              frame.href = href;
-              const preview = document.createElement('img');
-              preview.alt = '';
-              preview.loading = 'lazy';
-              preview.decoding = 'async';
-              preview.onerror = () => preview.remove();
-              preview.src = 'assets/media/scenes/' + work.id + '-' + chapter.time + '.webp';
-              const title = document.createElement('span');
-              const time = document.createElement('strong');
-              time.textContent = 'Demo ' + label;
-              title.append(time, ' ', chapter.label);
-              const text = document.createElement('span');
-              text.textContent = chapter.detail;
-              frame.append(preview, title, text);
-              note.append(frame);
-            }
+            for (const scene of scenes || []) note.append(demoSceneLink(scene));
             element.append(note);
           }
         });
