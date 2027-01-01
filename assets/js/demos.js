@@ -75,6 +75,7 @@
   const share = document.querySelector('.demo-share');
   const moment = document.querySelector('#copy-moment');
   const clock = moment.querySelector('.moment-time');
+  const loading = document.querySelector('.moment-loading');
   const copyLabel = moment.querySelector('.moment-label');
   const manual = document.querySelector('#manual-link');
   const qrButton = document.querySelector('#show-moment');
@@ -396,6 +397,7 @@
       retry.removeAttribute('aria-disabled');
       if (viewer.open && video.seeking) viewer.close();
       cancelInspection();
+      loading.textContent = '';
       message.textContent = 'Still loading video.';
       error.hidden = false;
     }, 8000);
@@ -406,6 +408,8 @@
     error.hidden = true;
   }
   function setPendingTime(work, time) {
+    const showTarget = time !== null && time < work.duration + 1 && error.hidden;
+    loading.textContent = showTarget ? 'Loading ' + demoPosition(work.id, time).label : '';
     pendingTime = time;
     posterTime = time === null ? work.posterTime ?? null : null;
     video.poster = loadingPoster(work, time);
@@ -562,6 +566,7 @@
     const fields = {name: work.name, area: work.area, thesis: work.title, question: work.question, method: work.method, reading: work.reading, caveat: work.caveat, provenance: work.provenance};
     Object.entries(fields).forEach(([key, value]) => { document.querySelector(`#demo-${key}`).textContent = value; });
     document.title = `${work.name} Demo · Di Wen`;
+    hideRetry();
     setPendingTime(work, targetTime);
     video.src = work.video;
     video.preload = time || sharedFrame || pendingCrop ? 'auto' : 'metadata';
@@ -569,7 +574,6 @@
     video.muted = true; video.loop = Boolean(work.comparison); video.load();
     syncSpeed();
     frameBox.style.aspectRatio = work.aspect || '16 / 9';
-    hideRetry();
     if (time || sharedFrame || pendingCrop) watchBuffer();
     document.querySelector('#demo-source').href = work.source;
     updatePublication(work);
@@ -980,6 +984,7 @@
     clearFeedback();
   });
   video.addEventListener('loadeddata', () => {
+    showMomentActions();
     inspect.hidden = !viewer.showModal || !video.videoWidth;
     updateChapter();
   });
@@ -1132,10 +1137,17 @@
     if (pendingTime !== null && pendingTime <= video.duration) video.currentTime = pendingTime;
     else sharedFrame = pendingCrop = null;
     pendingTime = null;
-    moment.hidden = false;
-    updateQrButton();
+    showMomentActions();
     updateChapter();
   });
+  // A timed link may still be seeking when its metadata arrives.
+  function showMomentActions() {
+    if (!moment.hidden || video.seeking || video.error || pendingTime !== null) return;
+    if (video.readyState < 1 || (video.readyState < 2 && video.preload === 'auto')) return;
+    loading.textContent = '';
+    moment.hidden = false;
+    updateQrButton();
+  }
   video.addEventListener('waiting', watchBuffer);
   video.addEventListener('seeking', () => {
     posterTime = null;
@@ -1143,11 +1155,15 @@
     notes.classList.remove('has-details');
     watchBuffer();
   });
-  video.addEventListener('canplay', hideRetry);
+  video.addEventListener('canplay', () => {
+    showMomentActions();
+    hideRetry();
+  });
   video.addEventListener('playing', hideRetry);
   video.addEventListener('timeupdate', updateChapter);
   record.addEventListener('click', updateChapter);
   video.addEventListener('seeked', () => {
+    showMomentActions();
     // The initial seek clears the old view, so restore only once the right frame is ready.
     if (pendingCrop && !video.seeking) {
       if (video.paused && video.currentTime === pendingCrop.time) {
@@ -1199,6 +1215,7 @@
     pendingTime ??= video.currentTime;
     moment.hidden = qrButton.hidden = true;
     retry.removeAttribute('aria-disabled');
+    loading.textContent = '';
     message.textContent = 'Video unavailable.';
     error.hidden = false;
     updateChapter();
