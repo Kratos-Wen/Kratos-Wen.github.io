@@ -758,9 +758,14 @@ let registerFigureSearch;
         toggle.focus();
       });
       menu.addEventListener('click', event => {
-        if (!event.target.closest('a') || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest('a');
+        if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         topics.open = false;
         toggle.focus({preventScroll: true});
+        // Only a menu choice should reposition results, not typing or history traversal.
+        requestAnimationFrame(() => {
+          if (location.hash === link.hash) revealTopic();
+        });
       });
       for (const type of ['click', 'focusin']) {
         document.addEventListener(type, event => {
@@ -773,6 +778,23 @@ let registerFigureSearch;
     example.className = 'topic-example';
     example.hidden = true;
     tools.after(example);
+    function revealTopic() {
+      const row = document.querySelector('.citation-list > li:not([hidden])');
+      const title = row?.querySelector('strong:first-child a');
+      if (!title) return;
+      const bottom = document.documentElement.clientHeight - 8;
+      const box = title.getBoundingClientRect();
+      if (box.bottom <= bottom) return;
+      const top = header.getBoundingClientRect().bottom + 8;
+      // Keep as much context as fits above the first title.
+      const yearHeading = row.closest('.year-block').querySelector('h3');
+      const start = [results, example, yearHeading].find(node => !node.hidden &&
+        box.bottom - node.getBoundingClientRect().top <= bottom - top) || title;
+      const focus = start === results ? count : start === example ? example : title;
+      focus.focus({preventScroll: true});
+      window.scrollBy({top: start.getBoundingClientRect().top - top, behavior: 'instant'});
+    }
+
     function showExample(slug) {
       for (const link of topics?.querySelectorAll('a') || []) {
         if (link.dataset.topic === slug) link.setAttribute('aria-current', 'true');
