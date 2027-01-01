@@ -13,7 +13,7 @@
   let copyRequest = 0;
   let details = '';
   let stamp = '';
-  let position;
+  let position, work;
 
   function resetCopy() {
     copyRequest++;
@@ -27,6 +27,8 @@
     const subject = get('#subject').textContent;
     const body = include.checked && stamp ? stamp + '\n' + position.timed : position.url;
     const [address, view] = body.split('&view=');
+    const target = include.checked && stamp ? position.timed : position.url;
+    get('#write-draft').href = 'collaborate.html?paper=' + work.key + '&demo=' + target.split('#')[1] + '#message';
     context.textContent = address;
     if (view) context.append(document.createElement('wbr'), '&view=' + view);
     details = 'To: ' + recipient + '\nSubject: ' + subject + '\n\n' + body;
@@ -36,7 +38,7 @@
   }
 
   function openDiscussion({detail}) {
-    const work = researchDemos.find(item => item.id === select.value);
+    work = researchDemos.find(item => item.id === select.value);
     if (!work) return;
     position = demoPosition(work.id, detail?.time ?? 0);
     const chapter = work.chapters.findLast(item => item.time <= position.seconds);

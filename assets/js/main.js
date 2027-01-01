@@ -1277,7 +1277,8 @@ if (collaborationForm && inquiryEmail) {
     ["driverNoisy2025", "Driver activity recognition with noisy labels"],
     ["guideDog2026", "Navigation for guide dog robots"]
   ]);
-  let paper;
+  const includeDemo = collaborationForm.elements.includeDemo;
+  let paper, demo;
   function draft() {
     const formData = new FormData(collaborationForm);
     const name = String(formData.get("name") || "").trim();
@@ -1287,14 +1288,16 @@ if (collaborationForm && inquiryEmail) {
     const message = String(formData.get("message") || "").trim();
 
     const reference = includePaper?.checked ? paper : null;
-    const focus = reference && (subjectTopics.get(reference.key) || reference.name);
+    const clip = includeDemo?.checked ? demo : null;
+    const focus = reference ? subjectTopics.get(reference.key) || reference.name : clip?.name;
     const subjectLine = topic === "Research collaboration"
       ? focus || "Joint research inquiry"
       : topic + (focus ? ": " + focus : "");
     const subject = "[Collaboration] " + subjectLine;
     const signature = [name, affiliation, email].filter(Boolean).join("\n");
     const paperDetails = reference ? `Paper: ${reference.title}\n${reference.url}` : "";
-    const body = [message, paperDetails, signature].filter(Boolean).join("\n\n");
+    const demoDetails = clip ? "Demo: " + clip.label + "\n" + clip.url : "";
+    const body = [message, paperDetails, demoDetails, signature].filter(Boolean).join("\n\n");
     const text = [`To: ${recipient}\nSubject: ${subject}`, body].filter(Boolean).join("\n\n");
     return {recipient, subject, body, text};
   }
@@ -1373,7 +1376,25 @@ if (collaborationForm && inquiryEmail) {
       return names.get(key) || aliases[key]?.split(" ")[0] || title.split(": ")[0];
     }
 
-    function selectPaper(key, checked = true) {
+    // Rebuild only a known public demo and validated frame, never the visitor's pasted URL.
+    function demoReference(linked) {
+      const work = linked?.work;
+      if (!work || work.key !== linked.id || linked.comparison) return null;
+      const moment = linked.moment;
+      const time = Number(moment?.[1] || 0);
+      // The public duration is shown in whole seconds; keep frames in the last partial second.
+      if (Math.floor(time) > work.duration) return null;
+      const position = demoPosition(work.id, time);
+      const view = moment && new URLSearchParams(moment[0]).get("view");
+      const area = view && demoFrameAt(work.id, time)?.views.find(item => item[2] === view);
+      const chapter = moment && work.chapters.findLast(item => item.time <= time);
+      const detail = area ? area[0] + ": " + area[1] : chapter?.label;
+      const label = work.name + (moment ? " " + position.label : "") + (detail ? " · " + detail : "");
+      const params = work.id + (moment ? "&" + moment[0] : "");
+      return {name: work.name, label, params, url: "https://diwen.ai/demos.html#" + params};
+    }
+
+    function selectPaper(key, clip) {
       const title = key && Object.hasOwn(citations, key) ? citationTitle(key) : null;
       const name = title && paperName(key, title);
       paper = name ? {key, name, title, url: "https://diwen.ai/publications.html#" + key} : null;
@@ -1385,34 +1406,56 @@ if (collaborationForm && inquiryEmail) {
       field.hidden = !paper;
       if (toggle) toggle.querySelector("span").textContent = paper ? "Change paper" : "Add paper";
       if (picker && !picker.hidden) setPickerOpen(false);
-      includePaper.checked = Boolean(paper && checked);
+      includePaper.checked = Boolean(paper && !history.state?.omitPaper);
+      if (includeDemo) {
+        demo = paper && clip;
+        const row = includeDemo.closest(".draft-demo");
+        row.hidden = !demo;
+        includeDemo.checked = Boolean(demo && !history.state?.omitDemo);
+        const link = row.querySelector("a");
+        link.querySelector("span").textContent = demo?.label || "";
+        if (demo) link.href = demo.url;
+        else link.removeAttribute("href");
+      }
       includePaper.dispatchEvent(new Event("input", {bubbles: true}));
     }
 
-    const paperLink = key => "?paper=" + encodeURIComponent(key) + "#message";
-    function choosePaper(key) {
-      const href = paperLink(key);
+    const paperLink = (key, clip) => "?paper=" + encodeURIComponent(key) + (clip ? "&demo=" + clip.params : "") + "#message";
+    function choosePaper(key, clip) {
+      const href = paperLink(key, clip);
       // Keep the live form intact while giving new tabs a self-contained link.
       try {
         if (location.search + location.hash !== href) history.pushState(null, "", href);
-        else history.replaceState({...history.state, omitPaper: false}, "");
+        else history.replaceState({...history.state, omitPaper: false, omitDemo: false}, "");
       } catch {
         // A denied history update must not discard the visitor's message.
       }
-      selectPaper(key);
+      selectPaper(key, clip);
     }
 
     function restorePaper() {
-      selectPaper(new URLSearchParams(location.search).get("paper"), !history.state?.omitPaper);
+      const params = new URLSearchParams(location.search);
+      const key = params.get("paper");
+      let clip;
+      if (params.has("demo") && typeof researchLink === "function") {
+        const id = params.get("demo");
+        const time = params.has("t") ? "&t=" + params.get("t") : "";
+        const view = params.has("view") ? "&view=" + params.get("view") : "";
+        const linked = researchLink("https://diwen.ai/demos.html#" + id + time + view);
+        if (linked?.work?.id === id && linked.id === key) clip = demoReference(linked);
+      }
+      selectPaper(key, clip);
     }
     // Only the checkbox preference belongs to a history entry, never the draft.
-    includePaper.addEventListener("change", () => {
+    function saveChoices() {
       try {
-        history.replaceState({...history.state, omitPaper: !includePaper.checked}, "");
+        history.replaceState({...history.state, omitPaper: !includePaper.checked, omitDemo: !includeDemo?.checked}, "");
       } catch {
         // The current draft still reflects the checkbox in restricted browsers.
       }
-    });
+    }
+    includePaper.addEventListener("change", saveChoices);
+    includeDemo?.addEventListener("change", saveChoices);
 
     const arrow = document.querySelector("#draft-link img");
     for (const link of document.querySelectorAll(".inquiry-topics .research-papers a")) {
@@ -1448,7 +1491,7 @@ if (collaborationForm && inquiryEmail) {
 
       function filterPapers() {
         const input = search.value.trim();
-        // Resolve only public archive keys. Never put the pasted URL in a draft or history.
+        // Resolve only public archive keys and demo coordinates.
         const linked = typeof researchLink === "function" && researchLink(publisherQuery(input));
         const words = input.toLowerCase().match(/[\p{L}\p{N}+]+/gu) || [];
         const query = words.join("");
@@ -1456,13 +1499,14 @@ if (collaborationForm && inquiryEmail) {
           : linked?.id ? papers.filter(item => item.key === linked.id)
           : papers.filter(item => words.every(word => item.text.includes(word)));
         results.sort((a, b) => Number(b.name === query) - Number(a.name === query));
+        const clip = demoReference(linked);
         matches.replaceChildren(...results.map(item => {
           const button = document.createElement("button");
           button.type = "button";
-          button.textContent = item.label;
+          button.textContent = clip ? clip.label + " · " + item.label : item.label;
           if (item !== results[0]) button.tabIndex = -1;
           button.addEventListener("click", () => {
-            choosePaper(item.key);
+            choosePaper(item.key, clip);
             includePaper.focus();
           });
           return button;
@@ -1526,7 +1570,9 @@ if (collaborationForm && inquiryEmail) {
       });
     }
 
-    restorePaper();
+    if (new URLSearchParams(location.search).has("demo")) {
+      document.addEventListener("DOMContentLoaded", restorePaper, {once: true});
+    } else restorePaper();
     window.addEventListener("popstate", restorePaper);
   }
 

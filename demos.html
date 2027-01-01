@@ -11,7 +11,7 @@
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
     <link rel="stylesheet" href="assets/css/styles.css?v=505" />
     <link rel="stylesheet" href="assets/css/demos.css?v=511" />
-    <link rel="stylesheet" href="assets/css/discuss.css?v=332" />
+    <link rel="stylesheet" href="assets/css/discuss.css?v=516" />
   </head>
   <body class="demo-page">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -306,18 +306,19 @@
       <p id="context" dir="ltr"></p>
       <textarea id="manual-details" aria-label="Demo details for manual copying" dir="ltr" rows="7" readonly spellcheck="false" hidden></textarea>
       <div class="discussion-actions">
+        <a id="write-draft" class="text-link">Draft email</a>
         <a id="compose" class="text-link">Open email app</a>
-        <button id="copy-details" class="text-link" type="button">
-          <img src="assets/icons/copy.svg" alt="" width="16" height="16" />Copy details
+        <button id="copy-details" class="text-link" type="button" title="Copy details" aria-label="Copy details">
+          <img src="assets/icons/copy.svg" alt="" width="16" height="16" /><span>Copy details</span>
         </button>
       </div>
       <p role="status" id="feedback"></p>
     </dialog>
     <script async src="assets/js/contact-card.js?v=467"></script>
-    <script src="assets/js/main.js?v=479"></script>
+    <script src="assets/js/main.js?v=516"></script>
     <script src="assets/js/demo-data.js?v=509"></script>
     <script defer src="assets/js/qr-creator.min.js"></script>
     <script src="assets/js/demos.js?v=511"></script>
-    <script src="assets/js/discuss.js?v=490"></script>
+    <script src="assets/js/discuss.js?v=516"></script>
   </body>
 </html>
