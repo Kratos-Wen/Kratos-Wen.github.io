@@ -127,8 +127,9 @@ const researchDemos = [
     chapters: [
       {time: 7, label: 'From frame to graph', detail: 'The living room on the left is the input. As the scene graph loads, the two tables on the right fill with objects and their relationships.'},
       {time: 15, label: 'Ground a graph element', detail: 'A selected region connects an object in the video to its semantic representation.'},
+      {time: 24, label: 'Read a spatial claim', detail: 'The first row says person 2 is to the left of person 1. Check the numbered boxes in the scene.'},
       {time: 27, label: 'Inspect validation evidence', detail: 'Dialogue, question-answer details, and validation summaries are shown together.'},
-      {time: 45, label: 'Multi-turn verification', detail: 'The interface presents multiple questions about an object or relation.'}
+      {time: 45, label: 'Check the same claim', detail: 'The verifier says person 2 is not left of person 1. The follow-up about the opposite relation returns an invalid response.'}
     ]
   },
   {
@@ -209,6 +210,24 @@ const demoFrameDetails = [
     views: [
       ['Text prompt', 'Wrong word', '2,250,594'],
       ['Mask', 'Altered shape', '2,750,594']
+    ]
+  },
+  {
+    id: 'impact-cycle', time: 24, compare: 45,
+    caption: ['The ', 'first row', ' says person 2 is to the left of person 1. Check the ', 'numbered boxes', ' against that claim.'],
+    viewHeights: [120, 194],
+    views: [
+      ['Graph', '2 left of 1', '4,854,402'],
+      ['Scene', 'People 2 and 1', '4,316,380']
+    ]
+  },
+  {
+    id: 'impact-cycle', time: 45, compare: 24,
+    caption: ['The ', 'verifier', ' says person 2 is not left of person 1. Compare the ', 'numbered boxes', ' with that answer.'],
+    viewHeights: [120, 194],
+    views: [
+      ['Verifier', '2 left of 1? No', '4,616,280'],
+      ['Scene', 'People 2 and 1', '4,316,362']
     ]
   },
   {
