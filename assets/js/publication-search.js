@@ -154,7 +154,8 @@ let registerFigureSearch;
     const papers = groups.flatMap(group => group.entries);
 
     // Only public paper titles belong in browser tabs, never a pasted search or citation.
-    const classifiedVenues = new Set(papers.map(paper => paper.element.dataset.conference).filter(Boolean));
+    const classifiedVenues = new Set(papers.map(({element}) =>
+      element.dataset.conference || element.dataset.workshop).filter(Boolean));
     const archiveTitle = document.title;
     let sharePaper;
     let previews, currentScene;
@@ -477,6 +478,11 @@ let registerFigureSearch;
       return venueCodes.has(code) ? space + code + ' 20' + year : match;
     }
 
+    function expandWorkshop(match, space, code, year) {
+      if (!classifiedVenues.has(code.toUpperCase())) return match;
+      return space + code + ' workshop' + (year ? ' 20' + year : '');
+    }
+
     // A truncated citation gives an ordered prefix, unlike an ordinary coauthor search.
     function citationAuthors(value, inCluster = false) {
       const match = /(?:\.\.\.|\bet\s+al\.?)(?:(?:,\s*|\s+)\(?(20\d{2})\)?\.?)?$/.exec(value);
@@ -526,8 +532,13 @@ let registerFigureSearch;
       const byline = inlineCitation(value);
       if (byline) return byline;
       const words = value.replace(/\b(arxiv|doi):\s+(?=\d)/g, '$1:')
+        .replace(/(^|\s)workshops(?=\s|$)/g, '$1workshop')
         .replace(/(^|\s)acm-?mm(?=$|[\s'\u2019\d-])/g, '$1acm mm')
         .replace(/(^|\s)([a-z]+)\s*['\u2019-]?(?:20)?(\d{2})(?=\s|$)/g, expandVenue)
+        // Expand ECCVW, ICRA W '25 and ICRA2026W only for known venues.
+        .replace(/(^|\s)([a-z]+)[-\s]?w\s*['\u2019-]?(?:20)?(\d{2})(?=\s|$)/g, expandWorkshop)
+        .replace(/(^|\s)([a-z]+)\s*['\u2019-]?(?:20)?(\d{2})w(?=\s|$)/g, expandWorkshop)
+        .replace(/(^|\s)([a-z]+)-?w(?=\s|$)/g, (match, space, code) => expandWorkshop(match, space, code))
         .replace(/(?:^|\s)(?:[a-z]\.)+(?=[a-z])/g, initials => initials.replaceAll('.', '. '))
         .split(/\s+/).filter(Boolean);
       // Prefer "IMPACT HOI" to separate matches for "IMPACT" and "HOI".
@@ -576,11 +587,16 @@ let registerFigureSearch;
       // In an explicitly classified venue, "main" means the track, not part of "domain".
       const venue = result.find(term => classifiedVenues.has(term.word?.toUpperCase()))?.word.toUpperCase();
       if (venue) {
-        const i = result.findIndex(term => term.word === 'main' || term.word === 'workshop');
+        // Resolve names first so "W Guo" remains an author rather than a track.
+        const i = result.findIndex((term, index) => {
+          if (term.word !== 'w') return term.word === 'main' || term.word === 'workshop';
+          const prev = result[index - 1]?.word;
+          return (/^20\d{2}$/.test(prev) ? result[index - 2]?.word : prev) === venue.toLowerCase();
+        });
         if (i !== -1) {
           const main = result[i].word === 'main';
           const phrase = main && ['conference', 'track'].includes(result[i + 1]?.word);
-          result.splice(i, phrase ? 2 : 1, {venue, track: main ? 'conference' : 'workshop'});
+          result.splice(i, phrase ? 2 : 1, main ? {venue, track: 'conference'} : {venue, track: 'workshop', word: 'workshop'});
         }
       }
       return result;
