@@ -38,9 +38,15 @@ const siteIcon = (name) => `<img class="ui-icon" src="assets/icons/${name}.svg" 
     // Search rebuilds scene links. Resolve the source again after history restoration.
     const source = archive
       ? '.citation-list a[href^="demos.html#"]'
-      : ':is(#research, #news, #questions) a:is([href^="publications.html#"], [href^="demos.html#"])';
+      : ':is(#research, #news, #questions) a:is([href^="publications.html#"], [href^="demos.html#"]), ' +
+        '#resources :is(.resource-list, .demo-scenes) a[href]';
+    function owner(link) {
+      if (archive) return link.closest('.citation-list > li').id;
+      // Several scene results can share the same paper link. Identify the specific row.
+      const scene = link.closest('.demo-scenes li')?.querySelector('.scene-match');
+      return scene?.getAttribute('href') || link.closest('section').id;
+    }
     // The paper's Demo action can point to exactly the same frame as a thumbnail.
-    const owner = link => link.closest(archive ? '.citation-list > li' : 'section').id;
     const isAction = link => !!link.closest('.citation-actions');
     const header = document.querySelector('.site-header');
     function readingArea(link) {

@@ -652,13 +652,13 @@ function setDemoMoment(link, work, position, label, action, comparison) {
       }
     }
 
-    function remember(position) {
+    function remember() {
       try {
         const url = new URL(location.href);
         if (url.searchParams.has('chapters') && url.searchParams.get('chapters') !== sharedProject?.id) {
           url.searchParams.delete('chapters');
         }
-        history.replaceState({...history.state, resourcesOpen: more.open, resourceQuery, resourceReturn: position}, '', url);
+        history.replaceState({...history.state, resourcesOpen: more.open, resourceQuery}, '', url);
       } catch {
         // The list remains searchable when history writes are restricted.
       }
@@ -674,7 +674,7 @@ function setDemoMoment(link, work, position, label, action, comparison) {
       // their own snapshot, including an explicitly cleared search.
       const state = history.state;
       if (state?.resourceQuery === undefined) {
-        remember(state?.resourceReturn);
+        remember();
         return;
       }
       if (state.resourcesOpen !== undefined) more.open = state.resourcesOpen;
@@ -707,28 +707,7 @@ function setDemoMoment(link, work, position, label, action, comparison) {
     });
     clear.addEventListener('click', reset);
     input.parentElement.hidden = false;
-    // Anchor Back to the project, even if content above the list changes height.
-    section.addEventListener('click', event => {
-      const row = event.target.closest('.resource-list a, .demo-scenes a')?.closest('li');
-      if (!row || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      const chapter = event.target.closest('.chapter-link');
-      const anchor = chapter || row.querySelector('.demo-scenes .resource-match') || row.querySelector('.resource-name');
-      const keyboard = event.detail === 0 && !!event.target.closest('.browse-scenes');
-      remember({href: anchor.href, top: (chapter || row).getBoundingClientRect().top, keyboard});
-    });
-    window.addEventListener('pageshow', event => {
-      const position = history.state?.resourceReturn;
-      if (!position) return;
-      remember();
-      if (event.persisted) return;
-      requestAnimationFrame(() => {
-        const name = [...section.querySelectorAll('.demo-scenes .resource-match, .resource-list .resource-name, .chapter-link')].find(a => a.href === position.href);
-        if (!name?.getClientRects().length) return;
-        if (position.keyboard) name.closest('li').querySelector('.browse-scenes')?.focus({preventScroll: true});
-        const top = (name.closest('.chapter-link') || name.closest('li')).getBoundingClientRect().top;
-        window.scrollBy({top: top - position.top, behavior: 'instant'});
-      });
-    });
+    // interactions.js restores the clicked link after these results have been rebuilt.
     window.addEventListener('popstate', restore);
     window.addEventListener('hashchange', restore);
     // Only resolve public demo IDs, never a pasted search string or citation notes.
