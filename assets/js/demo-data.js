@@ -79,10 +79,10 @@ const researchDemos = [
     resourceSummary: 'Interactive correction of action boundaries',
     video: 'assets/media/impact-scribe.mp4', duration: 34, poster: 'assets/media/impact-scribe-poster.jpg',
     chapters: [
-      {time: 1, label: 'Action timeline', detail: 'Each colored block marks one action in the assembly video. The boundary between blocks marks when the action changes.'},
-      {time: 2.4, label: 'A proposed boundary', detail: 'The yellow box marks a proposed boundary between two actions. The annotator can accept or decline it.'},
+      {time: 1, label: 'Action timeline', detail: 'Each colored block represents an action segment. A boundary marks where one segment ends and the next begins.'},
+      {time: 2.4, label: 'A proposed boundary', detail: 'Near frame 2486, the annotator can refine the boundary, accept it, or merge the segments.'},
       {time: 9, label: 'Revise the segmentation', detail: 'The annotation changes through local edits and merging.'},
-      {time: 15.3, label: 'An accepted correction', detail: 'The accepted marker records a confirmed boundary in the sequence.'},
+      {time: 15.3, label: 'An accepted correction', detail: 'At frame 1139, both segments carry the same action label: removing the rotor assembly.'},
       {time: 27.8, label: 'Revise an action label', detail: 'A selected segment can also receive a corrected action label.'}
     ]
   },
@@ -209,6 +209,22 @@ const demoFrameDetails = [
     views: [
       ['Text prompt', 'Wrong word', '2,250,594'],
       ['Mask', 'Altered shape', '2,750,594']
+    ]
+  },
+  {
+    id: 'impact-scribe', time: 2.4,
+    caption: ['The ', 'yellow box', ' marks a proposed boundary near frame 2486. The ', 'review options', ' include accepting it or merging the segments.'],
+    views: [
+      ['Timeline', 'Proposal', '4,607,700'],
+      ['Review', 'Options', '4,875,875']
+    ]
+  },
+  {
+    id: 'impact-scribe', time: 15.3,
+    caption: ['The ', 'marker', ' and ', 'confirmation', ' refer to frame 1139. Both segments are labeled as rotor removal.'],
+    views: [
+      ['Timeline', 'Marker', '4,450,790'],
+      ['Accepted', 'Frame 1139', '4,875,875']
     ]
   },
   {
